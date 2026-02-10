@@ -1,4 +1,3 @@
-// Initial JS file
 import { initializeApp } from "firebase/app";
 import {
   getFirestore,
