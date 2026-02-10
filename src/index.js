@@ -7,8 +7,9 @@ import {
   doc,
   onSnapshot,
   query,
-  orderBy,
+  orderBy
 } from "firebase/firestore";
+
 const firebaseConfig = {
   // Paste your config here from Firebase Console
   apiKey: "AIzaSyCnrNujindFU5itPa7Gkaf9BfmPWX8571E",
@@ -23,6 +24,7 @@ const db = getFirestore(app);
 // Reference to the "songs" collection
 const songCol = collection(db, "songs");
 
+// Create logic to add a new song
 const addForm = document.querySelector("#AddSong");
 addForm.addEventListener("submit", async (event) => {
   event.preventDefault(); // Stop page refresh
@@ -41,6 +43,8 @@ addForm.addEventListener("submit", async (event) => {
   }
 });
 
+
+// Delete logic for removing a song
 const deleteForm = document.querySelector("#DeleteSong");
 deleteForm.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -55,6 +59,7 @@ deleteForm.addEventListener("submit", async (event) => {
   }
 });
 
+// Rerad in real-time when a song is added or deleted
 const songList = document.getElementById("songs");
 // Optional: sort by year
 const q = query(songCol, orderBy("year"));
