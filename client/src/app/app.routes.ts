@@ -1,0 +1,14 @@
+import { Routes } from '@angular/router';
+import { RoleSelectionComponent } from './role-selection/role-selection.component';
+import { CustomerDashboardComponent } from './customer-dashboard/customer-dashboard.component';
+import { CrewDashboardComponent } from './crew-dashboard/crew-dashboard.component';
+import { AdminDashboardComponentComponent
+
+ } from './admin-dashboard-component/admin-dashboard-component.component';
+
+export const routes: Routes = [
+    { path: '', component: RoleSelectionComponent },
+    { path: 'customer', component: CustomerDashboardComponent }, // Add later
+    { path: 'crew', component: CrewDashboardComponent }, // Add later
+    { path: 'admin', component: AdminDashboardComponentComponent }, // Add later
+];
