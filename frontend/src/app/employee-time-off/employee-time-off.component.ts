@@ -1,9 +1,6 @@
 import { Component } from "@angular/core";
 import { Router } from "@angular/router";
 
-@import '~bootstrap/dist/css/bootstrap.min.css';
-
-
 @Component({
   selector: "app-employee-time-off",
   imports: [],
