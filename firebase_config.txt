@@ -1,0 +1,9 @@
+const firebaseConfig = {
+  // Paste your config here from Firebase Console
+  apiKey: "AIzaSyCnrNujindFU5itPa7Gkaf9BfmPWX8571E",
+  authDomain: "project-firebase-agile-3.firebaseapp.com",
+  projectId: "project-firebase-agile-3",
+  storageBucket: "project-firebase-agile-3.firebasestorage.app",
+  messagingSenderId: "688480576824",
+  appId: "1:688480576824:web:87c3725ff8b006a6140dcd",
+};
