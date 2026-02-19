@@ -1,1 +1,46 @@
-<p>employee-time-off works!</p>
+<div class="dashboard">
+  <header class="header">
+    <h1>Crew - Time Off Request</h1>
+    <button class="back-btn" (click)="back()">Back to Crew Dashboard</button>
+  </header>
+
+  <div class="content">
+    <h2>Welcome, Crew Member!</h2>
+    <p>Please request your time off here:</p>
+  </div>
+  <div class="content">
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">Request ID</th>
+          <th scope="col">Start Date</th>
+          <th scope="col">End Date</th>
+          <th scope="col">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">1</th>
+          <td>2/10/2026</td>
+          <td>2/15/2026</td>
+          <td>Approved</td>
+        </tr>
+        <tr></tr>
+        <tr>
+          <th scope="row">2</th>
+          <td>2/21/2026</td>
+          <td>3/15/2026</td>
+          <td>Pending</td>
+        </tr>
+        <tr></tr>
+        <tr>
+          <th scope="row">3</th>
+          <td>4/10/2026</td>
+          <td>4/15/2026</td>
+          <td>Submitted</td>
+        </tr>
+        <tr></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
