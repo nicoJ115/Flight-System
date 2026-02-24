@@ -1,16 +1,18 @@
 <div class="dashboard">
   <header class="header">
     <h1>Crew Dashboard</h1>
-    <button class="logout-btn" (click)="logout()">Back to Role Selection</button>
+    <button class="logout-btn" (click)="logout()">
+      Back to Role Selection
+    </button>
   </header>
-  
+
   <div class="content">
     <h2>Welcome, Crew Member!</h2>
     <p>This is your crew dashboard where you can:</p>
     <ul>
       <li>View monthly flight schedule</li>
       <li>Check layover details</li>
-      <li>Request time off</li>
+      <li><a routerLink="/crew/time-off">Request time off</a></li>
       <li>Mark unavailable dates</li>
     </ul>
   </div>
