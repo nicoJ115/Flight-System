@@ -1,0 +1,73 @@
+<div class="manage-flights-page">
+
+  <!-- Red Banner Header -->
+  <div class="header">
+    <h2>Manage Flights</h2>
+    <button class="logout-btn" (click)="logout()">Logout</button>
+  </div>
+
+  <!-- Scrollable Table -->
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Flight #</th>
+          <th>Origin</th>
+          <th>Destination</th>
+          <th>Date</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let flight of filteredFlights">
+          <td>{{ flight.flightNumber }}</td>
+          <td>{{ flight.origin }}</td>
+          <td>{{ flight.destination }}</td>
+          <td>{{ flight.date }}</td>
+          <td>
+            <button class="edit-btn">Edit</button>
+            <button class="delete-btn">Delete</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Search + Add Flight Row -->
+  <div class="search-add-row">
+    <input 
+      type="text"
+      placeholder="Search flights..."
+      [(ngModel)]="searchTerm"
+      (input)="searchFlights()"
+    />
+
+    <button class="create-btn" (click)="openModal()">Add Flight</button>
+  </div>
+
+  <!-- Modal Popup -->
+  <div class="modal-backdrop" *ngIf="showModal">
+    <div class="modal">
+      <h3>Add New Flight</h3>
+
+      <label>Flight Number</label>
+      <input [(ngModel)]="newFlight.flightNumber" />
+
+      <label>Origin</label>
+      <input [(ngModel)]="newFlight.origin" />
+
+      <label>Destination</label>
+      <input [(ngModel)]="newFlight.destination" />
+
+      <label>Date</label>
+      <input type="date" [(ngModel)]="newFlight.date" />
+
+      <div class="modal-actions">
+        <button class="save-btn" (click)="saveFlight()">Save</button>
+        <button class="cancel-btn" (click)="closeModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+</div>
