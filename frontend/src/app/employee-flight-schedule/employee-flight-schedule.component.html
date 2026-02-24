@@ -1,0 +1,51 @@
+<div class="dashboard">
+  <header class="header">
+    <h1>Crew - Flight Schedule</h1>
+    <button class="back-btn" (click)="back()">Back to Crew Dashboard</button>
+  </header>
+
+  <div class="content">
+    <h2>Welcome, Crew Member!</h2>
+  </div>
+  <div class="content">
+    <h3>Current Flight Schedule with Layovers:</h3>
+    <table class="table">
+      <thead class="thead-dark">
+        <tr>
+          <th scope="col">ID</th>
+          <th scope="col">Type</th>
+          <th scope="col">Start Date</th>
+          <th scope="col">End Date</th>
+          <th scope="col">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!--TODO: These will be a mapping from database. Placeholders for now -->
+        <tr>
+          <th scope="row">1</th>
+          <td>Flight</td>
+          <td>2/10/2026</td>
+          <td>2/15/2026</td>
+          <td>Delayed</td>
+        </tr>
+        <tr></tr>
+        <tr>
+          <th scope="row">2</th>
+          <td>Layover</td>
+          <td>2/11/2026</td>
+          <td>2/12/2026</td>
+          <td>Scheduled</td>
+        </tr>
+        <tr></tr>
+        <tr>
+          <th scope="row">3</th>
+          <td>Flight</td>
+          <td>4/10/2026</td>
+          <td>4/15/2026</td>
+          <td>Scheduled</td>
+        </tr>
+        <tr></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
