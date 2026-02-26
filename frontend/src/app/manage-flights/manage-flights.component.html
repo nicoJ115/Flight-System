@@ -1,12 +1,10 @@
 <div class="manage-flights-page">
 
-  <!-- Red Banner Header -->
   <div class="header">
     <h2>Manage Flights</h2>
     <button class="logout-btn" (click)="logout()">Logout</button>
   </div>
 
-  <!-- Scrollable Table -->
   <div class="table-container">
     <table>
       <thead>
@@ -24,17 +22,16 @@
           <td>{{ flight.flightNumber }}</td>
           <td>{{ flight.origin }}</td>
           <td>{{ flight.destination }}</td>
-          <td>{{ flight.date }}</td>
+          <td>{{ flight.departureTime | date:'short' }}</td>
           <td>
-            <button class="edit-btn">Edit</button>
-            <button class="delete-btn">Delete</button>
+            <button class="edit-btn" (click)="editFlight(flight)">Edit</button>
+            <button class="delete-btn" (click)="deleteFlight(flight.id!)">Delete</button>
           </td>
         </tr>
       </tbody>
     </table>
   </div>
 
-  <!-- Search + Add Flight Row -->
   <div class="search-add-row">
     <input 
       type="text"
@@ -42,32 +39,104 @@
       [(ngModel)]="searchTerm"
       (input)="searchFlights()"
     />
-
     <button class="create-btn" (click)="openModal()">Add Flight</button>
   </div>
 
-  <!-- Modal Popup -->
+  <!-- Modal -->
   <div class="modal-backdrop" *ngIf="showModal">
-    <div class="modal">
-      <h3>Add New Flight</h3>
+  <div class="custom-modal">
 
-      <label>Flight Number</label>
+    <h3>{{ editingFlightId ? 'Edit Flight' : 'Add Flight' }}</h3>
+
+    <div class="form-row">
+      <label>Flight #</label>
       <input [(ngModel)]="newFlight.flightNumber" />
+    </div>
 
+    <div class="form-row">
       <label>Origin</label>
       <input [(ngModel)]="newFlight.origin" />
+    </div>
 
+    <div class="form-row">
       <label>Destination</label>
       <input [(ngModel)]="newFlight.destination" />
-
-      <label>Date</label>
-      <input type="date" [(ngModel)]="newFlight.date" />
-
-      <div class="modal-actions">
-        <button class="save-btn" (click)="saveFlight()">Save</button>
-        <button class="cancel-btn" (click)="closeModal()">Cancel</button>
-      </div>
     </div>
+
+    <div class="form-row">
+      <label>Departure</label>
+      <input
+        type="datetime-local"
+        [ngModel]="formatDate(newFlight.departureTime)"
+        (ngModelChange)="updateDeparture($event)" />
+    </div>
+
+    <div class="form-row">
+      <label>Arrival</label>
+      <input
+        type="datetime-local"
+        [ngModel]="formatDate(newFlight.arrivalTime)"
+        (ngModelChange)="updateArrival($event)" />
+    </div>
+
+    <div class="form-row">
+      <label>Status</label>
+      <select [(ngModel)]="newFlight.status">
+        <option value="scheduled">Scheduled</option>
+        <option value="delayed">Delayed</option>
+        <option value="cancelled">Cancelled</option>
+        <option value="completed">Completed</option>
+      </select>
+    </div>
+
+    <div class="form-row">
+      <label>Aircraft</label>
+      <input [(ngModel)]="newFlight.aircraftType" />
+    </div>
+
+    <div class="form-row">
+      <label>Total Seats</label>
+      <input type="number" [(ngModel)]="newFlight.totalSeats" />
+    </div>
+
+    <div class="form-row">
+      <label>Price ($)</label>
+      <input type="number" [(ngModel)]="newFlight.price" />
+    </div>
+
+    <!-- LAYOVERS -->
+    <hr>
+    <h4>Layovers</h4>
+
+    <div *ngFor="let layover of newFlight.layovers; let i = index" class="layover-box">
+
+      <div class="form-row">
+        <label>Location</label>
+        <input [(ngModel)]="layover.location" />
+      </div>
+
+      <div class="form-row">
+        <label>Duration (hrs)</label>
+        <input type="number" [(ngModel)]="layover.duration" />
+      </div>
+
+      <div class="form-row">
+        <label>Hotel</label>
+        <input [(ngModel)]="layover.hotel" />
+      </div>
+
+      <button class="delete-btn" (click)="removeLayover(i)">Remove</button>
+      <hr>
+    </div>
+
+    <button class="edit-btn" (click)="addLayover()">Add Layover</button>
+
+    <div class="modal-actions">
+      <button class="save-btn" (click)="saveFlight()">Save</button>
+      <button class="cancel-btn" (click)="closeModal()">Cancel</button>
+    </div>
+
   </div>
+</div>
 
 </div>

@@ -62,10 +62,6 @@
   display: flex;
   justify-content: space-between;
   margin-bottom: 1rem;
-
-  /* FIX: ensure Add Flight button is clickable */
-  position: relative;
-  z-index: 999;
 }
 
 .search-add-row input {
@@ -176,17 +172,23 @@ tbody tr:hover {
 }
 
 /* Modal box */
-.modal {
+.custom-modal {
   background: #ffffff;
   padding: 2rem;
   width: 420px;
   border-radius: 0.6rem;
   box-shadow: 0 8px 20px rgba(0,0,0,0.25);
-  position: relative;
-  z-index: 1001; 
+  max-height: 90vh;
+  overflow-y: auto;
 }
 
-
+.layover-box {
+  background: #f8fafc;
+  padding: 1rem;
+  margin-top: 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid #e2e8f0;
+}
 
 .modal h3 {
   margin-top: 0;
@@ -233,4 +235,24 @@ tbody tr:hover {
   border: none;
   border-radius: 0.35rem;
   cursor: pointer;
+}
+
+.form-row {
+  display: flex;
+  align-items: center;
+  margin-top: 1rem;
+  gap: 1rem;
+}
+
+.form-row label {
+  width: 130px;       /* fixed width keeps everything aligned */
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.form-row input {
+  flex: 1;            /* input takes remaining space */
+  padding: 0.55rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.35rem;
 }

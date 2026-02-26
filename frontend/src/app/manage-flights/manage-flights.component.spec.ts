@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { FormsModule } from '@angular/forms';
 import { ManageFlightsComponent } from './manage-flights.component';
 
 describe('ManageFlightsComponent', () => {
@@ -8,7 +8,7 @@ describe('ManageFlightsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ManageFlightsComponent]
+      imports: [ManageFlightsComponent, FormsModule]
     })
     .compileComponents();
 

@@ -14,7 +14,7 @@ export const routes: Routes = [
     { path: 'crew', component: CrewDashboardComponent }, // Add later
     { path: 'admin', component: AdminDashboardComponentComponent }, // Add later
     { path: "crew/time-off", component: EmployeeTimeOffComponent },
-  { path: "crew/flight-schedule", component: EmployeeFlightScheduleComponent }
+    { path: "crew/flight-schedule", component: EmployeeFlightScheduleComponent },
     { path: 'manage-flights', component: ManageFlightsComponent },
     { path: 'manage-users', component: ManageUsersComponent }
 ];
