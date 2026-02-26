@@ -125,7 +125,9 @@ export class ManageFlightsComponent implements OnInit {
     this.filteredFlights = this.flights.filter(f =>
       f.flightNumber.toLowerCase().includes(term) ||
       f.origin.toLowerCase().includes(term) ||
-      f.destination.toLowerCase().includes(term)
+      f.destination.toLowerCase().includes(term) ||
+      f.departureTime.toString().toLowerCase().includes(term) ||
+      f.arrivalTime.toString().toLowerCase().includes(term)
     );
   }
 
@@ -133,8 +135,26 @@ export class ManageFlightsComponent implements OnInit {
     console.log('Logout clicked');
   }
 
-  formatDate(date: Date): string {
-    return date ? new Date(date).toISOString().slice(0, 16) : '';
+  formatDate(value: any): string | null {
+    if (!value) return null;
+
+    // Firestore Timestamp
+    if (typeof value.toDate === 'function') {
+      value = value.toDate();
+    }
+
+    // If it's already a Date
+    if (value instanceof Date && !isNaN(value.getTime())) {
+      return value.toISOString().slice(0, 16);
+    }
+
+    // If it's a string (e.g., from ngModel)
+    const parsed = new Date(value);
+    if (!isNaN(parsed.getTime())) {
+      return parsed.toISOString().slice(0, 16);
+    }
+
+    return null;
   }
 
   updateDeparture(value: string) {

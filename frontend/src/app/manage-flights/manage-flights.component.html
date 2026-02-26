@@ -12,7 +12,13 @@
           <th>Flight #</th>
           <th>Origin</th>
           <th>Destination</th>
-          <th>Date</th>
+          <th>Arrival Time</th>
+          <th>Departure Time</th>
+          <th>Status</th>
+          <th>Aircraft</th>
+          <th>Total Seats</th>
+          <th>Available Seats</th>
+          <th>Price ($)</th>
           <th>Actions</th>
         </tr>
       </thead>
@@ -22,7 +28,13 @@
           <td>{{ flight.flightNumber }}</td>
           <td>{{ flight.origin }}</td>
           <td>{{ flight.destination }}</td>
-          <td>{{ flight.departureTime | date:'short' }}</td>
+          <td>{{ formatDate(flight.departureTime) }}</td>
+          <td>{{ formatDate(flight.arrivalTime) }}</td>
+          <td>{{ flight.status}} </td>
+          <td>{{ flight.aircraftType}} </td>
+          <td>{{ flight.totalSeats}} </td>
+          <td>{{ flight.availableSeats}} </td>
+          <td>{{ flight.price}} </td>
           <td>
             <button class="edit-btn" (click)="editFlight(flight)">Edit</button>
             <button class="delete-btn" (click)="deleteFlight(flight.id!)">Delete</button>
