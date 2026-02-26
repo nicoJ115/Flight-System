@@ -1,0 +1,41 @@
+import { inject, Injectable } from '@angular/core';
+import { Firestore, collection, doc, addDoc, updateDoc, deleteDoc, collectionData, query, where } from '@angular/fire/firestore';
+import { Flight } from '../models';
+import { Observable } from 'rxjs';
+
+@Injectable({ providedIn: 'root' })
+export class FlightService {
+  private firestore = inject(Firestore);
+  private col = collection(this.firestore, 'flights');
+
+  getAll(): Observable<Flight[]> {
+    return collectionData(this.col, { idField: 'id' }) as Observable<Flight[]>;
+  }
+
+  getByStatus(status: Flight['status']): Observable<Flight[]> {
+    const q = query(this.col, where('status', '==', status));
+    return collectionData(q, { idField: 'id' }) as Observable<Flight[]>;
+  }
+
+  getByOriginDestination(origin: string, destination: string): Observable<Flight[]> {
+    const q = query(this.col, where('origin', '==', origin), where('destination', '==', destination));
+    return collectionData(q, { idField: 'id' }) as Observable<Flight[]>;
+  }
+
+  async create(flight: Omit<Flight, 'id'>): Promise<string> {
+    const ref = await addDoc(this.col, flight);
+    return ref.id;
+  }
+
+  async update(id: string, data: Partial<Flight>): Promise<void> {
+    await updateDoc(doc(this.firestore, 'flights', id), data);
+  }
+
+  async cancel(id: string, reason: string): Promise<void> {
+    await updateDoc(doc(this.firestore, 'flights', id), { status: 'cancelled', cancelReason: reason });
+  }
+
+  async delete(id: string): Promise<void> {
+    await deleteDoc(doc(this.firestore, 'flights', id));
+  }
+}
