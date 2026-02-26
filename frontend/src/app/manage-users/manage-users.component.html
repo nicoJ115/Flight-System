@@ -1,0 +1,53 @@
+<div class="manage-users-page">
+
+  <!-- Header -->
+  <div class="header">
+    <h2>Manage Users</h2>
+    <button class="logout-btn">Logout</button>
+  </div>
+
+  <!-- Search + Create row -->
+  <div class="search-add-row">
+    <input placeholder="Search by ID, name, or privileges" />
+    <button class="create-btn">Add User</button>
+  </div>
+
+  <!-- Table -->
+  <div class="card">
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>User ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Privileges</th>
+            <th>Account Type</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>U001</td>
+            <td>Isaiah</td>
+            <td>isaiah&#64;example.com</td>
+            <td>Admin</td>
+            <td>
+              <select>
+                <option>Customer</option>
+                <option selected>Admin</option>
+                <option>Company Employee</option>
+              </select>
+            </td>
+            <td>
+              <button class="edit-btn">Edit</button>
+              <button class="delete-btn">Delete</button>
+            </td>
+          </tr>
+          <!-- More rows -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,167 @@
+import { Component, OnInit } from '@angular/core';
+import { FlightService } from '../services/flight.service';
+import { Flight, Layover } from '../models';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+
+type NewFlight = Omit<Flight, 'id' | 'createdAt'>;
+
+@Component({
+  selector: 'app-manage-flights',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  templateUrl: './manage-flights.component.html',
+  styleUrls: ['./manage-flights.component.css']
+})
+export class ManageFlightsComponent implements OnInit {
+
+  flights: Flight[] = [];
+  filteredFlights: Flight[] = [];
+
+  searchTerm = '';
+  showModal = false;
+  editingFlightId: string | null = null;
+
+  newFlight: NewFlight = this.getEmptyFlight();
+
+  constructor(private flightService: FlightService) {}
+
+  ngOnInit(): void {
+    this.loadFlights();
+  }
+
+  loadFlights() {
+    this.flightService.getAll().subscribe(data => {
+      this.flights = data;
+      this.filteredFlights = data;
+    });
+  }
+
+  getEmptyFlight(): NewFlight {
+    return {
+      flightNumber: '',
+      origin: '',
+      destination: '',
+      departureTime: new Date(),
+      arrivalTime: new Date(),
+      status: 'scheduled',
+      aircraftType: '',
+      totalSeats: 0,
+      availableSeats: 0,
+      price: 0,
+      layovers: []
+    };
+  }
+
+  openModal() {
+    this.showModal = true;
+  }
+
+  closeModal() {
+    this.showModal = false;
+    this.editingFlightId = null;
+    this.newFlight = this.getEmptyFlight();
+  }
+
+  addLayover() {
+    const layover: Layover = {
+      location: '',
+      duration: 0,
+      hotel: null
+    };
+    this.newFlight.layovers.push(layover);
+  }
+
+  removeLayover(index: number) {
+    this.newFlight.layovers.splice(index, 1);
+  }
+
+  async saveFlight() {
+    console.log('Save clicked');
+    // auto-set available seats when creating
+    if (!this.editingFlightId) {
+      this.newFlight.availableSeats = this.newFlight.totalSeats;
+    }
+
+    if (this.editingFlightId) {
+      await this.flightService.update(this.editingFlightId, this.newFlight);
+    } else {
+      await this.flightService.create({
+        ...this.newFlight,
+        createdAt: new Date()
+      });
+    }
+
+    this.closeModal();
+  }
+
+  editFlight(flight: Flight) {
+    this.editingFlightId = flight.id;
+
+    this.newFlight = {
+      flightNumber: flight.flightNumber,
+      origin: flight.origin,
+      destination: flight.destination,
+      departureTime: new Date(flight.departureTime),
+      arrivalTime: new Date(flight.arrivalTime),
+      status: flight.status,
+      aircraftType: flight.aircraftType,
+      totalSeats: flight.totalSeats,
+      availableSeats: flight.availableSeats,
+      price: flight.price,
+      layovers: [...flight.layovers]
+    };
+
+    this.showModal = true;
+  }
+
+  async deleteFlight(id: string) {
+    await this.flightService.delete(id);
+  }
+
+  searchFlights() {
+    const term = this.searchTerm.toLowerCase();
+
+    this.filteredFlights = this.flights.filter(f =>
+      f.flightNumber.toLowerCase().includes(term) ||
+      f.origin.toLowerCase().includes(term) ||
+      f.destination.toLowerCase().includes(term) ||
+      f.departureTime.toString().toLowerCase().includes(term) ||
+      f.arrivalTime.toString().toLowerCase().includes(term)
+    );
+  }
+
+  logout() {
+    console.log('Logout clicked');
+  }
+
+  formatDate(value: any): string | null {
+    if (!value) return null;
+
+    // Firestore Timestamp
+    if (typeof value.toDate === 'function') {
+      value = value.toDate();
+    }
+
+    // If it's already a Date
+    if (value instanceof Date && !isNaN(value.getTime())) {
+      return value.toISOString().slice(0, 16);
+    }
+
+    // If it's a string (e.g., from ngModel)
+    const parsed = new Date(value);
+    if (!isNaN(parsed.getTime())) {
+      return parsed.toISOString().slice(0, 16);
+    }
+
+    return null;
+  }
+
+  updateDeparture(value: string) {
+    this.newFlight.departureTime = new Date(value);
+  }
+
+  updateArrival(value: string) {
+    this.newFlight.arrivalTime = new Date(value);
+  }
+}
