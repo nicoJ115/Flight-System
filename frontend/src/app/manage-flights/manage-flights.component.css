@@ -1,21 +1,7 @@
-/* Modern color system */
-:root {
-  --bg: #f8fafc;
-  --card-bg: #ffffff;
-  --text-dark: #0f172a;
-  --text-muted: #64748b;
-  --primary: #2563eb;
-  --primary-hover: #1d4ed8;
-  --danger: #ef4444;
-  --danger-hover: #dc2626;
-  --border: #e2e8f0;
-  --radius: 0.6rem;
-}
-
 /* Page wrapper */
 .manage-flights-page {
   min-height: 100vh;
-  background: var(--bg);
+  background: #f8fafc;
   padding: 2rem;
   display: flex;
   flex-direction: column;
@@ -24,20 +10,20 @@
 
 /* Modern header */
 .header {
-  background: var(--card-bg);
+  background: #ffffff;
   padding: 1.25rem 1.75rem;
-  border-radius: var(--radius);
+  border-radius: 0.6rem;
   box-shadow: 0 2px 8px rgba(0,0,0,0.05);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border: 1px solid var(--border);
+  border: 1px solid #e2e8f0;
 }
 
 .header h2 {
   margin: 0;
   font-size: 1.5rem;
-  color: var(--text-dark);
+  color: #0f172a;
   font-weight: 600;
 }
 
@@ -52,19 +38,23 @@
 }
 
 .logout-btn:hover {
-  background: var(--danger-hover);
+  background: #dc2626;
 }
 
 /* Card container for table */
 .card {
-  background: var(--card-bg);
+  background: #ffffff;
   padding: 1.5rem;
-  border-radius: var(--radius);
+  border-radius: 0.6rem;
   box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-  border: 1px solid var(--border);
+  border: 1px solid #e2e8f0;
   max-width: 1200px;
   width: 100%;
   margin: 0 auto;
+
+  /* IMPORTANT: ensure card stays behind search row */
+  position: relative;
+  z-index: 1;
 }
 
 /* Search + Add Flight row */
@@ -72,26 +62,30 @@
   display: flex;
   justify-content: space-between;
   margin-bottom: 1rem;
+
+  /* FIX: ensure Add Flight button is clickable */
+  position: relative;
+  z-index: 999;
 }
 
 .search-add-row input {
   width: 300px;
   padding: 0.75rem 1rem;
   border-radius: 0.5rem;
-  border: 1px solid var(--border);
+  border: 1px solid #e2e8f0;
   font-size: 1rem;
   background: white;
-  color: var(--text-dark);
+  color: #0f172a;
 }
 
 .search-add-row input:focus {
   outline: none;
-  border-color: var(--primary);
+  border-color: #2563eb;
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
 }
 
 .create-btn {
-  background: var(--primary);
+  background: #2563eb;
   color: white;
   border: none;
   padding: 0.65rem 1.3rem;
@@ -101,15 +95,19 @@
 }
 
 .create-btn:hover {
-  background: var(--primary-hover);
+  background: #1d4ed8;
 }
 
 /* Scrollable table */
 .table-container {
   max-height: 450px;
   overflow-y: auto;
-  border-radius: var(--radius);
-  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  border: 1px solid #e2e8f0;
+
+  /* ensure table stays behind search row */
+  position: relative;
+  z-index: 1;
 }
 
 table {
@@ -119,7 +117,7 @@ table {
 }
 
 thead {
-  background: var(--primary);
+  background: #2563eb;
   color: white;
   position: sticky;
   top: 0;
@@ -128,7 +126,7 @@ thead {
 th, td {
   text-align: center;
   padding: 0.85rem;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid #e2e8f0;
 }
 
 tbody tr:hover {
@@ -137,7 +135,7 @@ tbody tr:hover {
 
 /* Action buttons */
 .edit-btn {
-  background: var(--primary);
+  background: #2563eb;
   color: white;
   border: none;
   padding: 0.4rem 0.75rem;
@@ -156,16 +154,17 @@ tbody tr:hover {
 }
 
 .edit-btn:hover {
-  background: var(--primary-hover);
+  background: #1d4ed8;
 }
 
 .delete-btn:hover {
-  background: var(--danger-hover);
+  background: #dc2626;
 }
 
 /* Modal backdrop */
 .modal-backdrop {
   position: fixed;
+  z-index: 1000;
   top: 0;
   left: 0;
   width: 100%;
@@ -178,16 +177,20 @@ tbody tr:hover {
 
 /* Modal box */
 .modal {
-  background: var(--card-bg);
+  background: #ffffff;
   padding: 2rem;
   width: 420px;
-  border-radius: var(--radius);
+  border-radius: 0.6rem;
   box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+  position: relative;
+  z-index: 1001; 
 }
+
+
 
 .modal h3 {
   margin-top: 0;
-  color: var(--primary);
+  color: #2563eb;
   font-size: 1.3rem;
   font-weight: 600;
 }
@@ -196,14 +199,14 @@ tbody tr:hover {
   display: block;
   margin-top: 1rem;
   font-weight: 600;
-  color: var(--text-dark);
+  color: #0f172a;
 }
 
 .modal input {
   width: 100%;
   padding: 0.55rem;
   margin-top: 0.35rem;
-  border: 1px solid var(--border);
+  border: 1px solid #e2e8f0;
   border-radius: 0.35rem;
 }
 
@@ -214,7 +217,7 @@ tbody tr:hover {
 }
 
 .save-btn {
-  background: var(--primary);
+  background: #2563eb;
   color: white;
   padding: 0.55rem 1.2rem;
   border: none;
@@ -224,7 +227,7 @@ tbody tr:hover {
 }
 
 .cancel-btn {
-  background: var(--danger);
+  background: #dc2626;
   color: white;
   padding: 0.55rem 1.2rem;
   border: none;

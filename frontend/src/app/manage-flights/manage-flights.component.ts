@@ -13,7 +13,7 @@ import { Router } from '@angular/router';
 export class ManageFlightsComponent implements OnInit {
 
   constructor(private router: Router) {}
-
+  showModal = false;
   allFlights = [
   { flightNumber: "AA101", origin: "DFW", destination: "LAX", date: "2026-03-01" },
   { flightNumber: "UA220", origin: "ORD", destination: "SFO", date: "2026-03-02" },
@@ -40,7 +40,7 @@ export class ManageFlightsComponent implements OnInit {
   filteredFlights = [...this.allFlights];
   searchTerm = '';
 
-  showModal = false;
+  
 
   newFlight = {
     flightNumber: '',

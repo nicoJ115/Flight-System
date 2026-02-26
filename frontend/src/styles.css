@@ -1,13 +1,1 @@
 /* You can add global styles to this file, and also import other style files */
-:root {
-  --bg: #f8fafc;
-  --card-bg: #ffffff;
-  --text-dark: #0f172a;
-  --text-muted: #64748b;
-  --primary: #2563eb;
-  --primary-hover: #1d4ed8;
-  --danger: #ef4444;
-  --danger-hover: #dc2626;
-  --border: #e2e8f0;
-  --radius: 0.6rem;
-}
