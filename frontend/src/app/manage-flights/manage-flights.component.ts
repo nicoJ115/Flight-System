@@ -3,6 +3,7 @@ import { FlightService } from '../services/flight.service';
 import { Flight, Layover } from '../models';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from "@angular/router";
 
 type NewFlight = Omit<Flight, 'id' | 'createdAt'>;
 
@@ -14,7 +15,6 @@ type NewFlight = Omit<Flight, 'id' | 'createdAt'>;
   styleUrls: ['./manage-flights.component.css']
 })
 export class ManageFlightsComponent implements OnInit {
-
   flights: Flight[] = [];
   filteredFlights: Flight[] = [];
 
@@ -24,7 +24,7 @@ export class ManageFlightsComponent implements OnInit {
 
   newFlight: NewFlight = this.getEmptyFlight();
 
-  constructor(private flightService: FlightService) {}
+  constructor(private flightService: FlightService, private router: Router) {}
 
   ngOnInit(): void {
     this.loadFlights();
@@ -132,7 +132,7 @@ export class ManageFlightsComponent implements OnInit {
   }
 
   logout() {
-    console.log('Logout clicked');
+    this.router.navigate(["/admin"]);
   }
 
   formatDate(value: any): string | null {
