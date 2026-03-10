@@ -9,7 +9,8 @@ type NewUser = Omit<User, 'id' | 'createdAt'>;
 
 @Component({
   selector: 'app-manage-users',
-  imports: [],
+  standalone: true,
+  imports: [CommonModule, FormsModule],
   templateUrl: './manage-users.component.html',
   styleUrl: './manage-users.component.css'
 })
@@ -33,39 +34,73 @@ export class ManageUsersComponent implements OnInit {
   loadUsers() {
     this.userService.getAll().subscribe(data => {
       this.users = data;
+      console.log("Users from Firestore:", data);
       this.filteredUsers = data;
     });
   }
 
   getEmptyUser(): NewUser {
     return {
-      id: '',
-      origin: '',
-      destination: '',
-      departureTime: new Date(),
-      arrivalTime: new Date(),
-      status: 'scheduled',
-      aircraftType: '',
-      totalSeats: 0,
-      availableSeats: 0,
-      price: 0,
-      layovers: []
+      email: '',
+      role: 'customer',
+      firstName: '',
+      lastName: '',
+      phone: '',
+      milePoints: 0,
+      savedPaymentInfo: undefined
     };
   }
 
-  export interface User {
-  id: string;
-  email: string;
-  role: 'customer' | 'admin' | 'manager' | 'pilot' | 'flight_attendant' | 'baggage_handler';
-  firstName: string;
-  lastName: string;
-  phone: string;
-  milePoints: number;
-  savedPaymentInfo?: {
-    cardLast4: string;
-    cardBrand: string;
-    billingAddress: string;
-  };
-  createdAt: Date;
-}
+  async saveUser() {
+    if (this.editingUserId) {
+      await this.userService.update(this.editingUserId, this.newUser);
+    } else {
+      await this.userService.create({
+        ...this.newUser,
+        createdAt: new Date(),
+        id: '' 
+      });
+    }
+
+    this.closeModal();
+
+  }
+
+  editUser(user: User) {
+    this.editingUserId = user.id;
+    this.newUser = {
+      email: user.email,
+      role: user.role,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      phone: user.phone,
+      milePoints: user.milePoints,
+      savedPaymentInfo: user.savedPaymentInfo
+    };
+    this.showModal = true;
+  }
+
+  async deleteUser(id: string) {
+    await this.userService.delete(id);
+  }
+  
+
+  openModal() {
+    this.showModal = true;
+  }
+
+  closeModal() {
+    this.showModal = false;
+    this.editingUserId = null;
+    this.newUser = this.getEmptyUser();
+  }
+
+    logout() {
+    this.router.navigate(["/admin"]);
+  }
+
+    nav(page: string) {
+    this.router.navigate([`/${page}`]);
+  }
+
 }

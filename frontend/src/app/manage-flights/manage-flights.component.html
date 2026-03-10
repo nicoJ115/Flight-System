@@ -1,8 +1,25 @@
+<!-- TOP NAVIGATION BAR -->
+<nav class="top-nav">
+  <div class="nav-left">
+    <img src="/assets/Miner-Airlines.png" class="nav-logo" alt="MinerAirlines Logo">
+    <span class="nav-title">MinerAirlines</span>
+  </div>
+
+  <div class="nav-right">
+    <button (click)="nav('manage-flights')">Flights</button>
+    <button (click)="nav('manage-users')">Users</button>
+    <button (click)="nav('admin')">Revenue</button> <!-- WIP -->
+    <button (click)="nav('admin')">Operations</button> <!-- WIP -->
+  </div>
+</nav>
+
+
+
 <div class="manage-flights-page">
 
   <div class="header">
     <h2>Manage Flights</h2>
-    <button class="logout-btn" (click)="logout()">Logout</button>
+    <button class="logout-btn" (click)="back()">Back</button>
   </div>
 
   <div class="table-container">

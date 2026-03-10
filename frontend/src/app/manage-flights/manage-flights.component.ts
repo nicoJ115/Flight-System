@@ -131,8 +131,12 @@ export class ManageFlightsComponent implements OnInit {
     );
   }
 
-  logout() {
+  back() {
     this.router.navigate(["/admin"]);
+  }
+
+  nav(page: string) {
+    this.router.navigate([`/${page}`]);
   }
 
   formatDate(value: any): string | null {
