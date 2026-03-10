@@ -51,8 +51,8 @@ export class LoginPageComponent {
             this.router.navigate(['/customer']);
           }
         } else {
-          // If auth succeeds but user is not in the Firestore Users collection
-          this.errorMessage = 'Profile not found. Please contact support.';
+          // If auth succeeds but user is not in the Firestore User collection
+          this.errorMessage = 'Contact your admin team to have your access granted!';
           this.auth.signOut();
         }
       } catch (error: any) {
