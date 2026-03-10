@@ -1,5 +1,4 @@
 import { Routes } from '@angular/router';
-import { RoleSelectionComponent } from './role-selection/role-selection.component';
 import { CustomerDashboardComponent } from './customer-dashboard/customer-dashboard.component';
 import { CrewDashboardComponent } from './crew-dashboard/crew-dashboard.component';
 import { AdminDashboardComponentComponent } from './admin-dashboard-component/admin-dashboard-component.component';
@@ -7,9 +6,10 @@ import { EmployeeTimeOffComponent } from "./employee-time-off/employee-time-off.
 import { EmployeeFlightScheduleComponent } from "./employee-flight-schedule/employee-flight-schedule.component";
 import { ManageFlightsComponent } from './manage-flights/manage-flights.component';
 import { ManageUsersComponent } from './manage-users/manage-users.component';
+import { LoginPageComponent } from './login-page/login-page.component';
 
 export const routes: Routes = [
-    { path: '', component: RoleSelectionComponent },
+    { path: '', component: LoginPageComponent },
     { path: 'customer', component: CustomerDashboardComponent }, // Add later
     { path: 'crew', component: CrewDashboardComponent }, // Add later
     { path: 'admin', component: AdminDashboardComponentComponent }, // Add later
