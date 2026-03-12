@@ -1,15 +1,32 @@
-<div class="manage-users-page">
+<!-- TOP NAVIGATION BAR -->
+<nav class="top-nav">
+  <div class="nav-left">
+    <img src="/assets/Miner-Airlines.png" class="nav-logo" alt="MinerAirlines Logo">
+    <span class="nav-title">MinerAirlines</span>
+  </div>
 
+  <div class="nav-right">
+    <button (click)="nav('manage-flights')">Flights</button>
+    <button (click)="nav('manage-users')">Users</button>
+    <button (click)="nav('admin')">Revenue</button> <!-- WIP -->
+    <button (click)="nav('admin')">Operations</button> <!-- WIP -->
+  </div>
+</nav>
+
+
+
+<div class="manage-users-page"> 
+  
   <!-- Header -->
   <div class="header">
     <h2>Manage Users</h2>
-    <button class="logout-btn">Logout</button>
+    <button class="logout-btn" (click)="logout()">Logout</button>
   </div>
 
   <!-- Search + Create row -->
   <div class="search-add-row">
     <input placeholder="Search by ID, name, or privileges" />
-    <button class="create-btn">Add User</button>
+    <button class="create-btn" (click)="openModal()">Add User</button>
   </div>
 
   <!-- Table -->
@@ -22,32 +39,82 @@
             <th>Name</th>
             <th>Email</th>
             <th>Privileges</th>
-            <th>Account Type</th>
+            <th>Phone</th>
+            <th>Mile Points</th>
             <th>Actions</th>
           </tr>
         </thead>
+
         <tbody>
-          <tr>
-            <td>U001</td>
-            <td>Isaiah</td>
-            <td>isaiah&#64;example.com</td>
-            <td>Admin</td>
+          <tr *ngFor="let user of users">
+            <td>{{user.id}}</td>
+            <td>{{user.firstName}} {{user.lastName}}</td>
+            <td>{{user.email}}</td>
             <td>
               <select>
-                <option>Customer</option>
-                <option selected>Admin</option>
-                <option>Company Employee</option>
+                <option [selected]="user.role === 'customer'">Customer</option>
+                <option [selected]="user.role === 'admin'">Admin</option>
+                <option [selected]="user.role === 'manager'">Company Employee</option>
               </select>
             </td>
+            <td>{{user.phone}}</td>
+            <td>{{user.milePoints}}</td>
+
             <td>
-              <button class="edit-btn">Edit</button>
-              <button class="delete-btn">Delete</button>
+              <button class="edit-btn" (click)="editUser(user)">Edit</button>
+              <button class="delete-btn" (click)="deleteUser(user.id)">Delete</button>
             </td>
           </tr>
           <!-- More rows -->
         </tbody>
       </table>
+
     </div>
+  </div>
+
+<div class="modal-backdrop" *ngIf="showModal">
+  <div class="custom-modal">
+
+    <h3>{{ editingUserId ? 'Edit User' : 'Add User' }}</h3>
+
+    <div class="form-row">
+      <label>First Name</label>
+      <input [(ngModel)]="newUser.firstName" />
+    </div>
+
+    <div class="form-row">
+      <label>Last Name</label>
+      <input [(ngModel)]="newUser.lastName" />
+    </div>
+
+    <div class="form-row">
+      <label>Email</label>
+      <input [(ngModel)]="newUser.email" />
+    </div>
+    <div class="form-row">
+      <label>Privileges</label>
+      <select [(ngModel)]="newUser.role">
+        <option value="customer">Customer</option>
+        <option value="admin">Admin</option>
+        <option value="manager">Company Employee</option>
+      </select>
+    </div>
+
+    <div class="form-row">
+      <label>Phone</label>
+      <input [(ngModel)]="newUser.phone" />
+    </div>
+
+    <div class="form-row">
+      <label>Mile Points</label>
+      <input type="number" [(ngModel)]="newUser.milePoints" />
+    </div>
+
+    <div class="modal-actions">
+      <button class="save-btn" (click)="saveUser()">Save</button>
+      <button class="cancel-btn" (click)="closeModal()">Cancel</button>
+    </div>
+
   </div>
 
 </div>
