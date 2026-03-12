@@ -1,12 +1,14 @@
 <div class="login-container">
   <div class="login-card">
-    <h2>Login</h2>
+    <h2 *ngIf="!isSignupMode">Login</h2>
+    <h2 *ngIf="isSignupMode">Sign Up</h2>
     
     <div *ngIf="errorMessage" class="alert-error">
       {{ errorMessage }}
     </div>
 
-    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+    <!-- Login Form -->
+    <form *ngIf="!isSignupMode" [formGroup]="loginForm" (ngSubmit)="onSubmit()">
       <div class="form-group">
         <label for="email">Email</label>
         <input 
@@ -40,5 +42,46 @@
         <span *ngIf="isLoading">Logging in...</span>
       </button>
     </form>
+
+    <!-- Sign Up Form -->
+    <form *ngIf="isSignupMode" [formGroup]="signupForm" (ngSubmit)="onSignupSubmit()">
+      <div class="form-group">
+        <label for="firstName">First Name</label>
+        <input type="text" id="firstName" formControlName="firstName" placeholder="First Name" [class.invalid]="signupForm.get('firstName')?.invalid && signupForm.get('firstName')?.touched">
+      </div>
+      <div class="form-group">
+        <label for="lastName">Last Name</label>
+        <input type="text" id="lastName" formControlName="lastName" placeholder="Last Name" [class.invalid]="signupForm.get('lastName')?.invalid && signupForm.get('lastName')?.touched">
+      </div>
+      <div class="form-group">
+        <label for="phone">Phone Number</label>
+        <input type="tel" id="phone" formControlName="phone" placeholder="Phone Number" [class.invalid]="signupForm.get('phone')?.invalid && signupForm.get('phone')?.touched">
+      </div>
+      <div class="form-group">
+        <label for="signupEmail">Email</label>
+        <input type="email" id="signupEmail" formControlName="email" placeholder="Email Address" [class.invalid]="signupForm.get('email')?.invalid && signupForm.get('email')?.touched">
+        <div *ngIf="signupForm.get('email')?.invalid && signupForm.get('email')?.touched" class="error-message">Valid email is required.</div>
+      </div>
+      <div class="form-group">
+        <label for="signupPassword">Password</label>
+        <input type="password" id="signupPassword" formControlName="password" placeholder="Password (min 6 chars)" [class.invalid]="signupForm.get('password')?.invalid && signupForm.get('password')?.touched">
+        <div *ngIf="signupForm.get('password')?.invalid && signupForm.get('password')?.touched" class="error-message">Password requires at least 6 characters.</div>
+      </div>
+      <div class="form-group">
+        <label for="confirmPassword">Confirm Password</label>
+        <input type="password" id="confirmPassword" formControlName="confirmPassword" placeholder="Confirm Password" [class.invalid]="(signupForm.get('confirmPassword')?.invalid || signupForm.errors?.['mismatch']) && signupForm.get('confirmPassword')?.touched">
+        <div *ngIf="signupForm.errors?.['mismatch'] && signupForm.get('confirmPassword')?.touched" class="error-message">Passwords must match.</div>
+      </div>
+
+      <button type="submit" [disabled]="signupForm.invalid || isLoading">
+        <span *ngIf="!isLoading">Sign Up</span>
+        <span *ngIf="isLoading">Signing up...</span>
+      </button>
+    </form>
+
+    <div class="toggle-mode mt-3 text-center">
+      <p *ngIf="!isSignupMode">Don't have an account? <a href="javascript:void(0)" (click)="toggleMode()">Sign up here</a></p>
+      <p *ngIf="isSignupMode">Already have an account? <a href="javascript:void(0)" (click)="toggleMode()">Login here</a></p>
+    </div>
   </div>
 </div>
