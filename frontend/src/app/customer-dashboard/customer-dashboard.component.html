@@ -3,9 +3,113 @@
     <h1>Customer Dashboard</h1>
     <button class="logout-btn" (click)="logout()">Back to Role Selection</button>
   </header>
-  
+
   <div class="content">
     <h2>Welcome, Customer!</h2>
+
+    <!-- Flight Search -->
+    <div class="flight-card">
+      <h3>Search Flights</h3>
+
+      <div class="trip-toggle">
+        <button type="button" [class.active]="tripType==='oneway'" (click)="setTripType('oneway')">One-way</button>
+        <button type="button" [class.active]="tripType==='roundtrip'" (click)="setTripType('roundtrip')">Round-trip</button>
+        <button type="button" [class.active]="tripType==='multicity'" (click)="setTripType('multicity')">Multi-city</button>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="searchFlights()">
+        <div class="row">
+          <label>
+            Passengers
+            <input type="number" min="1" max="9" formControlName="passengers" />
+          </label>
+
+          <label>
+            Cabin
+            <select formControlName="cabin">
+              <option value="economy">Economy</option>
+              <option value="premium">Premium</option>
+              <option value="business">Business</option>
+              <option value="first">First</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- One-way / Round-trip -->
+        <div *ngIf="tripType !== 'multicity'" class="grid">
+          <label>
+            From
+            <input type="text" placeholder="e.g., ELP" formControlName="origin" />
+          </label>
+
+          <label>
+            To
+            <input type="text" placeholder="e.g., DFW" formControlName="destination" />
+          </label>
+
+          <label>
+            Depart
+            <input type="date" formControlName="departDate" />
+          </label>
+
+          <label *ngIf="tripType === 'roundtrip'">
+            Return
+            <input type="date" formControlName="returnDate" />
+          </label>
+        </div>
+
+        <!-- Multiple cities -->
+        <div *ngIf="tripType === 'multicity'" class="legs">
+          <div class="leg" *ngFor="let leg of legGroups; let i = index" [formGroup]="leg">
+            <div class="leg-title">
+              <strong>Leg {{ i + 1 }}</strong>
+              <button type="button" class="link" (click)="removeLeg(i)" [disabled]="legs.length <= 2">
+                Remove
+              </button>
+            </div>
+
+            <div class="grid">
+              <label>
+                From
+                <input type="text" placeholder="e.g., ELP" formControlName="origin" />
+              </label>
+
+              <label>
+                To
+                <input type="text" placeholder="e.g., DFW" formControlName="destination" />
+              </label>
+
+              <label>
+                Depart
+                <input type="date" formControlName="departDate" />
+              </label>
+            </div>
+          </div>
+
+          <button type="button" class="secondary" (click)="addLeg()" [disabled]="legs.length >= 6">
+            + Add another city
+          </button>
+        </div>
+
+        <div class="actions">
+          <button type="submit" [disabled]="loading">{{ loading ? 'Searching...' : 'Search' }}</button>
+        </div>
+      </form>
+
+      <p class="error" *ngIf="error">{{ error }}</p>
+
+      <div class="results" *ngIf="results.length">
+        <h4>Results</h4>
+        <div class="result" *ngFor="let r of results">
+          <div><strong>{{ r.airline }}</strong> — {{ r.flightNumber }}</div>
+          <div>{{ r.origin }} → {{ r.destination }}</div>
+          <div>Depart: {{ r.departTime }} | Arrive: {{ r.arriveTime }}</div>
+          <div>Price: ${{ r.price }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- v1 -->
     <p>This is your customer dashboard where you can:</p>
     <ul>
       <li>Search and book flights</li>

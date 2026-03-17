@@ -1,14 +1,56 @@
-import { Routes } from "@angular/router";
-import { RoleSelectionComponent } from "./role-selection/role-selection.component";
-import { CustomerDashboardComponent } from "./customer-dashboard/customer-dashboard.component";
-import { CrewDashboardComponent } from "./crew-dashboard/crew-dashboard.component";
-import { AdminDashboardComponentComponent } from "./admin-dashboard-component/admin-dashboard-component.component";
+import { Routes } from '@angular/router';
+import { CustomerDashboardComponent } from './customer-dashboard/customer-dashboard.component';
+import { CrewDashboardComponent } from './crew-dashboard/crew-dashboard.component';
+import { AdminDashboardComponentComponent } from './admin-dashboard-component/admin-dashboard-component.component';
 import { EmployeeTimeOffComponent } from "./employee-time-off/employee-time-off.component";
+import { EmployeeFlightScheduleComponent } from "./employee-flight-schedule/employee-flight-schedule.component";
+import { ManageFlightsComponent } from './manage-flights/manage-flights.component';
+import { ManageUsersComponent } from './manage-users/manage-users.component';
+import { LoginPageComponent } from './login-page/login-page.component';
+import { roleGuard } from './guards/role.guard';
 
 export const routes: Routes = [
-  { path: "", component: RoleSelectionComponent },
-  { path: "customer", component: CustomerDashboardComponent }, // Add later
-  { path: "crew", component: CrewDashboardComponent }, // Add later
-  { path: "admin", component: AdminDashboardComponentComponent }, // Add later
-  { path: "crew/time-off", component: EmployeeTimeOffComponent },
+    { path: '', component: LoginPageComponent },
+    { 
+      path: 'customer', 
+      component: CustomerDashboardComponent,
+      canActivate: [roleGuard],
+      data: { roles: ['customer'] }
+    }, 
+    { 
+      path: 'crew', 
+      component: CrewDashboardComponent,
+      canActivate: [roleGuard],
+      data: { roles: ['pilot', 'flight_attendant', 'baggage_handler'] }
+    }, 
+    { 
+      path: 'admin', 
+      component: AdminDashboardComponentComponent,
+      canActivate: [roleGuard],
+      data: { roles: ['admin', 'manager'] }
+    }, 
+    { 
+      path: "crew/time-off", 
+      component: EmployeeTimeOffComponent,
+      canActivate: [roleGuard],
+      data: { roles: ['pilot', 'flight_attendant', 'baggage_handler'] }
+    },
+    { 
+      path: "crew/flight-schedule", 
+      component: EmployeeFlightScheduleComponent,
+      canActivate: [roleGuard],
+      data: { roles: ['pilot', 'flight_attendant', 'baggage_handler'] }
+    },
+    { 
+      path: 'manage-flights', 
+      component: ManageFlightsComponent,
+      canActivate: [roleGuard],
+      data: { roles: ['admin', 'manager'] }
+    },
+    { 
+      path: 'manage-users', 
+      component: ManageUsersComponent,
+      canActivate: [roleGuard],
+      data: { roles: ['admin', 'manager'] }
+    }
 ];

@@ -1,0 +1,171 @@
+<!-- TOP NAVIGATION BAR -->
+<nav class="top-nav">
+  <div class="nav-left">
+    <img src="/assets/Miner-Airlines.png" class="nav-logo" alt="MinerAirlines Logo">
+    <span class="nav-title">MinerAirlines</span>
+  </div>
+
+  <div class="nav-right">
+    <button (click)="nav('manage-flights')">Flights</button>
+    <button (click)="nav('manage-users')">Users</button>
+    <button (click)="nav('admin')">Revenue</button> <!-- WIP -->
+    <button (click)="nav('admin')">Operations</button> <!-- WIP -->
+  </div>
+</nav>
+
+
+
+<div class="manage-flights-page">
+
+  <div class="header">
+    <h2>Manage Flights</h2>
+    <button class="logout-btn" (click)="back()">Back</button>
+  </div>
+
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Flight #</th>
+          <th>Origin</th>
+          <th>Destination</th>
+          <th>Arrival Time</th>
+          <th>Departure Time</th>
+          <th>Status</th>
+          <th>Aircraft</th>
+          <th>Total Seats</th>
+          <th>Available Seats</th>
+          <th>Price ($)</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let flight of filteredFlights">
+          <td>{{ flight.flightNumber }}</td>
+          <td>{{ flight.origin }}</td>
+          <td>{{ flight.destination }}</td>
+          <td>{{ formatDate(flight.departureTime) }}</td>
+          <td>{{ formatDate(flight.arrivalTime) }}</td>
+          <td>{{ flight.status}} </td>
+          <td>{{ flight.aircraftType}} </td>
+          <td>{{ flight.totalSeats}} </td>
+          <td>{{ flight.availableSeats}} </td>
+          <td>{{ flight.price}} </td>
+          <td>
+            <button class="edit-btn" (click)="editFlight(flight)">Edit</button>
+            <button class="delete-btn" (click)="deleteFlight(flight.id!)">Delete</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="search-add-row">
+    <input 
+      type="text"
+      placeholder="Search flights..."
+      [(ngModel)]="searchTerm"
+      (input)="searchFlights()"
+    />
+    <button class="create-btn" (click)="openModal()">Add Flight</button>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" *ngIf="showModal">
+  <div class="custom-modal">
+
+    <h3>{{ editingFlightId ? 'Edit Flight' : 'Add Flight' }}</h3>
+
+    <div class="form-row">
+      <label>Flight #</label>
+      <input [(ngModel)]="newFlight.flightNumber" />
+    </div>
+
+    <div class="form-row">
+      <label>Origin</label>
+      <input [(ngModel)]="newFlight.origin" />
+    </div>
+
+    <div class="form-row">
+      <label>Destination</label>
+      <input [(ngModel)]="newFlight.destination" />
+    </div>
+
+    <div class="form-row">
+      <label>Departure</label>
+      <input
+        type="datetime-local"
+        [ngModel]="formatDate(newFlight.departureTime)"
+        (ngModelChange)="updateDeparture($event)" />
+    </div>
+
+    <div class="form-row">
+      <label>Arrival</label>
+      <input
+        type="datetime-local"
+        [ngModel]="formatDate(newFlight.arrivalTime)"
+        (ngModelChange)="updateArrival($event)" />
+    </div>
+
+    <div class="form-row">
+      <label>Status</label>
+      <select [(ngModel)]="newFlight.status">
+        <option value="scheduled">Scheduled</option>
+        <option value="delayed">Delayed</option>
+        <option value="cancelled">Cancelled</option>
+        <option value="completed">Completed</option>
+      </select>
+    </div>
+
+    <div class="form-row">
+      <label>Aircraft</label>
+      <input [(ngModel)]="newFlight.aircraftType" />
+    </div>
+
+    <div class="form-row">
+      <label>Total Seats</label>
+      <input type="number" [(ngModel)]="newFlight.totalSeats" />
+    </div>
+
+    <div class="form-row">
+      <label>Price ($)</label>
+      <input type="number" [(ngModel)]="newFlight.price" />
+    </div>
+
+    <!-- LAYOVERS -->
+    <hr>
+    <h4>Layovers</h4>
+
+    <div *ngFor="let layover of newFlight.layovers; let i = index" class="layover-box">
+
+      <div class="form-row">
+        <label>Location</label>
+        <input [(ngModel)]="layover.location" />
+      </div>
+
+      <div class="form-row">
+        <label>Duration (hrs)</label>
+        <input type="number" [(ngModel)]="layover.duration" />
+      </div>
+
+      <div class="form-row">
+        <label>Hotel</label>
+        <input [(ngModel)]="layover.hotel" />
+      </div>
+
+      <button class="delete-btn" (click)="removeLayover(i)">Remove</button>
+      <hr>
+    </div>
+
+    <button class="edit-btn" (click)="addLayover()">Add Layover</button>
+
+    <div class="modal-actions">
+      <button class="save-btn" (click)="saveFlight()">Save</button>
+      <button class="cancel-btn" (click)="closeModal()">Cancel</button>
+    </div>
+
+  </div>
+</div>
+
+</div>
