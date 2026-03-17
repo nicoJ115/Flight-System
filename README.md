@@ -6,11 +6,11 @@ An Airline Booking System . This system is designed to supports customers, staff
 
 - Angular 
 - Firebase 
-<<<<<<< HEAD
-=======
+
+
 - node -v    v20.17.0
 - npm -v      10.8.2
->>>>>>> 188cda5bffcf3e1932ea52d6545cb50484269958
+
 
 ## Installation & Setup
 1. Clone the repository
