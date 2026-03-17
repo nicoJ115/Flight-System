@@ -2,7 +2,8 @@ import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { Auth, signInWithEmailAndPassword } from '@angular/fire/auth';
+import { Auth, signInWithEmailAndPassword, createUserWithEmailAndPassword } from '@angular/fire/auth';
+import { User } from '../models';
 import { UserService } from '../services/user.service';
 
 @Component({
@@ -13,6 +14,8 @@ import { UserService } from '../services/user.service';
 })
 export class LoginPageComponent {
   loginForm: FormGroup;
+  signupForm: FormGroup;
+  isSignupMode: boolean = false;
   errorMessage: string | null = null;
   isLoading: boolean = false;
   
@@ -24,6 +27,27 @@ export class LoginPageComponent {
       email: ['', [Validators.required, Validators.email]],
       password: ['', Validators.required]
     });
+    
+    this.signupForm = this.fb.group({
+      firstName: ['', Validators.required],
+      lastName: ['', Validators.required],
+      phone: ['', Validators.required],
+      email: ['', [Validators.required, Validators.email]],
+      password: ['', [Validators.required, Validators.minLength(6)]],
+      confirmPassword: ['', Validators.required]
+    }, { validators: this.passwordMatchValidator });
+  }
+
+  passwordMatchValidator(g: FormGroup) {
+    return g.get('password')?.value === g.get('confirmPassword')?.value
+      ? null : { mismatch: true };
+  }
+
+  toggleMode() {
+    this.isSignupMode = !this.isSignupMode;
+    this.errorMessage = null;
+    this.loginForm.reset();
+    this.signupForm.reset();
   }
 
   async onSubmit() {
@@ -73,6 +97,57 @@ export class LoginPageComponent {
       }
     } else {
       this.loginForm.markAllAsTouched();
+    }
+  }
+
+  async onSignupSubmit() {
+    if (this.signupForm.valid) {
+      this.isLoading = true;
+      this.errorMessage = null;
+      
+      const email = this.signupForm.get('email')?.value;
+      const password = this.signupForm.get('password')?.value;
+      const firstName = this.signupForm.get('firstName')?.value;
+      const lastName = this.signupForm.get('lastName')?.value;
+      const phone = this.signupForm.get('phone')?.value;
+
+      try {
+        // Create user with Firebase Auth
+        const authResult = await createUserWithEmailAndPassword(this.auth, email, password);
+        
+        // Create User entry in Firestore
+        const newUser: User = {
+          id: authResult.user.uid,
+          email: email,
+          role: 'customer',
+          firstName: firstName,
+          lastName: lastName,
+          phone: phone,
+          milePoints: 0,
+          createdAt: new Date()
+        };
+        
+        await this.userService.create(newUser);
+        
+        // Success! Route to customer dashboard
+        this.router.navigate(['/customer']);
+      } catch (error: any) {
+        console.error('Signup error:', error);
+        
+        if (error.code === 'auth/email-already-in-use') {
+           this.errorMessage = 'This email is already registered. Please login instead.';
+        } else if (error.code === 'auth/invalid-email') {
+           this.errorMessage = 'Invalid email address.';
+        } else if (error.code === 'auth/weak-password') {
+           this.errorMessage = 'Password is too weak. It should be at least 6 characters.';
+        } else {
+           this.errorMessage = 'An error occurred during signup. Please try again.';
+        }
+      } finally {
+        this.isLoading = false;
+      }
+    } else {
+      this.signupForm.markAllAsTouched();
     }
   }
 }
