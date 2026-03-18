@@ -29,7 +29,12 @@ export class UserService {
   }
 
   async create(user: User): Promise<void> {
-    await setDoc(doc(this.firestore, 'User', user.id), user);
+    if (user.id) {
+      await setDoc(doc(this.firestore, 'User', user.id), user);
+    } else {
+      const newDocRef = doc(collection(this.firestore, 'User'));
+      await setDoc(newDocRef, { ...user, id: newDocRef.id });
+    }
   }
 
   // Full customer ACCOUNT

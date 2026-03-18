@@ -52,18 +52,36 @@ export class ManageUsersComponent implements OnInit {
   }
 
   async saveUser() {
-    if (this.editingUserId) {
-      await this.userService.update(this.editingUserId, this.newUser);
-    } else {
-      await this.userService.create({
-        ...this.newUser,
-        createdAt: new Date(),
-        id: '' 
+    try {
+      // Firebase throws errors if any field is undefined. 
+      // We need to clean the object before sending.
+      const dataToSave: any = { ...this.newUser };
+      Object.keys(dataToSave).forEach(key => {
+        if (dataToSave[key] === undefined) {
+          delete dataToSave[key];
+        }
       });
+
+      if (this.editingUserId) {
+        await this.userService.update(this.editingUserId, dataToSave);
+        console.log("User updated successfully");
+      } else {
+        // use an id generation or let Firestore auto-generate by modifying create/add logic
+        // For now, if create requires an id, passing empty string might fail setDoc
+        // If userService.create fails with empty ID, it should be addressed in user.service
+        await this.userService.create({
+          ...dataToSave,
+          createdAt: new Date(),
+          id: '' // Warning: setDoc with empty id will fail unless handled in service
+        });
+        console.log("User created successfully");
+      }
+
+      this.closeModal();
+      this.loadUsers(); // Refresh the list
+    } catch (error) {
+      console.error("Error saving user: ", error);
     }
-
-    this.closeModal();
-
   }
 
   editUser(user: User) {
