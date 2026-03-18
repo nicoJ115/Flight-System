@@ -33,9 +33,16 @@ export class ManageUsersComponent implements OnInit {
 
   loadUsers() {
     this.userService.getAll().subscribe(data => {
-      this.users = data;
-      console.log("Users from Firestore:", data);
-      this.filteredUsers = data;
+      // Map poorly formatted Firebase test data so it conforms to the User model
+      const sanitizedData = data.map((u: any) => ({
+        ...u,
+        firstName: u.firstName || u['First Name'] || '',
+        lastName: u.lastName || u['Last Name'] || '',
+        phone: u.phone || u['Phone'] || 'N/A',
+      }));
+      this.users = sanitizedData;
+      console.log("Users from Firestore:", sanitizedData);
+      this.filteredUsers = sanitizedData;
     });
   }
 
@@ -122,9 +129,16 @@ export class ManageUsersComponent implements OnInit {
     this.router.navigate([`/${page}`]);
   }
 
-  formatRole(role: string): string {
-    if (!role) return '';
-    const formatted = role.replace(/_/g, ' ');
+  formatRole(role: any): string {
+    if (!role) return 'None';
+    let roleStr = '';
+    if (Array.isArray(role)) {
+      // Some test data has arrays of role strings
+      roleStr = role.map(r => String(r).replace(/['"]+/g, '').trim()).join(', ');
+    } else {
+      roleStr = String(role);
+    }
+    const formatted = roleStr.replace(/_/g, ' ');
     return formatted.replace(/\b\w/g, c => c.toUpperCase());
   }
 
