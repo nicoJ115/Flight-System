@@ -42,13 +42,13 @@ export const routes: Routes = [
       data: { roles: ['pilot', 'flight_attendant', 'baggage_handler'] }
     },
     { 
-      path: 'manage-flights', 
+      path: 'admin/manage-flights', 
       component: ManageFlightsComponent,
       canActivate: [roleGuard],
       data: { roles: ['admin', 'manager'] }
     },
     { 
-      path: 'manage-users', 
+      path: 'admin/manage-users', 
       component: ManageUsersComponent,
       canActivate: [roleGuard],
       data: { roles: ['admin', 'manager'] }
