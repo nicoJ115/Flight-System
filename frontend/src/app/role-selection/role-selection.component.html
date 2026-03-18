@@ -2,29 +2,22 @@
   <div class="content">
     <div class="header">
       <h1>SkyWay Airlines</h1>
-      <p>Select your role to continue</p>
+      <p>Please login or register here:</p>
     </div>
 
-    <div class="roles-grid">
-      <div 
-        *ngFor="let role of roles" 
-        class="role-card"
-        [class.selected]="selectedRole === role.id"
-        (click)="selectRole(role.id)">
-        
-        <div class="icon-circle" [ngClass]="'bg-' + role.color">
-          <span class="material-icons">{{ role.icon }}</span>
+    <div class="container-md">
+      <form>
+        <div class="form-group">
+          <label for="userEmail">Email address</label>
+          <input type="email" class="form-control" id="userEmail" aria-describedby="emailHelp">
+          <small id="emailHelp" class="form-text text-muted">We'll never share your email with anyone else.</small>
         </div>
-        
-        <h2>{{ role.title }}</h2>
-        <p>{{ role.description }}</p>
-      </div>
-    </div>
-
-    <div class="continue-section" *ngIf="selectedRole">
-      <button class="continue-btn" (click)="continue()">
-        Continue to {{ getSelectedRoleTitle() }} Portal
-      </button>
+        <div class="form-group">
+          <label for="userInputPassword">Password</label>
+          <input type="password" class="form-control" id="userInputPassword">
+        </div>
+        <button type="submit" class="btn btn-primary">Login</button>
+      </form>
     </div>
   </div>
 </div>
