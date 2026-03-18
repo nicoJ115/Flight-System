@@ -122,4 +122,10 @@ export class ManageUsersComponent implements OnInit {
     this.router.navigate([`/${page}`]);
   }
 
+  formatRole(role: string): string {
+    if (!role) return '';
+    const formatted = role.replace(/_/g, ' ');
+    return formatted.replace(/\b\w/g, c => c.toUpperCase());
+  }
+
 }

@@ -50,15 +50,7 @@
             <td>{{user.id}}</td>
             <td>{{user.firstName}} {{user.lastName}}</td>
             <td>{{user.email}}</td>
-            <td>
-              <select>
-                <option [selected]="user.role === 'customer'">Customer</option>
-                <option [selected]="user.role === 'admin'">Admin</option>
-                <option [selected]="user.role === 'pilot'">Pilot</option>
-                <option [selected]="user.role === 'flight_attendant'">Flight Attendant</option>
-                <option [selected]="user.role === 'baggage_handler'">Baggage Handler</option>
-              </select>
-            </td>
+            <td>{{ formatRole(user.role) }}</td>
             <td>{{user.phone}}</td>
             <td>{{user.milePoints}}</td>
 
