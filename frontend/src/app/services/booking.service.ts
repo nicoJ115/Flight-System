@@ -6,7 +6,7 @@ import { Observable } from 'rxjs';
 @Injectable({ providedIn: 'root' })
 export class BookingService {
   private firestore = inject(Firestore);
-  private col = collection(this.firestore, 'bookings');
+  private col = collection(this.firestore, 'Booking');
 
   getAll(): Observable<Booking[]> {
     return collectionData(this.col, { idField: 'id' }) as Observable<Booking[]>;
