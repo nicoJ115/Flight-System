@@ -6,10 +6,8 @@
   </div>
 
   <div class="nav-right">
-    <button (click)="nav('manage-flights')">Flights</button>
     <button (click)="nav('manage-users')">Users</button>
-    <button (click)="nav('admin')">Revenue</button> <!-- WIP -->
-    <button (click)="nav('admin')">Operations</button> <!-- WIP -->
+    <button (click)="nav('admin')">Admin Dashboard</button>
   </div>
 </nav>
 
@@ -29,8 +27,9 @@
           <th>Flight #</th>
           <th>Origin</th>
           <th>Destination</th>
-          <th>Arrival Time</th>
           <th>Departure Time</th>
+          <th>Arrival Time</th>
+          <th>Miles</th>
           <th>Status</th>
           <th>Aircraft</th>
           <th>Total Seats</th>
@@ -47,6 +46,7 @@
           <td>{{ flight.destination }}</td>
           <td>{{ formatDate(flight.departureTime) }}</td>
           <td>{{ formatDate(flight.arrivalTime) }}</td>
+          <td>{{ flight.miles }}</td>
           <td>{{ flight.status}} </td>
           <td>{{ flight.aircraftType}} </td>
           <td>{{ flight.totalSeats}} </td>
@@ -109,6 +109,11 @@
     </div>
 
     <div class="form-row">
+      <label>Miles</label>
+      <input type="number" [(ngModel)]="newFlight.miles" />
+    </div>
+
+    <div class="form-row">
       <label>Status</label>
       <select [(ngModel)]="newFlight.status">
         <option value="scheduled">Scheduled</option>
@@ -126,6 +131,11 @@
     <div class="form-row">
       <label>Total Seats</label>
       <input type="number" [(ngModel)]="newFlight.totalSeats" />
+    </div>
+
+    <div class="form-row">
+      <label>Available Seats</label>
+      <input type="number" [(ngModel)]="newFlight.availableSeats" />
     </div>
 
     <div class="form-row">

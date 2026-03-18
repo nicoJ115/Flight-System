@@ -7,7 +7,11 @@ import { Observable } from 'rxjs';
 export class StaffService {
   private firestore = inject(Firestore);
   private assignmentsCol = collection(this.firestore, 'staffAssignments');
-  private timeOffCol = collection(this.firestore, 'timeOffRequests');
+  private timeOffCol = collection(this.firestore, 'TimeOffRequest');
+
+  getTimeOff(): Observable<TimeOffRequest[]> {
+    return collectionData(this.timeOffCol, { idField: 'id' }) as Observable<TimeOffRequest[]>;
+  }
 
   getAssignmentsByFlight(flightId: string): Observable<StaffAssignment[]> {
     const q = query(this.assignmentsCol, where('flightId', '==', flightId));
