@@ -107,7 +107,10 @@ export class ManageUsersComponent implements OnInit {
   }
 
   async deleteUser(id: string) {
-    await this.userService.delete(id);
+    if (confirm('Are you sure you want to delete this user?')) {
+      await this.userService.delete(id);
+      this.loadUsers();
+    }
   }
   
 
