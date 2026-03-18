@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from "@angular/router";
 import { User } from '../models';
 
-type NewUser = Omit<User, 'id' | 'createdAt'>;
+type NewUser = Omit<User, 'id' | 'createdAt'> & { password?: string };
 
 @Component({
   selector: 'app-manage-users',
@@ -42,6 +42,7 @@ export class ManageUsersComponent implements OnInit {
   getEmptyUser(): NewUser {
     return {
       email: '',
+      password: '',
       role: 'customer',
       firstName: '',
       lastName: '',
@@ -66,14 +67,14 @@ export class ManageUsersComponent implements OnInit {
         await this.userService.update(this.editingUserId, dataToSave);
         console.log("User updated successfully");
       } else {
-        // use an id generation or let Firestore auto-generate by modifying create/add logic
-        // For now, if create requires an id, passing empty string might fail setDoc
-        // If userService.create fails with empty ID, it should be addressed in user.service
+        const passwordToUse = dataToSave.password;
+        delete dataToSave.password; // do not store password string in firestore document
+        
         await this.userService.create({
           ...dataToSave,
           createdAt: new Date(),
           id: '' // Warning: setDoc with empty id will fail unless handled in service
-        });
+        }, passwordToUse);
         console.log("User created successfully");
       }
 

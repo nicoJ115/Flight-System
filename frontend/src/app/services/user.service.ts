@@ -2,6 +2,9 @@ import { inject, Injectable } from '@angular/core';
 import { Firestore, collection, doc, getDoc, setDoc, updateDoc, collectionData, deleteDoc, query, where, getDocs } from '@angular/fire/firestore';
 import { User } from '../models';
 import { Observable } from 'rxjs';
+import { firebaseConfig } from '../app.config';
+import { initializeApp, deleteApp } from 'firebase/app';
+import { getAuth, createUserWithEmailAndPassword } from 'firebase/auth';
 
 @Injectable({ providedIn: 'root' })
 export class UserService {
@@ -28,7 +31,19 @@ export class UserService {
     return null;
   }
 
-  async create(user: User): Promise<void> {
+  async create(user: User, password?: string): Promise<void> {
+    if (password) {
+      // Create auth user using secondary app so the current admin user isn't logged out
+      const secondaryApp = initializeApp(firebaseConfig, 'SecondaryApp' + Date.now());
+      const secondaryAuth = getAuth(secondaryApp);
+      try {
+        const userCredential = await createUserWithEmailAndPassword(secondaryAuth, user.email, password);
+        user.id = userCredential.user.uid;
+      } finally {
+        await deleteApp(secondaryApp);
+      }
+    }
+
     if (user.id) {
       await setDoc(doc(this.firestore, 'User', user.id), user);
     } else {

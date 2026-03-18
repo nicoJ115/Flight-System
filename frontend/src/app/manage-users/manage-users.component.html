@@ -82,6 +82,11 @@
       <input [(ngModel)]="newUser.firstName" />
     </div>
 
+    <div class="form-row" *ngIf="!editingUserId">
+      <label>Password</label>
+      <input type="password" [(ngModel)]="newUser.password" />
+    </div>
+
     <div class="form-row">
       <label>Last Name</label>
       <input [(ngModel)]="newUser.lastName" />
