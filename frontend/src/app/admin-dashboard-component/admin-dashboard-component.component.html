@@ -1,17 +1,189 @@
-<div class="dashboard">
-  <header class="header">
-    <h1>Admin Dashboard</h1>
-    <button class="logout-btn" (click)="logout()">Back to Role Selection</button>
-  </header>
-  
-  <div class="content">
-    <h2>Welcome, Administrator!</h2>
-    <p>This is your admin dashboard where you can:</p>
-    <ul>
-      <button (click)="goToManageFlights()">Manage Flights</button><br>
-      <button (click)="goToManageUsers()">Manage Users</button>
-      <li>View revenue analytics</li>
-      <li>Monitor system operations</li>
-    </ul>
+<!-- TOP NAV (unchanged) -->
+<nav class="top-nav">
+  <div class="nav-left">
+    <img src="/assets/Miner-Airlines.png" class="nav-logo" alt="MinerAirlines Logo">
+    <span class="nav-title">MinerAirlines</span>
+  </div>
+
+
+</nav>
+
+<!-- SIDEBAR + MAIN CONTENT WRAPPER -->
+<div class="layout">
+
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar">
+    <h2 class="sidebar-title">Admin Menu</h2>
+
+    <button class="sidebar-btn" (click)="logout()">Dashboard Home</button>
+    <button class="sidebar-btn" (click)="nav('manage-flights')">Manage Flights</button>
+    <button class="sidebar-btn" (click)="nav('manage-users')">Manage Users</button>
+  </aside>
+
+  <div class="dashboard-background">
+    <main class="main-content">
+
+      <div class="dashboard-header">
+        <h1>Admin Dashboard</h1>
+        <p class="dashboard-subtitle">
+          Monitor flight performance, review staff requests, and manage operations efficiently.
+        </p>
+      </div>
+
+
+      <div class="chart-wrapper" *ngIf="revenueKeys.length > 0">
+        <h2 class="chart-title">
+          Revenue by Flight — 
+          {{ viewMode === 'monthly' 
+              ? monthNames[selectedMonth - 1] + ' ' + selectedYear 
+              : 'Year ' + selectedYear }}
+        </h2>
+
+        <!-- Controls Row -->
+        <div class="controls-row">
+          <div class="view-buttons">
+            <button (click)="viewMode = 'monthly'; calculateRevenue()">Monthly</button>
+            <button (click)="viewMode = 'yearly'; calculateRevenue()">Yearly</button>
+          </div>
+
+          <div class="inputs">
+            <select [(ngModel)]="selectedYear" (change)="calculateRevenue()">
+              <option *ngFor="let y of [2024, 2025, 2026]" [value]="y">{{ y }}</option>
+            </select>
+
+            <select *ngIf="viewMode === 'monthly'"
+                    [(ngModel)]="selectedMonth"
+                    (change)="calculateRevenue()">
+              <option *ngFor="let m of monthNames; let i = index" [value]="i + 1">
+                {{ m }}
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <div class="chart-container">
+      
+          <!-- Y Axis -->
+          <div class="y-axis">
+            <div *ngFor="let tick of yAxisTicks" class="y-tick">
+              {{ tick | currency:'USD':'symbol':'1.0-0' }}
+            </div>
+          </div>
+
+          <!-- Chart Bars -->
+          <div class="chart">
+            <div *ngFor="let flight of revenueKeys" class="bar-container">
+              <div class="bar" [style.height]="(revenueData[flight] / displayMaxRevenue * 100) + '%'">
+                <span class="value">{{ revenueData[flight] | currency }}</span>
+              </div>
+              <span class="label">{{ flight }}</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div *ngIf="revenueKeys.length === 0">
+        No revenue data found.
+      </div>
+
+      <div class="requests-section">
+        
+        <h2>Time Off Requests</h2>
+
+        <!-- FILTER BUTTONS -->
+        <div class="filter-buttons">
+          <button (click)="setFilter('all')">All</button>
+          <button (click)="setFilter('pending')">Pending</button>
+          <button (click)="setFilter('approved')">Approved</button>
+          <button (click)="setFilter('denied')">Denied</button>
+        </div>
+
+        <!-- TABLE -->
+        <table class="requests-table">
+          <thead>
+            <tr>
+              <th>First Name</th>
+              <th>Last Name</th>
+              <th>Start</th>
+              <th>End</th>
+              <th>Reason</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let req of filteredRequests">
+              <td>{{ userMap[req.staffId]?.firstName }}</td>
+              <td>{{ userMap[req.staffId]?.lastName }}</td>
+              <td>{{ req.startDate }}</td>
+              <td>{{ req.endDate }}</td>
+              <td>{{ req.reason }}</td>
+
+              <!-- STATUS BADGE -->
+              <td>
+                <span class="status-badge"
+                      [ngClass]="req.status">
+                  {{ req.status }}
+                </span>
+              </td>
+
+              <!-- OPEN MODAL BUTTON -->
+              <td>
+                <button (click)="viewRequestDetails(req)">
+                  Review
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+
+      <!-- MODAL OVERLAY -->
+      <div class="modal-overlay" *ngIf="selectedRequest">
+
+        <div class="modal-request-details">
+
+          <!-- LEFT SIDE: STAFF INFO -->
+          <div class="modal-left">
+            <h2>Staff Information</h2>
+
+            <p><strong>Name:</strong>
+              {{ selectedStaff?.firstName }} {{ selectedStaff?.lastName }}
+            </p>
+
+            <p><strong>Email:</strong> {{ selectedStaff?.email }}</p>
+            <p><strong>Role:</strong> {{ selectedStaff?.role }}</p>
+            <p><strong>Staff ID:</strong> {{ selectedRequest.staffId }}</p>
+          </div>
+
+          <!-- RIGHT SIDE: REQUEST DETAILS -->
+          <div class="modal-right">
+            <h2>Time Off Request</h2>
+
+            <p><strong>Reason:</strong> {{ selectedRequest.reason }}</p>
+            <p><strong>Start Date:</strong> {{ selectedRequest.startDate }}</p>
+            <p><strong>End Date:</strong> {{ selectedRequest.endDate }}</p>
+            <p><strong>Status:</strong> {{ selectedRequest.status }}</p>
+
+            <!-- SIMPLE CALENDAR DISPLAY -->
+            <div class="calendar-box">
+              📅 {{ selectedRequest.startDate }} → {{ selectedRequest.endDate }}
+            </div>
+
+            <!-- ACTION BUTTONS -->
+            <div class="modal-actions">
+              <button class="approve-btn" (click)="approveRequest()">Approve</button>
+              <button class="reject-btn" (click)="rejectRequest()">Reject</button>
+              <button class="close-btn" (click)="selectedRequest = null">Close</button>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </main>
   </div>
 </div>
