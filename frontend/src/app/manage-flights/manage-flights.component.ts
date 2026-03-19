@@ -17,6 +17,10 @@ type NewFlight = Omit<Flight, 'id' | 'createdAt'>;
 export class ManageFlightsComponent implements OnInit {
   flights: Flight[] = [];
   filteredFlights: Flight[] = [];
+  selectedLayoverIndex: number | null = null;
+  selectedFlight: Flight | null = null;
+  editedLayover: any = { location: '', duration: 0, hotel: null };
+  isLayoverModalOpen: boolean = false;
 
   searchTerm = '';
   showModal = false;
@@ -32,6 +36,17 @@ export class ManageFlightsComponent implements OnInit {
 
   loadFlights() {
     this.flightService.getAll().subscribe(data => {
+      data.forEach(flight => {
+        // If layovers is a string, parse it
+        if (typeof flight.layovers === 'string') {
+          try {
+            flight.layovers = JSON.parse(flight.layovers);
+          } catch {
+            flight.layovers = [];
+          }
+        }
+      });
+
       this.flights = data;
       this.filteredFlights = data;
     });
@@ -73,8 +88,51 @@ export class ManageFlightsComponent implements OnInit {
     this.newFlight.layovers.push(layover);
   }
 
+  editLayover(flight: any, index: number) {
+    this.selectedFlight = flight;
+    this.selectedLayoverIndex = index;
+
+    this.editedLayover = { ...flight.layovers[index] };
+
+    this.isLayoverModalOpen = true;
+  }
+
+  saveLayover() {
+    if (!this.selectedFlight || this.selectedLayoverIndex === null) return;
+
+    // Update local array
+    this.selectedFlight.layovers[this.selectedLayoverIndex] = {
+      ...this.editedLayover
+    };
+
+    // Push updated layovers to Firestore
+    this.flightService.update(this.selectedFlight.id, {
+      layovers: this.selectedFlight.layovers
+    })
+    .then(() => console.log("Layover updated"))
+    .catch(err => console.error("Error updating layover:", err));
+
+    this.closeLayoverModal();
+  }
+
+  removeLayoverFromFlight(flight: any, index: number) {
+    // Remove from local array
+    flight.layovers.splice(index, 1);
+
+    // Save updated layovers back to Firestore
+    this.flightService.update(flight.id, { layovers: flight.layovers })
+      .then(() => console.log("Layover removed"))
+      .catch(err => console.error("Error removing layover:", err));
+  }
+
   removeLayover(index: number) {
     this.newFlight.layovers.splice(index, 1);
+  }
+
+  closeLayoverModal() {
+    this.isLayoverModalOpen = false;
+    this.selectedLayoverIndex = null;
+    this.editedLayover = { location: '', duration: 0, hotel: null };
   }
 
   async saveFlight() {
