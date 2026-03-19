@@ -91,12 +91,14 @@ export class ManageFlightsComponent implements OnInit {
       this.newFlight.availableSeats = this.newFlight.totalSeats;
     }
 
-    // sanitize layovers
-    this.newFlight.layovers = this.newFlight.layovers.map(l => ({
-      location: l.location || '',
-      duration: Number(l.duration) || 0,
-      hotel: l.hotel || null
-    }));
+    // sanitize layovers and remove incomplete ones
+    this.newFlight.layovers = this.newFlight.layovers
+      .map(l => ({
+        location: l.location ? l.location.trim() : '',
+        duration: Number(l.duration) || 0,
+        hotel: l.hotel ? l.hotel.trim() : null
+      }))
+      .filter(l => l.location !== '' && l.duration > 0 && l.hotel !== null && l.hotel !== '');
 
     try {
       if (this.editingFlightId) {
