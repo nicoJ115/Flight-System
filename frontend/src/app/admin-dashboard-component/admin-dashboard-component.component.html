@@ -1,7 +1,8 @@
 <!-- TOP NAV (unchanged) -->
 <nav class="top-nav">
   <div class="nav-left">
-    <img src="/assets/Miner-Airlines.png" class="nav-logo" alt="MinerAirlines Logo">
+    <img src="/assets/Miner-Airlines.png" class="nav-logo"
+      alt="MinerAirlines Logo">
     <span class="nav-title">MinerAirlines</span>
   </div>
 
@@ -16,8 +17,10 @@
     <h2 class="sidebar-title">Admin Menu</h2>
 
     <button class="sidebar-btn" (click)="logout()">Dashboard Home</button>
-    <button class="sidebar-btn" (click)="nav('manage-flights')">Manage Flights</button>
-    <button class="sidebar-btn" (click)="nav('manage-users')">Manage Users</button>
+    <button class="sidebar-btn" (click)="nav('admin/manage-flights')">Manage
+      Flights</button>
+    <button class="sidebar-btn" (click)="nav('admin/manage-users')">Manage
+      Users</button>
   </aside>
 
   <div class="dashboard-background">
@@ -26,35 +29,39 @@
       <div class="dashboard-header">
         <h1>Admin Dashboard</h1>
         <p class="dashboard-subtitle">
-          Monitor flight performance, review staff requests, and manage operations efficiently.
+          Monitor flight performance, review staff requests, and manage
+          operations efficiently.
         </p>
       </div>
 
 
       <div class="chart-wrapper" *ngIf="revenueKeys.length > 0">
         <h2 class="chart-title">
-          Revenue by Flight — 
-          {{ viewMode === 'monthly' 
-              ? monthNames[selectedMonth - 1] + ' ' + selectedYear 
-              : 'Year ' + selectedYear }}
+          Revenue by Flight —
+          {{ viewMode === 'monthly'
+          ? monthNames[selectedMonth - 1] + ' ' + selectedYear
+          : 'Year ' + selectedYear }}
         </h2>
 
         <!-- Controls Row -->
         <div class="controls-row">
           <div class="view-buttons">
-            <button (click)="viewMode = 'monthly'; calculateRevenue()">Monthly</button>
-            <button (click)="viewMode = 'yearly'; calculateRevenue()">Yearly</button>
+            <button
+              (click)="viewMode = 'monthly'; calculateRevenue()">Monthly</button>
+            <button
+              (click)="viewMode = 'yearly'; calculateRevenue()">Yearly</button>
           </div>
 
           <div class="inputs">
             <select [(ngModel)]="selectedYear" (change)="calculateRevenue()">
-              <option *ngFor="let y of [2024, 2025, 2026]" [value]="y">{{ y }}</option>
+              <option *ngFor="let y of [2024, 2025, 2026]" [value]="y">{{ y }}
+              </option>
             </select>
 
-            <select *ngIf="viewMode === 'monthly'"
-                    [(ngModel)]="selectedMonth"
-                    (change)="calculateRevenue()">
-              <option *ngFor="let m of monthNames; let i = index" [value]="i + 1">
+            <select *ngIf="viewMode === 'monthly'" [(ngModel)]="selectedMonth"
+              (change)="calculateRevenue()">
+              <option *ngFor="let m of monthNames; let i = index"
+                [value]="i + 1">
                 {{ m }}
               </option>
             </select>
@@ -62,7 +69,7 @@
         </div>
 
         <div class="chart-container">
-      
+
           <!-- Y Axis -->
           <div class="y-axis">
             <div *ngFor="let tick of yAxisTicks" class="y-tick">
@@ -73,7 +80,8 @@
           <!-- Chart Bars -->
           <div class="chart">
             <div *ngFor="let flight of revenueKeys" class="bar-container">
-              <div class="bar" [style.height]="(revenueData[flight] / displayMaxRevenue * 100) + '%'">
+              <div class="bar"
+                [style.height]="(revenueData[flight] / displayMaxRevenue * 100) + '%'">
                 <span class="value">{{ revenueData[flight] | currency }}</span>
               </div>
               <span class="label">{{ flight }}</span>
@@ -88,7 +96,7 @@
       </div>
 
       <div class="requests-section">
-        
+
         <h2>Time Off Requests</h2>
 
         <!-- FILTER BUTTONS -->
@@ -123,8 +131,7 @@
 
               <!-- STATUS BADGE -->
               <td>
-                <span class="status-badge"
-                      [ngClass]="req.status">
+                <span class="status-badge" [ngClass]="req.status">
                   {{ req.status }}
                 </span>
               </td>
@@ -175,9 +182,12 @@
 
             <!-- ACTION BUTTONS -->
             <div class="modal-actions">
-              <button class="approve-btn" (click)="approveRequest()">Approve</button>
-              <button class="reject-btn" (click)="rejectRequest()">Reject</button>
-              <button class="close-btn" (click)="selectedRequest = null">Close</button>
+              <button class="approve-btn"
+                (click)="approveRequest()">Approve</button>
+              <button class="reject-btn"
+                (click)="rejectRequest()">Reject</button>
+              <button class="close-btn"
+                (click)="selectedRequest = null">Close</button>
             </div>
           </div>
 
