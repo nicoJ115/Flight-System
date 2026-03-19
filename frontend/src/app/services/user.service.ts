@@ -20,9 +20,9 @@ export class UserService {
     return snap.exists() ? ({ id: snap.id, ...snap.data() } as User) : null;
   }
 
-  async create(user: User): Promise<void> {
-    await setDoc(doc(this.firestore, 'User', user.id), user);
-  }
+  // async create(user: User): Promise<void> {
+  //   await setDoc(doc(this.firestore, 'User', user.id), user);
+  // }
 
   async getUserByEmail(email: string): Promise<User | null> {
     const q = query(this.col, where('email', '==', email));
@@ -33,6 +33,7 @@ export class UserService {
       return { id: docSnap.id, ...docSnap.data() } as User;
     }
     return null;
+  }
 
   async create(user: User, password?: string): Promise<void> {
     if (password) {
