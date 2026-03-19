@@ -1,9 +1,90 @@
+/* Page wrapper */
+.customer-dashboard-page {
+  min-height: 100vh;
+  background: white; /* Dark blue */
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  color: white;
+}
+
+/* Modern header */
+.header {
+  background: white; /* Slightly lighter dark blue */
+  padding: 1.25rem 1.75rem;
+  border-radius: 0.6rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid #102e55;
+}
+
+.header h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  color: #102e55; /* Orange */
+  font-weight: 600;
+}
+
+/* Nav Bar */
+.top-nav {
+  width: 100%;
+  height: 70px;
+  background: #0b1f3a; /* deep airline navy */
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.8rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2000;
+}
+
+/* Left side: logo + title */
+.nav-left {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.nav-logo {
+  height: 65px;
+  width: auto;
+}
+
+.nav-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #ff8c00; /* signature airline orange */
+}
+
+/* Prevent page content from sliding under the fixed nav */
+.customer-dashboard-page{
+  padding-top: 90px;
+}
+
 .flight-card {
-  background: #fff;
-  padding: 1.25rem;
-  border-radius: 0.75rem;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-  margin: 1rem 0;
+  background: white;
+  padding: 1.5rem;
+  border-radius: 0.6rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  border: 1px solid #102e55;
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+  color: black;
+}
+
+.flight-card h3 {
+  color: #102e55;
 }
 
 .trip-toggle {
@@ -23,6 +104,12 @@
 .trip-toggle button.active {
   border-color: #3b82f6;
   background: #e0f2fe;
+}
+
+.button-row {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1rem;
 }
 
 .row {
@@ -80,6 +167,20 @@ button.secondary {
   cursor: pointer;
 }
 
+.logout-btn {
+  background: #ef4444; 
+  color: white;
+  border: none;
+  padding: 0.55rem 1.2rem;
+  border-radius: 0.4rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.logout-btn:hover {
+  background: #e67600;
+}
+
 .error {
   color: #b91c1c;
   margin-top: 0.75rem;
@@ -92,4 +193,40 @@ button.secondary {
 .result {
   border-top: 1px solid #e5e7eb;
   padding: 0.75rem 0;
+}
+
+.table-container {
+  max-height: 450px;
+  overflow-y: auto;
+  border-radius: 0.6rem;
+  border: 1px solid rgb(156, 156, 156);
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  margin-top: 1rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  color: black;
+  background: white;
+}
+
+thead {
+  background: #102e55;
+  color: white;
+  position: sticky;
+  top: 0;
+}
+
+th, td {
+  text-align: center;
+  padding: 0.85rem;
+  border-bottom: 1px solid #ddd;
+}
+
+tbody tr:hover {
+  background: rgb(215, 215, 215);
 }
