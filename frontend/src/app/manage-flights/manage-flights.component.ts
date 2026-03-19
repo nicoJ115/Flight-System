@@ -166,10 +166,6 @@ export class ManageFlightsComponent implements OnInit {
     );
   }
 
-  back() {
-    this.router.navigate(["/admin"]);
-  }
-
   nav(page: string) {
     this.router.navigate([`/${page}`]);
   }
