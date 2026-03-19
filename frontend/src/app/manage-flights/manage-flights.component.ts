@@ -33,7 +33,7 @@ export class ManageFlightsComponent implements OnInit {
   loadFlights() {
     this.flightService.getAll().subscribe(data => {
       this.flights = data;
-      this.filteredFlights = data;
+      this.searchFlights();
     });
   }
 
@@ -79,39 +79,66 @@ export class ManageFlightsComponent implements OnInit {
 
   async saveFlight() {
     console.log('Save clicked');
+    
+    // Coerce numbers to prevent storing strings in Firestore
+    this.newFlight.miles = Number(this.newFlight.miles) || 0;
+    this.newFlight.totalSeats = Number(this.newFlight.totalSeats) || 0;
+    this.newFlight.availableSeats = Number(this.newFlight.availableSeats) || 0;
+    this.newFlight.price = Number(this.newFlight.price) || 0;
+
     // auto-set available seats when creating
     if (!this.editingFlightId) {
       this.newFlight.availableSeats = this.newFlight.totalSeats;
     }
 
-    if (this.editingFlightId) {
-      await this.flightService.update(this.editingFlightId, this.newFlight);
-    } else {
-      await this.flightService.create({
-        ...this.newFlight,
-        createdAt: new Date()
-      });
+    // sanitize layovers and remove incomplete ones
+    this.newFlight.layovers = this.newFlight.layovers
+      .map(l => ({
+        location: l.location ? l.location.trim() : '',
+        duration: Number(l.duration) || 0,
+        hotel: l.hotel ? l.hotel.trim() : null
+      }))
+      .filter(l => l.location !== '' && l.duration > 0 && l.hotel !== null && l.hotel !== '');
+
+    try {
+      if (this.editingFlightId) {
+        await this.flightService.update(this.editingFlightId, this.newFlight);
+      } else {
+        await this.flightService.create({
+          ...this.newFlight,
+          createdAt: new Date()
+        });
+      }
+    } catch (e) {
+      console.error("Error saving flight:", e);
+      alert("Failed to save flight. Check console for details.");
     }
 
     this.closeModal();
   }
 
-  editFlight(flight: Flight) {
+  editFlight(flight: any) {
     this.editingFlightId = flight.id;
 
+    const parseDate = (d: any) => {
+      if (!d) return new Date();
+      if (typeof d.toDate === 'function') return d.toDate();
+      return new Date(d);
+    };
+
     this.newFlight = {
-      flightNumber: flight.flightNumber,
-      origin: flight.origin,
-      destination: flight.destination,
-      departureTime: new Date(flight.departureTime),
-      arrivalTime: new Date(flight.arrivalTime),
-      status: flight.status,
-      miles: flight.miles,
-      aircraftType: flight.aircraftType,
-      totalSeats: flight.totalSeats,
-      availableSeats: flight.availableSeats,
-      price: flight.price,
-      layovers: [...flight.layovers]
+      flightNumber: flight.flightNumber || '',
+      origin: flight.origin || '',
+      destination: flight.destination || '',
+      departureTime: parseDate(flight.departureTime),
+      arrivalTime: parseDate(flight.arrivalTime),
+      status: flight.status || 'scheduled',
+      miles: flight.miles || 0,
+      aircraftType: flight.aircraftType || '',
+      totalSeats: flight.totalSeats || 0,
+      availableSeats: flight.availableSeats ?? flight.totalSeats ?? 0,
+      price: flight.price || 0,
+      layovers: flight.layovers ? [...flight.layovers] : []
     };
 
     this.showModal = true;
@@ -126,18 +153,17 @@ export class ManageFlightsComponent implements OnInit {
 
   searchFlights() {
     const term = this.searchTerm.toLowerCase();
+    
+    if (!term) {
+      this.filteredFlights = this.flights;
+      return;
+    }
 
     this.filteredFlights = this.flights.filter(f =>
-      f.flightNumber.toLowerCase().includes(term) ||
-      f.origin.toLowerCase().includes(term) ||
-      f.destination.toLowerCase().includes(term) ||
-      f.departureTime.toString().toLowerCase().includes(term) ||
-      f.arrivalTime.toString().toLowerCase().includes(term)
+      (f.flightNumber?.toLowerCase() || '').includes(term) ||
+      (f.origin?.toLowerCase() || '').includes(term) ||
+      (f.destination?.toLowerCase() || '').includes(term)
     );
-  }
-
-  back() {
-    this.router.navigate(["/admin"]);
   }
 
   nav(page: string) {
@@ -147,23 +173,20 @@ export class ManageFlightsComponent implements OnInit {
   formatDate(value: any): string | null {
     if (!value) return null;
 
+    let d: Date;
     // Firestore Timestamp
     if (typeof value.toDate === 'function') {
-      value = value.toDate();
+      d = value.toDate();
+    } else if (value instanceof Date) {
+      d = value;
+    } else {
+      d = new Date(value);
     }
 
-    // If it's already a Date
-    if (value instanceof Date && !isNaN(value.getTime())) {
-      return value.toISOString().slice(0, 16);
-    }
+    if (isNaN(d.getTime())) return null;
 
-    // If it's a string (e.g., from ngModel)
-    const parsed = new Date(value);
-    if (!isNaN(parsed.getTime())) {
-      return parsed.toISOString().slice(0, 16);
-    }
-
-    return null;
+    const pad = (n: number) => n.toString().padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
   }
 
   updateDeparture(value: string) {
