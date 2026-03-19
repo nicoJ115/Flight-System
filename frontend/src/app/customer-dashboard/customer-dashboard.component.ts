@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FlightService } from '../services/flight.service';
 import {
   FormArray,
   FormBuilder,
@@ -26,7 +27,11 @@ export class CustomerDashboardComponent implements OnInit {
 
   form!: FormGroup;
 
-  constructor(private router: Router, private fb: FormBuilder) {}
+  constructor(
+    private router: Router,
+    private fb: FormBuilder,
+    private flightService: FlightService
+  ) {}
 
   ngOnInit(): void {
     this.form = this.fb.group({
@@ -42,10 +47,11 @@ export class CustomerDashboardComponent implements OnInit {
     });
 
     this.setTripType('oneway');
+    this.loadAllFlights();
   }
 
   logout(): void {
-    this.router.navigate(['/role-selection']);
+    this.router.navigate(['/']);
   }
 
   get legs(): FormArray {
@@ -59,7 +65,7 @@ export class CustomerDashboardComponent implements OnInit {
   setTripType(type: TripType): void {
     this.tripType = type;
     this.error = null;
-    this.results = [];
+    // this.results = [];
 
     this.form.patchValue({
       passengers: 1,
@@ -83,19 +89,6 @@ export class CustomerDashboardComponent implements OnInit {
     destination?.clearValidators();
     departDate?.clearValidators();
     returnDate?.clearValidators();
-
-    if (type === 'oneway') {
-      origin?.setValidators([Validators.required]);
-      destination?.setValidators([Validators.required]);
-      departDate?.setValidators([Validators.required]);
-    }
-
-    if (type === 'roundtrip') {
-      origin?.setValidators([Validators.required]);
-      destination?.setValidators([Validators.required]);
-      departDate?.setValidators([Validators.required]);
-      returnDate?.setValidators([Validators.required]);
-    }
 
     if (type === 'multicity') {
       this.addLeg();
@@ -126,39 +119,110 @@ export class CustomerDashboardComponent implements OnInit {
     this.legs.removeAt(index);
   }
 
+  loadAllFlights(): void {
+    this.loading = true;
+    this.error = null;
+  
+    this.flightService.getAll().subscribe({
+      next: (flights: any[]) => {
+        this.results = flights.map((flight: any) => ({
+          flightNumber: flight.flightNumber,
+          origin: flight.origin,
+          destination: flight.destination,
+          departTime: this.formatDateTime(flight.departureTime),
+          arriveTime: this.formatDateTime(flight.arrivalTime),
+          status: flight.status,
+          aircraftType: flight.aircraftType,
+          availableSeats: flight.availableSeats,
+          price: flight.price
+        }));
+        this.loading = false;
+      },
+      error: (err) => {
+        console.error(err);
+        this.error = 'Failed to load flights.';
+        this.loading = false;
+      }
+    });
+  }
+
   searchFlights(): void {
     this.error = null;
     this.results = [];
-
-    if (this.tripType !== 'multicity' && this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
-
+    this.loading = true; 
+  
     if (this.tripType === 'multicity' && this.legs.invalid) {
       this.legs.markAllAsTouched();
+      this.loading = false; 
       return;
     }
+  
+    const origin = this.form.value.origin?.trim().toLowerCase() || '';
+    const destination = this.form.value.destination?.trim().toLowerCase() || '';
+    const departDate = this.form.value.departDate || '';
+    const passengers = this.form.value.passengers || 1;
+  
+    this.flightService.getAll().subscribe({
+      next: (flights: any[]) => {
+        this.results = flights
+          .filter((flight: any) => {
+            const flightOrigin = flight.origin?.trim().toLowerCase() || '';
+            const flightDestination = flight.destination?.trim().toLowerCase() || '';
+            const flightDate = this.formatFlightDate(flight.departureTime);
+  
+            const matchesOrigin = !origin || flightOrigin.includes(origin);
+            const matchesDestination = !destination || flightDestination.includes(destination);
+            const matchesDate = !departDate || flightDate === departDate;
+            const matchesPassengers = flight.availableSeats >= passengers;
+            
+            return (
+              matchesOrigin &&
+              matchesDestination &&
+              matchesDate &&
+              matchesPassengers
+            );
+          })
+          .map((flight: any) => ({
+            flightNumber: flight.flightNumber,
+            origin: flight.origin,
+            destination: flight.destination,
+            departTime: this.formatDateTime(flight.departureTime),
+            arriveTime: this.formatDateTime(flight.arrivalTime),
+            status: flight.status,
+            aircraftType: flight.aircraftType,
+            availableSeats: flight.availableSeats,
+            price: flight.price
+          }));
+  
+        this.loading = false;
+  
+        if (!this.results.length) {
+          this.error = 'No matching flights found.';
+        }
+      },
+      error: (err) => {
+        console.error(err);
+        this.error = 'Failed to load flights.';
+        this.loading = false;
+      }
+    });
+  }
 
-    const legs =
-      this.tripType === 'multicity'
-        ? this.form.value.legs
-        : [
-            {
-              origin: this.form.value.origin,
-              destination: this.form.value.destination,
-              departDate: this.form.value.departDate,
-            },
-          ];
-
-    this.results = legs.map((leg: any, index: number) => ({
-      airline: 'Miner Air',
-      flightNumber: `MA-${100 + index}`,
-      origin: leg.origin,
-      destination: leg.destination,
-      departTime: `${leg.departDate} 08:00`,
-      arriveTime: `${leg.departDate} 10:30`,
-      price: 199 + index * 55,
-    }));
+  formatFlightDate(value: any): string {
+    if (!value) return '';
+  
+    const d = new Date(value);
+    if (isNaN(d.getTime())) return '';
+  
+    return d.toISOString().slice(0, 10);
+  }
+  
+  formatDateTime(value: any): string {
+    if (!value) return '';
+  
+    const d = new Date(value);
+    if (isNaN(d.getTime())) return '';
+  
+    return d.toLocaleString();
   }
 }
