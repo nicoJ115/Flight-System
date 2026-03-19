@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from "@angular/router";
 import { User } from '../models';
 
-type NewUser = Omit<User, 'id' | 'createdAt'>;
+type NewUser = Omit<User, 'id' | 'createdAt'> & { password?: string };
 
 @Component({
   selector: 'app-manage-users',
@@ -33,15 +33,23 @@ export class ManageUsersComponent implements OnInit {
 
   loadUsers() {
     this.userService.getAll().subscribe(data => {
-      this.users = data;
-      console.log("Users from Firestore:", data);
-      this.filteredUsers = data;
+      // Map poorly formatted Firebase test data so it conforms to the User model
+      const sanitizedData = data.map((u: any) => ({
+        ...u,
+        firstName: u.firstName || u['First Name'] || '',
+        lastName: u.lastName || u['Last Name'] || '',
+        phone: u.phone || u['Phone'] || 'N/A',
+      }));
+      this.users = sanitizedData;
+      console.log("Users from Firestore:", sanitizedData);
+      this.filteredUsers = sanitizedData;
     });
   }
 
   getEmptyUser(): NewUser {
     return {
       email: '',
+      password: '',
       role: 'customer',
       firstName: '',
       lastName: '',
@@ -52,18 +60,36 @@ export class ManageUsersComponent implements OnInit {
   }
 
   async saveUser() {
-    if (this.editingUserId) {
-      await this.userService.update(this.editingUserId, this.newUser);
-    } else {
-      await this.userService.create({
-        ...this.newUser,
-        createdAt: new Date(),
-        id: '' 
+    try {
+      // Firebase throws errors if any field is undefined. 
+      // We need to clean the object before sending.
+      const dataToSave: any = { ...this.newUser };
+      Object.keys(dataToSave).forEach(key => {
+        if (dataToSave[key] === undefined) {
+          delete dataToSave[key];
+        }
       });
+
+      if (this.editingUserId) {
+        await this.userService.update(this.editingUserId, dataToSave);
+        console.log("User updated successfully");
+      } else {
+        const passwordToUse = dataToSave.password;
+        delete dataToSave.password; // do not store password string in firestore document
+        
+        await this.userService.create({
+          ...dataToSave,
+          createdAt: new Date(),
+          id: '' // Warning: setDoc with empty id will fail unless handled in service
+        }, passwordToUse);
+        console.log("User created successfully");
+      }
+
+      this.closeModal();
+      this.loadUsers(); // Refresh the list
+    } catch (error) {
+      console.error("Error saving user: ", error);
     }
-
-    this.closeModal();
-
   }
 
   editUser(user: User) {
@@ -81,7 +107,10 @@ export class ManageUsersComponent implements OnInit {
   }
 
   async deleteUser(id: string) {
-    await this.userService.delete(id);
+    if (confirm('Are you sure you want to delete this user?')) {
+      await this.userService.delete(id);
+      this.loadUsers();
+    }
   }
   
 
@@ -101,6 +130,19 @@ export class ManageUsersComponent implements OnInit {
 
     nav(page: string) {
     this.router.navigate([`/${page}`]);
+  }
+
+  formatRole(role: any): string {
+    if (!role) return 'None';
+    let roleStr = '';
+    if (Array.isArray(role)) {
+      // Some test data has arrays of role strings
+      roleStr = role.map(r => String(r).replace(/['"]+/g, '').trim()).join(', ');
+    } else {
+      roleStr = String(role);
+    }
+    const formatted = roleStr.replace(/_/g, ' ');
+    return formatted.replace(/\b\w/g, c => c.toUpperCase());
   }
 
 }

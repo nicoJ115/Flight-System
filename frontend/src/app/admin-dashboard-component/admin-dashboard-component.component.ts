@@ -123,11 +123,11 @@ export class AdminDashboardComponentComponent implements OnInit {
   }
 
   goToManageFlights(): void {
-    this.router.navigate(['/manage-flights']);
+    this.router.navigate(['/admin/manage-flights']);
   }
 
   goToManageUsers(): void {
-    this.router.navigate(['/manage-users']);
+    this.router.navigate(['/admin/manage-users']);
   }
 
   nav(page: string) {

@@ -6,8 +6,10 @@
   </div>
 
   <div class="nav-right">
-    <button (click)="nav('manage-flights')">Flights</button>
-    <button (click)="nav('admin')">Admin Dashboard</button>
+    <button (click)="nav('admin/manage-flights')">Flights</button>
+    <button (click)="nav('admin/manage-users')">Users</button>
+    <button (click)="nav('admin')">Revenue</button> <!-- WIP -->
+    <button (click)="nav('admin')">Operations</button> <!-- WIP -->
   </div>
 </nav>
 
@@ -48,13 +50,7 @@
             <td>{{user.id}}</td>
             <td>{{user.firstName}} {{user.lastName}}</td>
             <td>{{user.email}}</td>
-            <td>
-              <select>
-                <option [selected]="user.role === 'customer'">Customer</option>
-                <option [selected]="user.role === 'admin'">Admin</option>
-                <option [selected]="user.role === 'manager'">Company Employee</option>
-              </select>
-            </td>
+            <td>{{ formatRole(user.role) }}</td>
             <td>{{user.phone}}</td>
             <td>{{user.milePoints}}</td>
 
@@ -80,6 +76,11 @@
       <input [(ngModel)]="newUser.firstName" />
     </div>
 
+    <div class="form-row" *ngIf="!editingUserId">
+      <label>Password</label>
+      <input type="password" [(ngModel)]="newUser.password" />
+    </div>
+
     <div class="form-row">
       <label>Last Name</label>
       <input [(ngModel)]="newUser.lastName" />
@@ -94,7 +95,9 @@
       <select [(ngModel)]="newUser.role">
         <option value="customer">Customer</option>
         <option value="admin">Admin</option>
-        <option value="manager">Company Employee</option>
+        <option value="pilot">Pilot</option>
+        <option value="flight_attendant">Flight Attendant</option>
+        <option value="baggage_handler">Baggage Handler</option>
       </select>
     </div>
 

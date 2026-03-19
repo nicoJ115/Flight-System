@@ -118,7 +118,10 @@ export class ManageFlightsComponent implements OnInit {
   }
 
   async deleteFlight(id: string) {
-    await this.flightService.delete(id);
+    if (confirm('Are you sure you want to delete this flight?')) {
+      await this.flightService.delete(id);
+      this.loadFlights();
+    }
   }
 
   searchFlights() {

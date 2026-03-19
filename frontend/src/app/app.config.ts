@@ -9,7 +9,7 @@ import { User, Flight, Booking, StaffAssignment, TimeOffRequest, Notification, L
 
 
 
-const firebaseConfig = {
+export const firebaseConfig = {
   apiKey: "AIzaSyCnrNujindFU5itPa7Gkaf9BfmPWX8571E",
   authDomain: "project-firebase-agile-3.firebaseapp.com",
   projectId: "project-firebase-agile-3",
