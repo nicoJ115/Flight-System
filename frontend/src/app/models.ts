@@ -33,6 +33,7 @@ export interface Flight {
   aircraftType: string;
   totalSeats: number;
   availableSeats: number;
+  miles: number;
   price: number;
   layovers: Layover[];
   cancelReason?: string;
