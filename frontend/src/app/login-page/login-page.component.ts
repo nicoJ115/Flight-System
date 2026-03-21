@@ -115,10 +115,11 @@ export class LoginPageComponent {
 
       try {
         // Create user with Firebase Auth
-        const authResult = await createUserWithEmailAndPassword(this.auth, email, password);
+        // const authResult = await createUserWithEmailAndPassword(this.auth, email, password);
         
          if (role === 'customer') {
             // Create User entry in Firestore
+            const authResult = await createUserWithEmailAndPassword(this.auth, email, password);
             const newUser: User = {
               id: authResult.user.uid,
               email: email,
@@ -130,9 +131,13 @@ export class LoginPageComponent {
               createdAt: new Date()
             };
             await this.userService.create(newUser);
-            this.router.navigate(['/customer']);
+            // console.log(newUser);
+
+            // this.router.navigate(['/customer']);
+            // console.log("whyy")
           }
           else {
+            const authResult = await createUserWithEmailAndPassword(this.auth, email, password);
             const newUser: User = {
             id: authResult.user.uid,
             email,
@@ -145,7 +150,10 @@ export class LoginPageComponent {
           };
           await this.userService.createStaff(newUser);
           }
-          if (role === 'admin' || role === 'manager') {
+          if (role ==='customer'){
+            this.router.navigate(['/customer']);
+          }
+          else if (role === 'admin' || role === 'manager') {
           this.router.navigate(['/admin']);
           } else{
           this.router.navigate(['/crew']);
