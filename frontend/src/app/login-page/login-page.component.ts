@@ -34,7 +34,8 @@ export class LoginPageComponent {
       phone: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required, Validators.minLength(6)]],
-      confirmPassword: ['', Validators.required]
+      confirmPassword: ['', Validators.required],
+      role: ['customer', Validators.required]
     }, { validators: this.passwordMatchValidator });
   }
 
@@ -47,7 +48,7 @@ export class LoginPageComponent {
     this.isSignupMode = !this.isSignupMode;
     this.errorMessage = null;
     this.loginForm.reset();
-    this.signupForm.reset();
+    this.signupForm.reset({ role: 'customer' });
   }
 
   async onSubmit() {
@@ -110,27 +111,48 @@ export class LoginPageComponent {
       const firstName = this.signupForm.get('firstName')?.value;
       const lastName = this.signupForm.get('lastName')?.value;
       const phone = this.signupForm.get('phone')?.value;
+      const role = this.signupForm.get('role')?.value as User['role'];
 
       try {
         // Create user with Firebase Auth
         const authResult = await createUserWithEmailAndPassword(this.auth, email, password);
         
-        // Create User entry in Firestore
-        const newUser: User = {
-          id: authResult.user.uid,
-          email: email,
-          role: 'customer',
-          firstName: firstName,
-          lastName: lastName,
-          phone: phone,
-          milePoints: 0,
-          createdAt: new Date()
-        };
+         if (role === 'customer') {
+            // Create User entry in Firestore
+            const newUser: User = {
+              id: authResult.user.uid,
+              email: email,
+              role: 'customer',
+              firstName: firstName,
+              lastName: lastName,
+              phone: phone,
+              milePoints: 0,
+              createdAt: new Date()
+            };
+            await this.userService.create(newUser);
+            this.router.navigate(['/customer']);
+          }
+          else {
+            const newUser: User = {
+            id: authResult.user.uid,
+            email,
+            role,
+            firstName,
+            lastName,
+            phone,
+            milePoints: 0,
+            createdAt: new Date()
+          };
+          await this.userService.createStaff(newUser);
+          }
+          if (role === 'admin' || role === 'manager') {
+          this.router.navigate(['/admin']);
+          } else{
+          this.router.navigate(['/crew']);
+          }
         
-        await this.userService.create(newUser);
         
-        // Success! Route to customer dashboard
-        this.router.navigate(['/customer']);
+
       } catch (error: any) {
         console.error('Signup error:', error);
         

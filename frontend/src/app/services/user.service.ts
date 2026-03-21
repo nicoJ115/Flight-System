@@ -92,6 +92,20 @@ export class UserService {
     await setDoc(staffRef, staffData);
   }
 
+    async createAdmin(user: User): Promise<void> {
+    const adminData = {
+      email: user.email,
+      role: user.role,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      phone: user.phone,
+      createdAt: user.createdAt,
+    };
+
+    const adminRef = doc(this.firestore, 'User', user.id);
+    await setDoc(adminRef, adminData);
+  }
+
   // Check if email is already in use
 private async isEmailTaken(email: string): Promise<boolean> {
   const usersRef = collection(this.firestore, 'User');
