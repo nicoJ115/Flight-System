@@ -1,16 +1,21 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FlightService } from '../services/flight.service';
+import { BookingService } from '../services/booking.service';
 import {
   FormArray,
   FormBuilder,
   FormGroup,
   Validators,
-  ReactiveFormsModule
+  ReactiveFormsModule,
+
 } from '@angular/forms';
+import { Booking, Flight } from '../models';
 import { Router } from '@angular/router';
 
 type TripType = 'oneway' | 'roundtrip' | 'multicity';
+
+
 
 @Component({
   selector: 'app-customer-dashboard',
@@ -24,8 +29,14 @@ export class CustomerDashboardComponent implements OnInit {
   loading = false;
   error: string | null = null;
   results: any[] = [];
+  selectedFlight: any | null = null;
+  bookingForm!: FormGroup;
+  bookingLoading = false;
+  bookingError = '';
 
   form!: FormGroup;
+  bookingService: any;
+  currentUser: any;
 
   constructor(
     private router: Router,
@@ -225,4 +236,91 @@ export class CustomerDashboardComponent implements OnInit {
   
     return d.toLocaleString();
   }
+
+  get baggageFees(): number {
+    return (this.bookingForm.get('baggageInfo.checkedBags')?.value ?? 0) * 35;
+  }
+  get milesDiscount(): number {
+    return Math.floor((this.bookingForm.get('milesApplied')?.value ?? 0) / 100);
+  }
+  get bookingTotal(): number {
+    return Math.max(0, this.selectedFlight!.price + this.baggageFees - this.milesDiscount);
+  }
+  get specialServiceControls() {
+    return (this.bookingForm.get('specialServices') as FormArray).controls;
+  }
+  selectFlight(flight: Flight): void {
+    this.selectedFlight = flight;
+    this.buildBookingForm();
+    this.bookingError = '';
+    
+    setTimeout(() => {
+      document.getElementById('booking')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 50);
+  }
+
+
+  private buildBookingForm(): void {
+    this.bookingForm = this.fb.group({
+      seatNumber:   ['', Validators.required],
+      milesApplied: [0],
+      useSavedCard: [true],
+      baggageInfo: this.fb.group({
+        checkedBags:  [0],
+        specialItems: [''],
+      }),
+      specialServices: this.fb.array([]),
+    });
+  }
+
+  cancelBooking(): void {
+    this.selectedFlight = null;
+    this.bookingError = '';
+  }
+
+  addSpecialService(): void {
+    const arr = this.bookingForm.get('specialServices') as FormArray;
+    arr.push(this.fb.group({ type: ['wheelchair'], details: [''] }));
+  }
+
+  removeSpecialService(i: number): void {
+    (this.bookingForm.get('specialServices') as FormArray).removeAt(i);
+  }
+
+  async submitBooking(): Promise<void> {
+    if (!this.selectedFlight) return;
+    this.bookingLoading = true;
+    this.bookingError = '';
+
+    const raw = this.bookingForm.value;
+
+    const payload: Omit<Booking, 'id'> = {
+      flightId:     this.selectedFlight.id,
+      customerId:   this.currentUser.id,
+      seatNumber:   raw.seatNumber,
+      milesApplied: raw.milesApplied ?? 0,
+      milesEarned:  this.selectedFlight.miles,
+      totalPrice:   this.bookingTotal,
+      status:       'confirmed',
+      baggageInfo: {
+        checkedBags:  raw.baggageInfo.checkedBags,
+        fees:         this.baggageFees,
+        specialItems: raw.baggageInfo.specialItems
+          ? raw.baggageInfo.specialItems.split(',').map((s: string) => s.trim()).filter(Boolean)
+          : [],
+      },
+      specialServices: raw.specialServices,
+      createdAt: new Date(),
+    };
+
+    try {
+      await this.bookingService.create(payload);
+      this.selectedFlight = null;
+      this.bookingLoading = false;
+    } catch (err: any) {
+      this.bookingError = err.message ?? 'Booking failed. Please try again.';
+      this.bookingLoading = false;
+    }
+  }
+
 }
