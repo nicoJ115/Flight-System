@@ -66,6 +66,9 @@ export class CustomerDashboardComponent implements OnInit {
   logout(): void {
     this.router.navigate(['/']);
   }
+  booking():void{
+    this.router.navigate(['/customer/bookings']);
+  }
 
   get legs(): FormArray {
     return this.form.get('legs') as FormArray;

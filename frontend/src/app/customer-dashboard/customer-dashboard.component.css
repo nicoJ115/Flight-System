@@ -265,6 +265,15 @@ button[type="cancel"]{
   border-radius: 0.5rem;
   cursor: pointer;
 }
+button[class="booking"]{
+  background: blue;
+  color: white;
+  border: none;
+  padding: 0.6rem 1rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
 .booking-header {
   display: flex;
   justify-content: space-between;

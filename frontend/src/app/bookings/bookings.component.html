@@ -1,0 +1,48 @@
+<nav class="top-nav">
+  <div class="nav-left">
+    <img src="/assets/Miner-Airlines.png" class="nav-logo" alt="MinerAirlines Logo">
+    <span class="nav-title">MinerAirlines</span>
+  </div>
+</nav>
+
+
+<div class="customer-dashboard-page">
+  <header class="header">
+    <h2>My Bookings</h2>
+    <button class="booking" (click)="booking()">Dashboard</button>
+    <button class="logout-btn" (click)="logout()">Log Out</button>
+</header>
+
+  
+
+<div class="table-container" >
+      <table>
+        <thead>
+          <tr>
+            <th>Flight ID</th>
+            <th>Seat</th>
+            <th>Status</th>
+            <th>Total Price</th>
+            <th>Miles Earned</th>
+            <th>Miles Applied</th>
+            <th>Checked Bags</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let booking of bookings">
+            <td>{{ booking.flightId }}</td>
+            <td>{{ booking.seatNumber }}</td>
+            <td>{{ booking.status }}</td>
+            <td>${{ booking.totalPrice }}</td>
+            <td>{{ booking.milesEarned | number:'1.0-2' }}</td>
+            <td>{{ booking.milesApplied }}</td>
+            <td>{{ booking.baggageInfo.checkedBags }}</td>
+            <td><button class="delete-btn" (click)="deleteBooking(booking)">Refund</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+</div>
+
+

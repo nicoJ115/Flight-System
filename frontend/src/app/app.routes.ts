@@ -8,12 +8,19 @@ import { ManageFlightsComponent } from './manage-flights/manage-flights.componen
 import { ManageUsersComponent } from './manage-users/manage-users.component';
 import { LoginPageComponent } from './login-page/login-page.component';
 import { roleGuard } from './guards/role.guard';
+import { BookingsComponent } from './bookings/bookings.component';
 
 export const routes: Routes = [
     { path: '', component: LoginPageComponent },
     { 
       path: 'customer', 
       component: CustomerDashboardComponent,
+      canActivate: [roleGuard],
+      data: { roles: ['customer'] }
+    }, 
+    { 
+      path: 'customer/bookings', 
+      component: BookingsComponent,
       canActivate: [roleGuard],
       data: { roles: ['customer'] }
     }, 
