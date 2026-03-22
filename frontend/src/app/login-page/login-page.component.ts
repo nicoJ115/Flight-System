@@ -39,6 +39,10 @@ export class LoginPageComponent {
     }, { validators: this.passwordMatchValidator });
   }
 
+  private saveUserToLocalStorage(user: User): void {
+  localStorage.setItem('currentUser', JSON.stringify(user));
+  }
+
   passwordMatchValidator(g: FormGroup) {
     return g.get('password')?.value === g.get('confirmPassword')?.value
       ? null : { mismatch: true };
@@ -65,9 +69,11 @@ export class LoginPageComponent {
         
         // Fetch user from Firestore to get their role
         const user = await this.userService.getUserByEmail(email);
+
         
         if (user) {
           // Route based on role from the database
+          this.saveUserToLocalStorage(user);
           if (user.role === 'admin' || user.role === 'manager') {
             this.router.navigate(['/admin']);
           } else if (user.role === 'pilot' || user.role === 'flight_attendant' || user.role === 'baggage_handler') {
@@ -131,10 +137,11 @@ export class LoginPageComponent {
               createdAt: new Date()
             };
             await this.userService.create(newUser);
-            // console.log(newUser);
+            this.saveUserToLocalStorage(newUser);
+            console.log(newUser);
 
             // this.router.navigate(['/customer']);
-            // console.log("whyy")
+            console.log("whyy")
           }
           else {
             const authResult = await createUserWithEmailAndPassword(this.auth, email, password);
@@ -149,7 +156,10 @@ export class LoginPageComponent {
             createdAt: new Date()
           };
           await this.userService.createStaff(newUser);
+          this.saveUserToLocalStorage(newUser);
           }
+
+          
           if (role ==='customer'){
             this.router.navigate(['/customer']);
           }

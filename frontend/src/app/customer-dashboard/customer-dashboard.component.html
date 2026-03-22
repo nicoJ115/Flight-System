@@ -145,10 +145,10 @@
     </div>
 
     <!-- Booking Form -->
-    <div class="card booking-card" *ngIf="selectedFlight" id="booking">
+    <div class="card booking-card" *ngIf="selectedFlight" id="booking" >
       <div class="booking-header">
         <h3>Book Flight {{ selectedFlight.flightNumber }}</h3>
-        <button type="button" class="link" (click)="cancelBooking()">Cancel</button>
+        <button type="cancel" class="link" (click)="cancelBooking()">Cancel</button>
       </div>
 
       <div class="booking-summary">

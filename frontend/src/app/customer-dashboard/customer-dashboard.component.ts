@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FlightService } from '../services/flight.service';
 import { BookingService } from '../services/booking.service';
+import { UserService } from '../services/user.service';
 import {
   FormArray,
   FormBuilder,
@@ -10,7 +11,7 @@ import {
   ReactiveFormsModule,
 
 } from '@angular/forms';
-import { Booking, Flight } from '../models';
+import { Booking, Flight,User } from '../models';
 import { Router } from '@angular/router';
 
 type TripType = 'oneway' | 'roundtrip' | 'multicity';
@@ -35,13 +36,14 @@ export class CustomerDashboardComponent implements OnInit {
   bookingError = '';
 
   form!: FormGroup;
-  bookingService: any;
   currentUser: any;
 
   constructor(
     private router: Router,
     private fb: FormBuilder,
-    private flightService: FlightService
+    private flightService: FlightService,
+    private bookingService: BookingService,   // <-- add this
+    private userService: UserService          // <-- add this
   ) {}
 
   ngOnInit(): void {
@@ -288,18 +290,25 @@ export class CustomerDashboardComponent implements OnInit {
   }
 
   async submitBooking(): Promise<void> {
+    console.log('selectedFlight:', this.selectedFlight);  
     if (!this.selectedFlight) return;
     this.bookingLoading = true;
     this.bookingError = '';
 
     const raw = this.bookingForm.value;
 
+    const user: User = JSON.parse(localStorage.getItem('currentUser') || '{}');
+    console.log("user info: ",user);
+    this.currentUser = user
+    console.log(this.currentUser);
+    var milesEarned = this.selectedFlight.price * .01;
+
     const payload: Omit<Booking, 'id'> = {
-      flightId:     this.selectedFlight.id,
+      flightId:     this.selectedFlight.flightNumber,
       customerId:   this.currentUser.id,
       seatNumber:   raw.seatNumber,
       milesApplied: raw.milesApplied ?? 0,
-      milesEarned:  this.selectedFlight.miles,
+      milesEarned:  milesEarned,
       totalPrice:   this.bookingTotal,
       status:       'confirmed',
       baggageInfo: {
@@ -312,6 +321,7 @@ export class CustomerDashboardComponent implements OnInit {
       specialServices: raw.specialServices,
       createdAt: new Date(),
     };
+    console.log(payload)
 
     try {
       await this.bookingService.create(payload);
