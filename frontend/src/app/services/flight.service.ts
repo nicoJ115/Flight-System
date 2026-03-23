@@ -38,4 +38,6 @@ export class FlightService {
   async delete(id: string): Promise<void> {
     await deleteDoc(doc(this.firestore, 'flights', id));
   }
+
+
 }
