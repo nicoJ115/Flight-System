@@ -1,0 +1,70 @@
+import { Component, OnInit  } from '@angular/core';
+import { Router } from '@angular/router';
+import { CommonModule } from '@angular/common';
+import { BookingService } from '../services/booking.service';
+import { User, Booking } from '../models';
+
+@Component({
+  selector: 'app-bookings',
+  standalone: true,          // <-- add this if it's missing
+  imports: [CommonModule], 
+  templateUrl: './bookings.component.html',
+  styleUrl: './bookings.component.css'
+})
+export class BookingsComponent implements OnInit {
+  currentUser: User | null = null;
+  bookings: Booking[] = [];
+  loading = false;
+  error: string | null = null;
+
+  constructor(
+    private router: Router,
+    private bookingService: BookingService
+  ){}
+
+  ngOnInit(): void {
+    this.currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+    this.loadBookings();
+  }
+
+
+  loadBookings(): void {
+    if (!this.currentUser?.id) return;
+    this.loading = true;
+    const user: User = JSON.parse(localStorage.getItem('currentUser') || '{}');
+
+    this.bookingService.getByCustomer(this.currentUser.id).subscribe({
+      next: (bookings) => {
+        this.bookings = bookings;
+        console.log(this.bookings)
+        this.loading = false;
+        
+      },
+      error: (err) => {
+        console.error(err);
+        this.error = 'Failed to load bookings.';
+        this.loading = false;
+      }
+    });
+  }
+
+  logout(): void {
+    this.router.navigate(['/']);
+  }
+  booking(): void{
+     this.router.navigate(['/customer']);
+  }
+
+  async deleteBooking(booking: Booking): Promise<void> {
+  const confirmed = confirm(`Are you sure you want to refund booking for flight ${booking.flightId}?`);
+  if (!confirmed) return;
+
+  try {
+    await this.bookingService.delete(booking.id);
+    this.bookings = this.bookings.filter(b => b.id !== booking.id);
+  } catch (err: any) {
+    this.error = err.message ?? 'Failed to delete booking.';
+  }
+}
+
+}

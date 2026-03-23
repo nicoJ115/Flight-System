@@ -8,6 +8,7 @@
 <div class="customer-dashboard-page">
   <header class="header">
     <h2>Customer Dashboard</h2>
+    <button class="booking" (click) ="booking()">Booking</button>
     <button class="logout-btn" (click)="logout()">Back</button>
   </header>
 
@@ -116,6 +117,7 @@
               <th>Aircraft</th>
               <th>Available Seats</th>
               <th>Price ($)</th>
+              <th>Action</th>
             </tr>
           </thead>
       
@@ -130,10 +132,151 @@
               <td>{{ flight.aircraftType }}</td>
               <td>{{ flight.availableSeats }}</td>
               <td>{{ flight.price }}</td>
+              <td>
+                  <button type="submit" class="book-btn"
+                    (click)="selectFlight(flight)"
+                    [disabled]="flight.availableSeats === 0">
+                    {{ flight.availableSeats === 0 ? 'Full' : 'Book' }}
+                  </button>
+                </td>
             </tr>
           </tbody>
         </table>
       </div>
+    </div>
+
+    <!-- Booking Form -->
+    <div class="card booking-card" *ngIf="selectedFlight" id="booking" >
+      <div class="booking-header">
+        <h3>Book Flight {{ selectedFlight.flightNumber }}</h3>
+        <button type="cancel" class="link" (click)="cancelBooking()">Cancel</button>
+      </div>
+
+      <div class="booking-summary">
+        <div class="summary-item">
+          <span class="summary-label">Route</span>
+          <span class="summary-value">{{ selectedFlight.origin }} → {{ selectedFlight.destination }}</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Departure</span>
+          <span class="summary-value">{{ selectedFlight.departTime }}</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Arrival</span>
+          <span class="summary-value">{{ selectedFlight.arriveTime }}</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Base Price</span>
+          <span class="summary-value">${{ selectedFlight.price }}</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Seats Left</span>
+          <span class="summary-value">{{ selectedFlight.availableSeats }}</span>
+        </div>
+      </div>
+
+      <form [formGroup]="bookingForm" (ngSubmit)="submitBooking()">
+
+        <div class="row">
+          <label>
+            Seat Number
+            <input type="text" placeholder="e.g., 14A" formControlName="seatNumber" />
+          </label>
+        </div>
+
+        <fieldset>
+          <legend>Baggage</legend>
+          <div class="row" formGroupName="baggageInfo">
+            <label>
+              Checked Bags
+              <input type="number" min="0" max="10" formControlName="checkedBags" />
+            </label>
+            <label>
+              Special Items <small>(comma-separated)</small>
+              <input type="text" placeholder="e.g., surfboard, stroller" formControlName="specialItems" />
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Miles</legend>
+          <div class="row">
+            <label>
+              Miles to Apply <small>(available: {{ currentUser?.milePoints | number }})</small>
+              <input type="number" min="0" [max]="currentUser?.milePoints" formControlName="milesApplied" />
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset formArrayName="specialServices">
+          <legend>
+            Special Services
+            <button type="button" class="link" (click)="addSpecialService()">+ Add</button>
+          </legend>
+          <p class="hint" *ngIf="specialServiceControls.length === 0">None added.</p>
+          <div
+            class="special-service-row"
+            *ngFor="let svc of specialServiceControls; let i = index"
+            [formGroupName]="i">
+            <label>
+              Type
+              <select formControlName="type">
+                <option value="wheelchair">Wheelchair</option>
+                <option value="priority_boarding">Priority Boarding</option>
+                <option value="meal_preference">Meal Preference</option>
+                <option value="other">Other</option>
+              </select>
+            </label>
+            <label>
+              Details
+              <input type="text" formControlName="details" placeholder="Describe your need" />
+            </label>
+            <button type="button" class="link danger" (click)="removeSpecialService(i)">Remove</button>
+          </div>
+        </fieldset>
+
+        <fieldset *ngIf="currentUser?.savedPaymentInfo">
+          <legend>Payment</legend>
+          <div class="radio-group">
+            <label class="radio-label">
+              <input type="radio" formControlName="useSavedCard" [value]="true" />
+              Use saved {{ currentUser.savedPaymentInfo!.cardBrand }} ending in {{ currentUser.savedPaymentInfo!.cardLast4 }}
+            </label>
+            <label class="radio-label">
+              <input type="radio" formControlName="useSavedCard" [value]="false" />
+              Enter new card
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="price-breakdown">
+          <div class="price-row">
+            <span>Base fare</span>
+            <span>${{ selectedFlight.price }}</span>
+          </div>
+          <div class="price-row">
+            <span>Baggage fees</span>
+            <span>${{ baggageFees }}</span>
+          </div>
+          <div class="price-row discount" *ngIf="bookingForm.value.milesApplied > 0">
+            <span>Miles discount</span>
+            <span>-${{ milesDiscount }}</span>
+          </div>
+          <div class="price-row total">
+            <span>Total</span>
+            <span>${{ bookingTotal }}</span>
+          </div>
+        </div>
+
+        <p class="error" *ngIf="bookingError">{{ bookingError }}</p>
+
+        <div class="actions">
+          <button type="submit" class="btn-primary" [disabled]="bookingLoading || bookingForm.invalid">
+            {{ bookingLoading ? 'Confirming...' : 'Confirm Booking' }}
+          </button>
+        </div>
+
+      </form>
     </div>
 
   </div>

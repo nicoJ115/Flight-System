@@ -45,6 +45,24 @@
 
     <!-- Sign Up Form -->
     <form *ngIf="isSignupMode" [formGroup]="signupForm" (ngSubmit)="onSignupSubmit()">
+        <label for="role">Account Type</label>
+        <select id="role" formControlName="role" [class.invalid]="signupForm.get('role')?.invalid && signupForm.get('role')?.touched">
+          <optgroup label="Customer">
+            <option value="customer">Customer</option>
+          </optgroup>
+          <optgroup label="Staff">
+            <option value="pilot">Pilot</option>
+            <option value="flight_attendant">Flight Attendant</option>
+            <option value="baggage_handler">Baggage Handler</option>
+          </optgroup>
+          <optgroup label="Admin">
+            <option value="manager">Manager</option>
+            <option value="admin">Admin</option>
+          </optgroup>
+        </select>
+        <div *ngIf="signupForm.get('role')?.invalid && signupForm.get('role')?.touched" class="error-message">
+          Please select an account type.
+        </div>
       <div class="form-group">
         <label for="firstName">First Name</label>
         <input type="text" id="firstName" formControlName="firstName" placeholder="First Name" [class.invalid]="signupForm.get('firstName')?.invalid && signupForm.get('firstName')?.touched">

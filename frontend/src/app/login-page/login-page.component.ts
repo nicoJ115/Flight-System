@@ -34,8 +34,13 @@ export class LoginPageComponent {
       phone: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required, Validators.minLength(6)]],
-      confirmPassword: ['', Validators.required]
+      confirmPassword: ['', Validators.required],
+      role: ['customer', Validators.required]
     }, { validators: this.passwordMatchValidator });
+  }
+
+  private saveUserToLocalStorage(user: User): void {
+  localStorage.setItem('currentUser', JSON.stringify(user));
   }
 
   passwordMatchValidator(g: FormGroup) {
@@ -47,7 +52,7 @@ export class LoginPageComponent {
     this.isSignupMode = !this.isSignupMode;
     this.errorMessage = null;
     this.loginForm.reset();
-    this.signupForm.reset();
+    this.signupForm.reset({ role: 'customer' });
   }
 
   async onSubmit() {
@@ -64,9 +69,11 @@ export class LoginPageComponent {
         
         // Fetch user from Firestore to get their role
         const user = await this.userService.getUserByEmail(email);
+
         
         if (user) {
           // Route based on role from the database
+          this.saveUserToLocalStorage(user);
           if (user.role === 'admin' || user.role === 'manager') {
             this.router.navigate(['/admin']);
           } else if (user.role === 'pilot' || user.role === 'flight_attendant' || user.role === 'baggage_handler') {
@@ -110,27 +117,60 @@ export class LoginPageComponent {
       const firstName = this.signupForm.get('firstName')?.value;
       const lastName = this.signupForm.get('lastName')?.value;
       const phone = this.signupForm.get('phone')?.value;
+      const role = this.signupForm.get('role')?.value as User['role'];
 
       try {
         // Create user with Firebase Auth
-        const authResult = await createUserWithEmailAndPassword(this.auth, email, password);
+        // const authResult = await createUserWithEmailAndPassword(this.auth, email, password);
         
-        // Create User entry in Firestore
-        const newUser: User = {
-          id: authResult.user.uid,
-          email: email,
-          role: 'customer',
-          firstName: firstName,
-          lastName: lastName,
-          phone: phone,
-          milePoints: 0,
-          createdAt: new Date()
-        };
+         if (role === 'customer') {
+            // Create User entry in Firestore
+            const authResult = await createUserWithEmailAndPassword(this.auth, email, password);
+            const newUser: User = {
+              id: authResult.user.uid,
+              email: email,
+              role: 'customer',
+              firstName: firstName,
+              lastName: lastName,
+              phone: phone,
+              milePoints: 0,
+              createdAt: new Date()
+            };
+            await this.userService.create(newUser);
+            this.saveUserToLocalStorage(newUser);
+            console.log(newUser);
+
+            // this.router.navigate(['/customer']);
+            console.log("whyy")
+          }
+          else {
+            const authResult = await createUserWithEmailAndPassword(this.auth, email, password);
+            const newUser: User = {
+            id: authResult.user.uid,
+            email,
+            role,
+            firstName,
+            lastName,
+            phone,
+            milePoints: 0,
+            createdAt: new Date()
+          };
+          await this.userService.createStaff(newUser);
+          this.saveUserToLocalStorage(newUser);
+          }
+
+          
+          if (role ==='customer'){
+            this.router.navigate(['/customer']);
+          }
+          else if (role === 'admin' || role === 'manager') {
+          this.router.navigate(['/admin']);
+          } else{
+          this.router.navigate(['/crew']);
+          }
         
-        await this.userService.create(newUser);
         
-        // Success! Route to customer dashboard
-        this.router.navigate(['/customer']);
+
       } catch (error: any) {
         console.error('Signup error:', error);
         

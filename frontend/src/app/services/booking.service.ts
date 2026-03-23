@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { Firestore, collection, doc, addDoc, updateDoc, collectionData, query, where } from '@angular/fire/firestore';
+import { Firestore, collection, doc, addDoc, updateDoc, collectionData, query, where,deleteDoc } from '@angular/fire/firestore';
 import { Booking } from '../models';
 import { Observable } from 'rxjs';
 
@@ -17,6 +17,10 @@ export class BookingService {
     return collectionData(q, { idField: 'id' }) as Observable<Booking[]>;
   }
 
+  async delete(id: string): Promise<void> {
+  await deleteDoc(doc(this.firestore, 'Booking', id));
+  }
+
   getByFlight(flightId: string): Observable<Booking[]> {
     const q = query(this.col, where('flightId', '==', flightId));
     return collectionData(q, { idField: 'id' }) as Observable<Booking[]>;
@@ -28,10 +32,12 @@ export class BookingService {
   }
 
   async cancel(id: string): Promise<void> {
-    await updateDoc(doc(this.firestore, 'bookings', id), { status: 'cancelled' });
+    await updateDoc(doc(this.firestore, 'Bookings', id), { status: 'cancelled' });
   }
 
   async refund(id: string): Promise<void> {
-    await updateDoc(doc(this.firestore, 'bookings', id), { status: 'refunded' });
+    await updateDoc(doc(this.firestore, 'Bookings', id), { status: 'refunded' });
   }
+
+  
 }
