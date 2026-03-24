@@ -161,12 +161,13 @@ export class LoginPageComponent {
 
           
           if (role ==='customer'){
-            this.router.navigate(['/customer']);
+            console.log("does it go here?")
+            await this.router.navigate(['/customer']);
           }
           else if (role === 'admin' || role === 'manager') {
-          this.router.navigate(['/admin']);
+           await this.router.navigate(['/admin']);
           } else{
-          this.router.navigate(['/crew']);
+           await this.router.navigate(['/crew']);
           }
         
         
