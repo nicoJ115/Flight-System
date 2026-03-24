@@ -1,0 +1,77 @@
+<nav class="top-nav">
+    <div class="nav-left">
+      <img src="/assets/Miner-Airlines.png" class="nav-logo" alt="MinerAirlines Logo" />
+      <span class="nav-title">MinerAirlines</span>
+    </div>
+  </nav>
+  
+  <div class="flyer-miles-page">
+    <header class="header">
+      <h2>Flyer Miles</h2>
+      <button class="logout-btn" (click)="backToDashboard()">Back</button>
+    </header>
+  
+    <!-- Loading -->
+    <div *ngIf="loading" class="miles-card">
+      Loading...
+    </div>
+  
+    <!-- Error -->
+    <div *ngIf="error" class="miles-card error">
+      {{ error }}
+    </div>
+  
+    <!-- Main Content -->
+    <section class="miles-card" *ngIf="!loading && currentUser">
+      <h3>{{ currentUser.firstName }} {{ currentUser.lastName }}'s Rewards</h3>
+      <p>View your current flyer miles and membership details below.</p>
+  
+      <div class="miles-grid">
+        <div class="miles-box">
+          <span class="label">Miles Balance</span>
+          <span class="value">{{ currentUser.milePoints || 0 }}</span>
+        </div>
+  
+        <div class="miles-box">
+          <span class="label">Current Tier</span>
+          <span class="value">{{ currentTier }}</span>
+        </div>
+  
+        <div class="miles-box">
+          <span class="label">Email</span>
+          <span class="value">{{ currentUser.email }}</span>
+        </div>
+  
+        <div class="miles-box">
+          <span class="label">Phone</span>
+          <span class="value">{{ currentUser.phone || 'Not provided' }}</span>
+        </div>
+      </div>
+    </section>
+  
+    <!-- Tier Section -->
+    <section class="miles-card" *ngIf="!loading && currentUser">
+      <h3>Membership Tiers</h3>
+  
+      <div class="tier-list">
+        <div
+          class="tier-item"
+          *ngFor="let tier of tierDescriptions"
+          [class.active-tier]="tier.name === currentTier"
+        >
+          <h4>{{ tier.name }}</h4>
+  
+          <p class="tier-range">
+            {{ tier.minMiles }}
+            <span *ngIf="tier.maxMiles !== null"> - {{ tier.maxMiles }}</span>
+            <span *ngIf="tier.maxMiles === null">+</span>
+            miles
+          </p>
+  
+          <ul>
+            <li *ngFor="let perk of tier.perks">{{ perk }}</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
