@@ -11,7 +11,7 @@
 
 /* Modern header */
 .header {
-  background: white; /* Slightly lighter dark blue */
+  background: white; 
   padding: 1.25rem 1.75rem;
   border-radius: 0.6rem;
   box-shadow: 0 2px 8px rgba(0,0,0,0.3);
@@ -22,6 +22,25 @@
 }
 
 .header h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  color: #102e55; /* Orange */
+  font-weight: 600;
+}
+
+.header2 {
+  background: white; 
+  padding: 1.25rem 1.75rem;
+  border-radius: 0.6rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid #102e55;
+  margin-bottom: 20px;
+}
+
+.header2 h2 {
   margin: 0;
   font-size: 1.5rem;
   color: #102e55; /* Orange */
@@ -306,4 +325,134 @@ tbody tr:hover {
 .manage-revenue-page,
 .manage-operations-page {
   padding-top: 90px;
+}
+
+.connected-flights-section {
+  width: 100%;
+  max-width: 1150px;
+  margin: 40px auto 80px auto;
+  text-align: center;
+}
+
+.connected-flights-section .section-title {
+  color: white;
+  font-size: 1.6rem;
+  font-weight: 600;
+  margin-bottom: 20px;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.4);
+}
+
+.connected-flights-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.connected-flights-table th,
+.connected-flights-table td {
+  padding: 12px;
+  text-align: left;
+}
+
+.connected-flights-table thead {
+  background: #0b1f3a;
+}
+
+.connected-flights-table tr {
+  border-bottom: 1px solid #ddd;
+}
+
+.connected-flights-table tr:hover {
+  background: #f9f9f9;
+}
+
+/* Overlay */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.55);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+}
+
+/* Modal box */
+.modal-layover {
+  background: #0b1f3a;
+  width: 420px;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+  animation: fadeIn 0.2s ease-out;
+}
+
+.modal h2 {
+  margin-top: 0;
+  margin-bottom: 15px;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+/* Form fields */
+.modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modal-body label {
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+
+.modal-body input {
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-size: 1rem;
+}
+
+/* Buttons */
+.modal-actions {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.save-btn {
+  background: #0078ff;
+  color: white;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.cancel-btn {
+  background: #ddd;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.save-btn:hover {
+  background: #0066d6;
+}
+
+.cancel-btn:hover {
+  background: #ccc;
+}
+
+/* Fade animation */
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
 }
