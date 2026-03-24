@@ -70,6 +70,10 @@ export class CustomerDashboardComponent implements OnInit {
     this.router.navigate(['/customer/bookings']);
   }
 
+  flyerMiles(): void {
+    this.router.navigate(['/customer/flyer-miles']);
+  }
+
   get legs(): FormArray {
     return this.form.get('legs') as FormArray;
   }
@@ -117,11 +121,11 @@ export class CustomerDashboardComponent implements OnInit {
     returnDate?.updateValueAndValidity();
   }
 
-  private createLeg(): FormGroup {
+  createLeg(): FormGroup {
     return this.fb.group({
-      origin: ['', Validators.required],
-      destination: ['', Validators.required],
-      departDate: ['', Validators.required],
+      origin: [''],
+      destination: [''],
+      departDate: ['']   // ← this makes it empty by default
     });
   }
 
@@ -165,50 +169,95 @@ export class CustomerDashboardComponent implements OnInit {
   searchFlights(): void {
     this.error = null;
     this.results = [];
-    this.loading = true; 
+    this.loading = true;
   
     if (this.tripType === 'multicity' && this.legs.invalid) {
       this.legs.markAllAsTouched();
-      this.loading = false; 
+      this.loading = false;
+      this.error = 'Please fill out all multi-city legs.';
       return;
     }
   
-    const origin = this.form.value.origin?.trim().toLowerCase() || '';
-    const destination = this.form.value.destination?.trim().toLowerCase() || '';
-    const departDate = this.form.value.departDate || '';
     const passengers = this.form.value.passengers || 1;
   
     this.flightService.getAll().subscribe({
       next: (flights: any[]) => {
-        this.results = flights
-          .filter((flight: any) => {
-            const flightOrigin = flight.origin?.trim().toLowerCase() || '';
-            const flightDestination = flight.destination?.trim().toLowerCase() || '';
-            const flightDate = this.formatFlightDate(flight.departureTime);
+        if (this.tripType === 'multicity') {
+          const legs = this.legs.value;
   
-            const matchesOrigin = !origin || flightOrigin.includes(origin);
-            const matchesDestination = !destination || flightDestination.includes(destination);
-            const matchesDate = !departDate || flightDate === departDate;
-            const matchesPassengers = flight.availableSeats >= passengers;
-            
-            return (
-              matchesOrigin &&
-              matchesDestination &&
-              matchesDate &&
-              matchesPassengers
-            );
-          })
-          .map((flight: any) => ({
-            flightNumber: flight.flightNumber,
-            origin: flight.origin,
-            destination: flight.destination,
-            departTime: this.formatDateTime(flight.departureTime),
-            arriveTime: this.formatDateTime(flight.arrivalTime),
-            status: flight.status,
-            aircraftType: flight.aircraftType,
-            availableSeats: flight.availableSeats,
-            price: flight.price
-          }));
+          const multiCityResults = legs.flatMap((leg: any, index: number) => {
+            const origin = leg.origin?.trim().toLowerCase() || '';
+            const destination = leg.destination?.trim().toLowerCase() || '';
+            const departDate = leg.departDate || '';
+  
+            return flights
+              .filter((flight: any) => {
+                const flightOrigin = flight.origin?.trim().toLowerCase() || '';
+                const flightDestination = flight.destination?.trim().toLowerCase() || '';
+                const flightDate = this.formatFlightDate(flight.departureTime);
+  
+                const matchesOrigin = !origin || flightOrigin.includes(origin);
+                const matchesDestination = !destination || flightDestination.includes(destination);
+                const matchesDate = !departDate || flightDate === departDate;
+                const matchesPassengers = flight.availableSeats >= passengers;
+  
+                return (
+                  matchesOrigin &&
+                  matchesDestination &&
+                  matchesDate &&
+                  matchesPassengers
+                );
+              })
+              .map((flight: any) => ({
+                legNumber: index + 1,
+                flightNumber: flight.flightNumber,
+                origin: flight.origin,
+                destination: flight.destination,
+                departTime: this.formatDateTime(flight.departureTime),
+                arriveTime: this.formatDateTime(flight.arrivalTime),
+                status: flight.status,
+                aircraftType: flight.aircraftType,
+                availableSeats: flight.availableSeats,
+                price: flight.price
+              }));
+          });
+  
+          this.results = multiCityResults;
+        } else {
+          const origin = this.form.value.origin?.trim().toLowerCase() || '';
+          const destination = this.form.value.destination?.trim().toLowerCase() || '';
+          const departDate = this.form.value.departDate || '';
+  
+          this.results = flights
+            .filter((flight: any) => {
+              const flightOrigin = flight.origin?.trim().toLowerCase() || '';
+              const flightDestination = flight.destination?.trim().toLowerCase() || '';
+              const flightDate = this.formatFlightDate(flight.departureTime);
+  
+              const matchesOrigin = !origin || flightOrigin.includes(origin);
+              const matchesDestination = !destination || flightDestination.includes(destination);
+              const matchesDate = !departDate || flightDate === departDate;
+              const matchesPassengers = flight.availableSeats >= passengers;
+  
+              return (
+                matchesOrigin &&
+                matchesDestination &&
+                matchesDate &&
+                matchesPassengers
+              );
+            })
+            .map((flight: any) => ({
+              flightNumber: flight.flightNumber,
+              origin: flight.origin,
+              destination: flight.destination,
+              departTime: this.formatDateTime(flight.departureTime),
+              arriveTime: this.formatDateTime(flight.arrivalTime),
+              status: flight.status,
+              aircraftType: flight.aircraftType,
+              availableSeats: flight.availableSeats,
+              price: flight.price
+            }));
+        }
   
         this.loading = false;
   
