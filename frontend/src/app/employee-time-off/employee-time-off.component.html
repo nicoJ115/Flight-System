@@ -1,7 +1,26 @@
+<nav class="top-nav">
+  <div class="nav-left">
+    <img src="/assets/Miner-Airlines.png" class="nav-logo" alt="MinerAirlines Logo">
+    <span class="nav-title">MinerAirlines</span>
+  </div>
+</nav>
+
+<br>
+<br>
+
+  <div class="customer-dashboard-page">
+  <header class="header">
+    <h2>Crew Dashboard</h2>
+    <button class="booking" (click) ="flightScheduled()">View Monthly Flight Schedule</button>
+    <button class="booking" (click) ="Timeoff()">Request time off / Mark Availability</button>
+    <button class="cancel" (click)="logout()">Log out</button>
+  </header>
+
+
+
 <div class="dashboard">
   <header class="header">
     <h1>Crew - Time Off Request</h1>
-    <button class="back-btn" (click)="back()">Back to Crew Dashboard</button>
   </header>
 
   <div class="content">

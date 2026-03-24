@@ -13,4 +13,16 @@ export class EmployeeTimeOffComponent {
   back(): void {
     this.router.navigate(["/crew"]);
   }
+  flightScheduled(): void {
+    this.router.navigate(["/crew/flight-schedule"]);
+  }
+  Timeoff(): void {
+    this.router.navigate(["/crew/time-off"]);
+  }
+
+  logout(): void {
+    this.router.navigate(["/"]);
+  }
+
+  
 }

@@ -13,6 +13,13 @@ import { RouterLink } from "@angular/router";
 export class CrewDashboardComponent {
   constructor(private router: Router) {}
 
+  flightScheduled(): void {
+    this.router.navigate(["/crew/flight-schedule"]);
+  }
+  Timeoff(): void {
+    this.router.navigate(["/crew/time-off"]);
+  }
+
   logout(): void {
     this.router.navigate(["/"]);
   }
