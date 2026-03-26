@@ -22,8 +22,8 @@
   <div class="content">
     <h4>Select month to display:</h4>
     <form>
-      <select class="form-select" aria-label="Default select example">
-        <option selected>February</option>
+      <select class="form-select" aria-label="Default select example" (change)="onMonthChange($event)">
+        <option value="0" selected>All</option>
         <option value="1">January</option>
         <option value="2">February</option>
         <option value="3">March</option>
@@ -39,6 +39,7 @@
       </select>
     </form>
   </div>
+  
 
   <div class="table-container" *ngIf="results.length">
         <table>

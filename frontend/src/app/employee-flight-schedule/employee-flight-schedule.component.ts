@@ -17,6 +17,7 @@ export class EmployeeFlightScheduleComponent {
   loading = false;
   error: string | null = null;
   form!: FormGroup;
+  allFlights: any[] = [];
 
   constructor(
     private router: Router,
@@ -76,9 +77,11 @@ export class EmployeeFlightScheduleComponent {
   loadAllFlights(): void {
     this.loading = true;
     this.error = null;
+
   
     this.flightService.getAll().subscribe({
       next: (flights: any[]) => {
+        this.allFlights = flights;
         this.results = flights.map((flight: any) => ({
           flightNumber: flight.flightNumber,
           origin: flight.origin,
@@ -99,6 +102,41 @@ export class EmployeeFlightScheduleComponent {
       }
     });
   }
+
+  onMonthChange(event: any): void {
+  const selectedMonth = Number(event.target.value);
+  if (selectedMonth === 0) {
+    this.results = this.allFlights.map((flight: any) => ({
+      flightNumber: flight.flightNumber,
+      origin: flight.origin,
+      destination: flight.destination,
+      departTime: this.formatDateTime(flight.departureTime),
+      arriveTime: this.formatDateTime(flight.arrivalTime),
+      status: flight.status,
+      aircraftType: flight.aircraftType,
+      availableSeats: flight.availableSeats,
+      price: flight.price
+    }));
+    return;
+  }
+
+  this.results = this.allFlights
+    .filter((flight: any) => {
+      const date = new Date(flight.departureTime);
+      return date.getMonth() + 1 === selectedMonth;
+    })
+    .map((flight: any) => ({
+      flightNumber: flight.flightNumber,
+      origin: flight.origin,
+      destination: flight.destination,
+      departTime: this.formatDateTime(flight.departureTime),
+      arriveTime: this.formatDateTime(flight.arrivalTime),
+      status: flight.status,
+      aircraftType: flight.aircraftType,
+      availableSeats: flight.availableSeats,
+      price: flight.price
+    }));
+}
 
 
 }
