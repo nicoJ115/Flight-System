@@ -6,7 +6,7 @@ import { RouterLink } from "@angular/router";
 @Component({
   selector: "app-crew-dashboard",
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule],
   templateUrl: "./crew-dashboard.component.html",
   styleUrls: ["./crew-dashboard.component.css"],
 })

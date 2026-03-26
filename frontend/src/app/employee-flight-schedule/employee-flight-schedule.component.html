@@ -8,7 +8,7 @@
 <br>
 <br>
 
-  <div class="customer-dashboard-page">
+<div class="customer-dashboard-page">
   <header class="header">
     <h2>Crew Dashboard</h2>
     <button class="booking" (click) ="flightScheduled()">View Monthly Flight Schedule</button>
@@ -39,45 +39,36 @@
       </select>
     </form>
   </div>
-  <div class="content">
-    <h3>Current Schedule for the month:</h3>
-    <table class="table">
-      <thead class="thead-dark">
-        <tr>
-          <th scope="col">ID</th>
-          <th scope="col">Type</th>
-          <th scope="col">Start Date</th>
-          <th scope="col">End Date</th>
-          <th scope="col">Status</th>
-        </tr>
-      </thead>
-      <tbody>
-        <!--TODO: These will be a mapping from database. Placeholders for now -->
-        <tr>
-          <th scope="row">1</th>
-          <td>Flight</td>
-          <td>2/10/2026</td>
-          <td>2/15/2026</td>
-          <td>Delayed</td>
-        </tr>
-        <tr></tr>
-        <tr>
-          <th scope="row">2</th>
-          <td>Layover</td>
-          <td>2/11/2026</td>
-          <td>2/12/2026</td>
-          <td>Scheduled</td>
-        </tr>
-        <tr></tr>
-        <tr>
-          <th scope="row">3</th>
-          <td>Flight</td>
-          <td>4/10/2026</td>
-          <td>4/15/2026</td>
-          <td>Scheduled</td>
-        </tr>
-        <tr></tr>
-      </tbody>
-    </table>
+
+  <div class="table-container" *ngIf="results.length">
+        <table>
+          <thead>
+            <tr>
+              <th>Flight #</th>
+              <th>Origin</th>
+              <th>Destination</th>
+              <th>Departure Time</th>
+              <th>Arrival Time</th>
+              <th>Status</th>
+              <th>Aircraft</th>
+              <th>Available Seats</th>
+              <th>Price ($)</th>
+            </tr>
+          </thead>
+      
+          <tbody>
+            <tr *ngFor="let flight of results">
+              <td>{{ flight.flightNumber }}</td>
+              <td>{{ flight.origin }}</td>
+              <td>{{ flight.destination }}</td>
+              <td>{{ flight.departTime }}</td>
+              <td>{{ flight.arriveTime }}</td>
+              <td>{{ flight.status }}</td>
+              <td>{{ flight.aircraftType }}</td>
+              <td>{{ flight.availableSeats }}</td>
+              <td>{{ flight.price }}</td>
+            </tr>
+          </tbody>
+        </table>
   </div>
 </div>
