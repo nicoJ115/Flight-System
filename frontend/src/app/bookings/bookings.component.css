@@ -44,11 +44,30 @@
   z-index: 2000;
 }
 
-/* Left side: logo + title */
-.nav-left {
+/* Nav items */
+.nav-left, .nav-right {
   display: flex;
   align-items: center;
   gap: 0.8rem;
+}
+
+.nav-right {
+  gap: 1.2rem;
+}
+
+.nav-link {
+  background: transparent;
+  color: white;
+  border: none;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0.5rem 0.8rem;
+  transition: color 0.2s ease;
+}
+
+.nav-link:hover {
+  color: #ff8c00;
 }
 
 .nav-logo {
