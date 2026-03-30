@@ -31,39 +31,6 @@
                 <th>Checked Bags</th>
                 <th>Actions</th>
               </tr>
-<nav class="top-navbar">
-  <div class="nav-left">
-    <img src="/assets/Miner-Airlines.png" class="nav-logo" alt="MinerAirlines Logo">
-    <span class="nav-title">MinerAirlines</span>
-  </div>
-</nav>
-
-<div class="dashboard-layout">
-  <main class="main-content-area w-100 m-0">
-    <div class="container">
-      
-      <header class="card flex-between mb-lg flex-wrap gap-md">
-        <h2 class="text-secondary m-0">My Bookings</h2>
-        <div class="flex-center gap-sm">
-          <button class="btn btn-primary" (click)="booking()">Dashboard</button>
-          <button class="btn btn-danger" (click)="logout()">Log Out</button>
-        </div>
-      </header>
-        
-      <div class="card mb-lg">
-        <div class="table-responsive">
-          <table class="table">
-            <thead>
-              <tr>
-                <th>Flight ID</th>
-                <th>Seat</th>
-                <th>Status</th>
-                <th>Total Price</th>
-                <th>Miles Earned</th>
-                <th>Miles Applied</th>
-                <th>Checked Bags</th>
-                <th>Actions</th>
-              </tr>
             </thead>
             <tbody>
               <tr *ngFor="let booking of bookings">

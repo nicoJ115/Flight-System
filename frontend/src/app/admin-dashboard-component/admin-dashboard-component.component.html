@@ -16,7 +16,6 @@
   <aside class="sidebar-nav" [class.is-open]="isMobileMenuOpen">
     <h2 class="sidebar-title">Admin Menu</h2>
     <div class="sidebar-menu">
-      <button class="btn btn-outline sidebar-btn" (click)="nav('admin'); toggleMobileMenu()">Dashboard Home</button>
       <button class="btn btn-outline sidebar-btn" (click)="nav('admin/manage-flights'); toggleMobileMenu()">Manage Flights</button>
       <button class="btn btn-outline sidebar-btn" (click)="nav('admin/manage-users'); toggleMobileMenu()">Manage Users</button>
       <button class="btn btn-danger sidebar-btn mt-auto" (click)="logout()">Logout</button>
