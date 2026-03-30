@@ -71,8 +71,10 @@
                 <td>{{ flight.availableSeats }}</td>
                 <td>{{ flight.price }}</td>
                 <td>
-                  <button class="btn btn-sm btn-secondary p-sm mr-xs" (click)="editFlight(flight)">Edit</button>
-                  <button class="btn btn-sm btn-danger p-sm" (click)="deleteFlight(flight.id!)">Delete</button>
+                  <div class="flex-center gap-sm text-nowrap">
+                    <button class="btn btn-sm btn-secondary" (click)="editFlight(flight)">Edit</button>
+                    <button class="btn btn-sm btn-danger" (click)="deleteFlight(flight.id!)">Delete</button>
+                  </div>
                 </td>
               </tr>
             </tbody>
@@ -108,8 +110,10 @@
                   <td>{{ layover.hotel || 'None' }}</td>
 
                   <td>
-                    <button class="btn btn-sm btn-secondary p-sm mr-xs" (click)="editLayover(flight, i)">Edit</button>
-                    <button class="btn btn-sm btn-danger p-sm" (click)="removeLayoverFromFlight(flight, i)">Delete</button>
+                    <div class="flex-center gap-sm text-nowrap">
+                      <button class="btn btn-sm btn-secondary" (click)="editLayover(flight, i)">Edit</button>
+                      <button class="btn btn-sm btn-danger" (click)="removeLayoverFromFlight(flight, i)">Delete</button>
+                    </div>
                   </td>
                 </tr>
               </ng-container>
