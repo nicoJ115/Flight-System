@@ -1,120 +1,127 @@
 <!-- TOP NAVIGATION BAR -->
-<nav class="top-nav">
+<nav class="top-navbar">
   <div class="nav-left">
     <img src="/assets/Miner-Airlines.png" class="nav-logo" alt="MinerAirlines Logo">
     <span class="nav-title">MinerAirlines</span>
   </div>
 
   <div class="nav-right">
-    <button (click)="nav('admin/manage-flights')">Flights</button>
-    <button (click)="nav('admin/manage-users')">Users</button>
-    <button (click)="nav('admin')">Dashboard</button>
+    <button class="btn btn-secondary" (click)="nav('admin/manage-flights')">Flights</button>
+    <button class="btn btn-secondary" (click)="nav('admin/manage-users')">Users</button>
+    <button class="btn btn-secondary" (click)="nav('admin')">Dashboard</button>
   </div>
 </nav>
 
 
 
-<div class="manage-users-page"> 
-  
-  <!-- Header -->
-  <div class="header">
-    <h2>Manage Users</h2>
-    <button class="logout-btn" (click)="logout()">Logout</button>
-  </div>
+<div class="dashboard-layout">
+  <main class="main-content-area" style="margin-left: 0; width: 100%;">
+    <div class="container">
+      
+      <!-- Header -->
+      <header class="card flex-between mb-lg flex-wrap gap-md">
+        <h2 class="text-secondary m-0">Manage Users</h2>
+        <div class="flex-center gap-md flex-wrap">
+          <input class="form-control" style="width: 300px;" placeholder="Search by ID, name, or privileges" />
+          <div class="flex-center gap-sm">
+            <button class="btn btn-primary" (click)="openModal()">Add User</button>
+            <button class="btn btn-danger" (click)="logout()">Logout</button>
+          </div>
+        </div>
+      </header>
 
-  <!-- Search + Create row -->
-  <div class="search-add-row">
-    <input placeholder="Search by ID, name, or privileges" />
-    <button class="create-btn" (click)="openModal()">Add User</button>
-  </div>
+      <!-- Table -->
+      <div class="card mb-lg">
+        <div class="table-responsive">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>User ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Privileges</th>
+                <th>Phone</th>
+                <th>Mile Points</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
 
-  <!-- Table -->
-  <div class="card">
-    <div class="table-container">
-      <table>
-        <thead>
-          <tr>
-            <th>User ID</th>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Privileges</th>
-            <th>Phone</th>
-            <th>Mile Points</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
+            <tbody>
+              <tr *ngFor="let user of users">
+                <td>{{user.id}}</td>
+                <td>{{user.firstName}} {{user.lastName}}</td>
+                <td>{{user.email}}</td>
+                <td>{{ formatRole(user.role) }}</td>
+                <td>{{user.phone}}</td>
+                <td>{{user.milePoints}}</td>
 
-        <tbody>
-          <tr *ngFor="let user of users">
-            <td>{{user.id}}</td>
-            <td>{{user.firstName}} {{user.lastName}}</td>
-            <td>{{user.email}}</td>
-            <td>{{ formatRole(user.role) }}</td>
-            <td>{{user.phone}}</td>
-            <td>{{user.milePoints}}</td>
+                <td>
+                  <button class="btn btn-sm btn-secondary p-sm mr-xs" (click)="editUser(user)">Edit</button>
+                  <button class="btn btn-sm btn-danger p-sm" (click)="deleteUser(user.id)">Delete</button>
+                </td>
+              </tr>
+              <!-- More rows -->
+            </tbody>
+          </table>
+        </div>
+      </div>
 
-            <td>
-              <button class="edit-btn" (click)="editUser(user)">Edit</button>
-              <button class="delete-btn" (click)="deleteUser(user.id)">Delete</button>
-            </td>
-          </tr>
-          <!-- More rows -->
-        </tbody>
-      </table>
+      <div class="modal-backdrop" *ngIf="showModal">
+        <div class="modal-dialog">
+
+          <h3 class="text-secondary mt-0 mb-md">{{ editingUserId ? 'Edit User' : 'Add User' }}</h3>
+
+          <div class="flex-column gap-sm">
+            <div>
+              <label class="fw-semibold d-block mb-xs">First Name</label>
+              <input class="form-control w-100" [(ngModel)]="newUser.firstName" />
+            </div>
+
+            <div *ngIf="!editingUserId">
+              <label class="fw-semibold d-block mb-xs">Password</label>
+              <input class="form-control w-100" type="password" [(ngModel)]="newUser.password" />
+            </div>
+
+            <div>
+              <label class="fw-semibold d-block mb-xs">Last Name</label>
+              <input class="form-control w-100" [(ngModel)]="newUser.lastName" />
+            </div>
+
+            <div>
+              <label class="fw-semibold d-block mb-xs">Email</label>
+              <input class="form-control w-100" [(ngModel)]="newUser.email" />
+            </div>
+
+            <div>
+              <label class="fw-semibold d-block mb-xs">Privileges</label>
+              <select class="form-control w-100" [(ngModel)]="newUser.role">
+                <option value="customer">Customer</option>
+                <option value="admin">Admin</option>
+                <option value="pilot">Pilot</option>
+                <option value="flight_attendant">Flight Attendant</option>
+                <option value="baggage_handler">Baggage Handler</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="fw-semibold d-block mb-xs">Phone</label>
+              <input class="form-control w-100" [(ngModel)]="newUser.phone" />
+            </div>
+
+            <div>
+              <label class="fw-semibold d-block mb-xs">Mile Points</label>
+              <input class="form-control w-100" type="number" [(ngModel)]="newUser.milePoints" />
+            </div>
+          </div>
+
+          <div class="flex-end gap-sm mt-lg pt-sm" style="border-top: 1px solid #e0e0e0;">
+            <button class="btn btn-secondary" (click)="closeModal()">Cancel</button>
+            <button class="btn btn-primary" (click)="saveUser()">Save</button>
+          </div>
+
+        </div>
+      </div>
 
     </div>
-  </div>
-
-<div class="modal-backdrop" *ngIf="showModal">
-  <div class="custom-modal">
-
-    <h3>{{ editingUserId ? 'Edit User' : 'Add User' }}</h3>
-
-    <div class="form-row">
-      <label>First Name</label>
-      <input [(ngModel)]="newUser.firstName" />
-    </div>
-
-    <div class="form-row" *ngIf="!editingUserId">
-      <label>Password</label>
-      <input type="password" [(ngModel)]="newUser.password" />
-    </div>
-
-    <div class="form-row">
-      <label>Last Name</label>
-      <input [(ngModel)]="newUser.lastName" />
-    </div>
-
-    <div class="form-row">
-      <label>Email</label>
-      <input [(ngModel)]="newUser.email" />
-    </div>
-    <div class="form-row">
-      <label>Privileges</label>
-      <select [(ngModel)]="newUser.role">
-        <option value="customer">Customer</option>
-        <option value="admin">Admin</option>
-        <option value="pilot">Pilot</option>
-        <option value="flight_attendant">Flight Attendant</option>
-        <option value="baggage_handler">Baggage Handler</option>
-      </select>
-    </div>
-
-    <div class="form-row">
-      <label>Phone</label>
-      <input [(ngModel)]="newUser.phone" />
-    </div>
-
-    <div class="form-row">
-      <label>Mile Points</label>
-      <input type="number" [(ngModel)]="newUser.milePoints" />
-    </div>
-
-    <div class="modal-actions">
-      <button class="save-btn" (click)="saveUser()">Save</button>
-      <button class="cancel-btn" (click)="closeModal()">Cancel</button>
-    </div>
-
-  </div>
-
+  </main>
 </div>
