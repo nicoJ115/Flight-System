@@ -36,7 +36,6 @@
           <table class="table">
             <thead>
               <tr>
-                <th>User ID</th>
                 <th>Name</th>
                 <th>Email</th>
                 <th>Privileges</th>
@@ -48,7 +47,6 @@
 
             <tbody>
               <tr *ngFor="let user of users">
-                <td>{{user.id}}</td>
                 <td>{{user.firstName}} {{user.lastName}}</td>
                 <td>{{user.email}}</td>
                 <td>{{ formatRole(user.role) }}</td>
