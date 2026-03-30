@@ -120,6 +120,18 @@
         </div>
       </div>
 
+      <!-- Delete Confirmation Modal -->
+      <div class="modal-backdrop" *ngIf="userToDelete">
+        <div class="modal-dialog" style="max-width: 400px; padding: 2rem;">
+          <h3 class="text-secondary mt-0 mb-md">Delete User</h3>
+          <p>Are you sure you want to permanently delete this user? This action cannot be undone.</p>
+          <div class="flex-end gap-sm mt-lg pt-sm" style="border-top: 1px solid #e0e0e0;">
+            <button class="btn btn-secondary" (click)="userToDelete = null">Cancel</button>
+            <button class="btn btn-danger" (click)="confirmDeleteUser()">Delete</button>
+          </div>
+        </div>
+      </div>
+
     </div>
   </main>
 </div>

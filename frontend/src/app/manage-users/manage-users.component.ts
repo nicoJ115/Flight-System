@@ -21,6 +21,7 @@ export class ManageUsersComponent implements OnInit {
   searchTerm = '';
   showModal = false;
   editingUserId: string | null = null;
+  userToDelete: string | null = null;
 
   newUser: NewUser = this.getEmptyUser();
 
@@ -86,7 +87,6 @@ export class ManageUsersComponent implements OnInit {
       }
 
       this.closeModal();
-      this.loadUsers(); // Refresh the list
     } catch (error) {
       console.error("Error saving user: ", error);
     }
@@ -106,10 +106,19 @@ export class ManageUsersComponent implements OnInit {
     this.showModal = true;
   }
 
-  async deleteUser(id: string) {
-    if (confirm('Are you sure you want to delete this user?')) {
-      await this.userService.delete(id);
-      this.loadUsers();
+  deleteUser(id: string) {
+    this.userToDelete = id;
+  }
+
+  async confirmDeleteUser() {
+    if (this.userToDelete) {
+      try {
+        await this.userService.delete(this.userToDelete);
+      } catch (error) {
+        console.error("Error deleting user:", error);
+      } finally {
+        this.userToDelete = null;
+      }
     }
   }
   
