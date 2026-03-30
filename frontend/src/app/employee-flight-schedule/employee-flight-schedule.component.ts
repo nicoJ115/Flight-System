@@ -43,7 +43,7 @@ export class EmployeeFlightScheduleComponent {
     this.loadAllFlights();
   }
 
-  back(): void {
+  dashboard(): void {
     this.router.navigate(["/crew"]);
   }
   flightScheduled(): void {

@@ -69,7 +69,7 @@ export class EmployeeTimeOffComponent {
 
   
 
-  back(): void {
+  dashboard(): void {
     this.router.navigate(["/crew"]);
   }
   flightScheduled(): void {
