@@ -1,16 +1,18 @@
-<nav class="top-nav">
+<nav class="top-navbar">
   <div class="nav-left">
     <img src="/assets/Miner-Airlines.png" class="nav-logo" alt="MinerAirlines Logo">
     <span class="nav-title">MinerAirlines</span>
   </div>
 </nav>
 
-<div class="customer-dashboard-page">
-  <header class="header">
-    <h2>Customer Dashboard</h2>
-    <button class="booking" (click) ="booking()">Booking</button>
-    <button class="booking" (click)="flyerMiles()">Flyer Miles</button>
-    <button class="logout-btn" (click)="logout()">Logout</button>
+<div class="customer-dashboard-page" style="padding-top: var(--top-nav-height);">
+  <header class="header flex-between mb-lg">
+    <h2 class="text-secondary m-0">Customer Dashboard</h2>
+    <div class="flex-center gap-sm">
+      <button class="btn btn-secondary" (click)="booking()">Booking</button>
+      <button class="btn btn-secondary" (click)="flyerMiles()">Flyer Miles</button>
+      <button class="btn btn-danger" (click)="logout()">Logout</button>
+    </div>
   </header>
 
   <div class="content">
@@ -105,8 +107,8 @@
 
       <p class="error" *ngIf="error">{{ error }}</p>
 
-      <div class="table-container" *ngIf="results.length">
-        <table>
+      <div class="table-responsive" *ngIf="results.length">
+        <table class="table">
           <thead>
             <tr>
               <th>Flight #</th>
@@ -129,12 +131,16 @@
               <td>{{ flight.destination }}</td>
               <td>{{ flight.departTime }}</td>
               <td>{{ flight.arriveTime }}</td>
-              <td>{{ flight.status }}</td>
+              <td>
+                <span class="badge" [ngClass]="{'badge-active': flight.status === 'scheduled', 'badge-pending': flight.status === 'delayed', 'badge-denied': flight.status === 'cancelled'}">
+                  {{ flight.status }}
+                </span>
+              </td>
               <td>{{ flight.aircraftType }}</td>
               <td>{{ flight.availableSeats }}</td>
               <td>{{ flight.price }}</td>
               <td>
-                  <button type="submit" class="book-btn"
+                  <button type="submit" class="btn btn-sm btn-primary"
                     (click)="selectFlight(flight)"
                     [disabled]="flight.availableSeats === 0">
                     {{ flight.availableSeats === 0 ? 'Full' : 'Book' }}
@@ -146,11 +152,10 @@
       </div>
     </div>
 
-    <!-- Booking Form -->
     <div class="card booking-card" *ngIf="selectedFlight" id="booking" >
-      <div class="booking-header">
-        <h3>Book Flight {{ selectedFlight.flightNumber }}</h3>
-        <button type="cancel" class="link" (click)="cancelBooking()">Cancel</button>
+      <div class="booking-header flex-between mb-md">
+        <h3 class="text-secondary m-0">Book Flight {{ selectedFlight.flightNumber }}</h3>
+        <button type="button" class="btn btn-danger btn-sm" (click)="cancelBooking()">Cancel</button>
       </div>
 
       <div class="booking-summary">

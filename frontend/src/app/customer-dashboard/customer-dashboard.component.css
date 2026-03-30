@@ -1,142 +1,118 @@
 /* Page wrapper */
 .customer-dashboard-page {
   min-height: 100vh;
-  background: white;
-  padding: 2rem;
+  padding: var(--spacing-lg);
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
-  color: white;
 }
 
-/* Modern header */
+@media (max-width: 768px) {
+  .customer-dashboard-page {
+    padding: var(--spacing-sm);
+  }
+}
+
+/* Modern header inside dashboard */
 .header {
-  background: white;
-  padding: 1.25rem 1.75rem;
-  border-radius: 0.6rem;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border: 1px solid #102e55;
+  background: var(--bg-card);
+  padding: var(--spacing-md) var(--spacing-lg);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid #e0e0e0;
 }
 
-.header h2 {
-  margin: 0;
-  font-size: 1.5rem;
-  color: #102e55;
-  font-weight: 600;
+@media (max-width: 768px) {
+  .header {
+    flex-direction: column;
+    gap: var(--spacing-sm);
+    text-align: center;
+  }
 }
 
-/* Nav Bar */
-.top-nav {
-  width: 100%;
-  height: 70px;
-  background: #0b1f3a;
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 1.8rem;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.35);
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 2000;
-}
-
-/* Left side: logo + title */
+/* Navbar Brand Adjustments */
 .nav-left {
   display: flex;
   align-items: center;
-  gap: 0.8rem;
+  gap: var(--spacing-sm);
 }
 
 .nav-logo {
-  height: 65px;
-  width: auto;
+  height: 42px;
 }
 
 .nav-title {
   font-size: 1.4rem;
   font-weight: 700;
-  letter-spacing: 0.5px;
-  color: #ff8c00; 
+  color: var(--primary);
 }
 
-/* Prevent page content from sliding under the fixed nav */
-.customer-dashboard-page{
-  padding-top: 90px;
-}
-
+/* Flight Card / Search */
 .flight-card {
-  background: white;
-  padding: 1.5rem;
-  border-radius: 0.6rem;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-  border: 1px solid #102e55;
-  max-width: 1200px;
-  width: 100%;
+  background: var(--bg-card);
+  padding: var(--spacing-lg);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
   margin: 0 auto;
-  position: relative;
-  z-index: 1;
-  color: black;
-}
-
-.flight-card h3 {
-  color: #102e55;
+  width: 100%;
+  max-width: 1200px;
 }
 
 .trip-toggle {
   display: flex;
-  gap: 0.5rem;
-  margin: 0.75rem 0 1rem;
+  gap: var(--spacing-sm);
+  margin: var(--spacing-sm) 0 var(--spacing-md);
+  flex-wrap: wrap;
 }
 
 .trip-toggle button {
   border: 1px solid #d1d5db;
-  background: #f9fafb;
+  background: var(--bg-light);
   padding: 0.5rem 0.75rem;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-sm);
   cursor: pointer;
+  transition: all 0.2s ease;
 }
 
 .trip-toggle button.active {
-  border-color: #3b82f6;
-  background: #e0f2fe;
-}
-
-.button-row {
-  display: flex;
-  gap: 1rem;
-  margin-top: 1rem;
+  border-color: var(--primary);
+  background: rgba(255, 140, 0, 0.1);
+  color: var(--primary);
+  font-weight: 600;
 }
 
 .row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-  margin-bottom: 1rem;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-md);
+}
+
+@media (max-width: 768px) {
+  .row { grid-template-columns: 1fr; }
 }
 
 .grid {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
-  gap: 1rem;
-  margin-bottom: 1rem;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-md);
+}
+
+@media (max-width: 768px) {
+  .grid { grid-template-columns: 1fr; }
 }
 
 .legs .leg {
   border: 1px solid #e5e7eb;
-  border-radius: 0.5rem;
-  padding: 0.75rem;
-  margin-bottom: 0.75rem;
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md);
+  margin-bottom: var(--spacing-md);
 }
 
 .leg-title {
   display: flex;
   justify-content: space-between;
-  margin-bottom: 0.5rem;
+  margin-bottom: var(--spacing-sm);
 }
 
 .link {
@@ -147,181 +123,70 @@
 }
 
 .actions {
-  margin-top: 0.5rem;
-}
-
-button[type="submit"] {
-  background: #3b82f6;
-  color: white;
-  border: none;
-  padding: 0.6rem 1rem;
-  border-radius: 0.5rem;
-  cursor: pointer;
+  margin-top: var(--spacing-md);
 }
 
 button.secondary {
   border: 1px solid #d1d5db;
-  background: #f9fafb;
+  background: var(--bg-light);
   padding: 0.5rem 0.75rem;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-sm);
   cursor: pointer;
-}
-
-.logout-btn {
-  background: #ef4444; 
-  color: white;
-  border: none;
-  padding: 0.55rem 1.2rem;
-  border-radius: 0.4rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.logout-btn:hover {
-  background: #e67600;
 }
 
 .error {
-  color: #b91c1c;
-  margin-top: 0.75rem;
-}
-
-.results {
-  margin-top: 1rem;
-}
-
-.result {
-  border-top: 1px solid #e5e7eb;
-  padding: 0.75rem 0;
-}
-
-.table-container {
-  max-height: 450px;
-  overflow-y: auto;
-  border-radius: 0.6rem;
-  border: 1px solid rgb(156, 156, 156);
-  position: relative;
-  z-index: 1;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-  margin-top: 1rem;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.95rem;
-  color: black;
-  background: white;
-}
-
-thead {
-  background: #102e55;
-  color: white;
-  position: sticky;
-  top: 0;
-}
-
-th, td {
-  text-align: center;
-  padding: 0.85rem;
-  border-bottom: 1px solid #ddd;
-}
-
-tbody tr:hover {
-  background: rgb(215, 215, 215);
-}
-
-
-/* Book button */
-.btn-book {
-  padding: 4px 14px;
-  border: 1px solid #2563eb;
-  border-radius: 4px;
-  background: transparent;
-  color: #2563eb;
-  cursor: pointer;
-  font-size: 13px;
-}
-.btn-book:disabled {
-  border-color: #ccc;
-  color: #ccc;
-  cursor: not-allowed;
-}
-.selected-row {
-  background: #eff6ff;
+  color: var(--status-danger);
+  margin-top: var(--spacing-md);
+  font-weight: 500;
 }
 
 /* Booking card */
 .booking-card {
-  margin-top: 24px;
-  border: 2px solid #102e55;
-  padding: 2%;
-}
-button[type="cancel"]{
-  background: red;
-  color: white;
-  border: none;
-  padding: 0.6rem 1rem;
-  border-radius: 0.5rem;
-  cursor: pointer;
-}
-button[class="booking"]{
-  background: blue;
-  color: white;
-  border: none;
-  padding: 0.6rem 1rem;
-  border-radius: 0.5rem;
-  cursor: pointer;
+  margin-top: var(--spacing-lg);
+  border: 2px solid var(--primary);
 }
 
-.booking-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-}
-.booking-header h3 {
-  margin: 0;
-}
 .booking-summary {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  background: #f8fafc;
-  border: 1px solid black;
-  border-radius: 6px;
-  padding: 12px 16px;
-  margin-bottom: 20px;
+  gap: var(--spacing-md);
+  background: var(--bg-light);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md);
+  margin-bottom: var(--spacing-lg);
 }
+
 .summary-item {
   display: flex;
   flex-direction: column;
   min-width: 120px;
 }
+
 .summary-label {
   font-size: 11px;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #64748b;
+  color: var(--text-muted);
 }
+
 .summary-value {
   font-size: 14px;
-  font-weight: 500;
-  color: #1e293b;
+  font-weight: 600;
+  color: var(--secondary);
 }
 
 /* Fieldsets */
 fieldset {
-  border: 1px solid white;
-  border-radius: 6px;
-  padding: 14px 16px;
-  margin-bottom: 16px;
+  border: 1px solid #e0e0e0;
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md);
+  margin-bottom: var(--spacing-md);
 }
+
 legend {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
-  color: #475569;
-  padding: 0 6px;
+  color: var(--secondary);
+  padding: 0 var(--spacing-xs);
   display: flex;
   align-items: center;
   gap: 10px;
@@ -330,12 +195,22 @@ legend {
 /* Special services */
 .special-service-row {
   display: flex;
-  gap: 12px;
+  gap: var(--spacing-sm);
   align-items: flex-end;
   margin-top: 10px;
 }
 .special-service-row label {
   flex: 1;
+}
+
+@media (max-width: 768px) {
+  .special-service-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .special-service-row label {
+    width: 100%;
+  }
 }
 
 /* Radio */
@@ -349,30 +224,29 @@ legend {
   align-items: center;
   gap: 8px;
   font-size: 14px;
-  font-weight: normal;
 }
 
 /* Price breakdown */
 .price-breakdown {
   border-top: 1px solid #e2e8f0;
-  padding-top: 12px;
-  margin-top: 8px;
-  margin-bottom: 16px;
+  padding-top: var(--spacing-sm);
+  margin-top: var(--spacing-sm);
+  margin-bottom: var(--spacing-md);
 }
 .price-row {
   display: flex;
   justify-content: space-between;
   font-size: 14px;
   padding: 4px 0;
-  color: #475569;
+  color: var(--text-muted);
 }
 .price-row.discount {
-  color: #16a34a;
+  color: var(--status-success);
 }
 .price-row.total {
-  font-weight: 600;
-  font-size: 16px;
-  color: #1e293b;
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: var(--secondary);
   border-top: 1px solid #e2e8f0;
   margin-top: 6px;
   padding-top: 8px;
@@ -381,27 +255,26 @@ legend {
 /* Misc */
 .hint {
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--text-muted);
   margin: 4px 0 0;
 }
-.link {
-  background: none;
-  border: none;
-  color: #2563eb;
-  cursor: pointer;
-  font-size: 13px;
-  padding: 0;
-}
 .link.danger {
-  color: #dc2626;
+  color: var(--status-danger);
 }
 small {
   font-size: 11px;
-  color: #94a3b8;
-  font-weight: normal;
+  color: var(--text-muted);
 }
 
-/* Search Fields */
+/* Search Fields Override */
+.flight-card label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 500;
+  margin-bottom: 4px;
+  color: var(--text-main);
+}
+
 .flight-card .row label input,
 .flight-card .row label select,
 .flight-card .grid label input,
@@ -409,15 +282,13 @@ small {
 .flight-card .legs .grid label input,
 .flight-card .legs .grid label select {
   width: 100%;
-  height: 54px;
-  padding: 0 16px;
+  height: 48px;
+  padding: 0 12px;
   border: 1px solid #d0d7e2;
-  border-radius: 14px;
-  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border-radius: var(--radius-sm);
+  background: #fff;
   font-size: 1rem;
-  color: #0f172a;
-  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
-  box-sizing: border-box;
+  color: var(--text-main);
   transition: all 0.2s ease;
   appearance: none;
 }
@@ -433,7 +304,6 @@ small {
 .flight-card .legs .grid label input:focus,
 .flight-card .legs .grid label select:focus {
   outline: none;
-  border-color: #2563eb;
-  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
-  background: #fff;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(255, 140, 0, 0.2);
 }
