@@ -1,29 +1,21 @@
 <!-- TOP NAV -->
 <nav class="top-navbar">
   <div class="nav-left">
-    <button class="mobile-menu-btn" (click)="toggleMobileMenu()" aria-label="Toggle Menu">
-      ☰
-    </button>
     <img src="/assets/Miner-Airlines.png" class="nav-logo" alt="MinerAirlines Logo">
     <span class="nav-title">MinerAirlines</span>
   </div>
+
+  <div class="nav-right flex-center gap-sm">
+    <button class="btn btn-secondary" (click)="nav('admin')">Dashboard</button>
+    <button class="btn btn-secondary" (click)="nav('admin/manage-flights')">Flights</button>
+    <button class="btn btn-secondary" (click)="nav('admin/manage-users')">Users</button>
+    <button class="btn btn-danger" (click)="logout()">Logout</button>
+  </div>
 </nav>
 
-<!-- SIDEBAR + MAIN CONTENT WRAPPER -->
+<!-- MAIN CONTENT WRAPPER -->
 <div class="dashboard-layout">
-
-  <!-- LEFT SIDEBAR -->
-  <aside class="sidebar-nav" [class.is-open]="isMobileMenuOpen">
-    <h2 class="sidebar-title">Admin Menu</h2>
-    <div class="sidebar-menu">
-      <button class="btn btn-outline sidebar-btn" (click)="nav('admin/manage-flights'); toggleMobileMenu()">Manage Flights</button>
-      <button class="btn btn-outline sidebar-btn" (click)="nav('admin/manage-users'); toggleMobileMenu()">Manage Users</button>
-      <button class="btn btn-danger sidebar-btn mt-auto" (click)="logout()">Logout</button>
-    </div>
-  </aside>
-
-  <!-- MAIN CONTENT -->
-  <main class="main-content-area">
+  <main class="main-content-area" style="margin-left: 0; width: 100%;">
     <div class="container">
 
       <div class="dashboard-header text-center">
