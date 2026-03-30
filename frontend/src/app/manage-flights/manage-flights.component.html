@@ -5,10 +5,11 @@
     <span class="nav-title">MinerAirlines</span>
   </div>
 
-  <div class="nav-right">
+  <div class="nav-right flex-center gap-sm">
+    <button class="btn btn-secondary" (click)="nav('admin')">Dashboard</button>
     <button class="btn btn-secondary" (click)="nav('admin/manage-flights')">Flights</button>
     <button class="btn btn-secondary" (click)="nav('admin/manage-users')">Users</button>
-    <button class="btn btn-secondary" (click)="nav('admin')">Dashboard</button>
+    <button class="btn btn-danger" (click)="logout()">Logout</button>
   </div>
 </nav>
 

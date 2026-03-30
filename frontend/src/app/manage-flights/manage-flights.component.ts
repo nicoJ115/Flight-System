@@ -228,6 +228,10 @@ export class ManageFlightsComponent implements OnInit {
     this.router.navigate([`/${page}`]);
   }
 
+  logout() {
+    this.router.navigate(['/']);
+  }
+
   formatDate(value: any): string | null {
     if (!value) return null;
 

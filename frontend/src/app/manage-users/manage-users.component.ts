@@ -125,7 +125,7 @@ export class ManageUsersComponent implements OnInit {
   }
 
     logout() {
-    this.router.navigate(["/admin"]);
+    this.router.navigate(["/"]);
   }
 
     nav(page: string) {

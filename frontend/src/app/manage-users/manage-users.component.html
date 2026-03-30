@@ -5,10 +5,11 @@
     <span class="nav-title">MinerAirlines</span>
   </div>
 
-  <div class="nav-right">
+  <div class="nav-right flex-center gap-sm">
+    <button class="btn btn-secondary" (click)="nav('admin')">Dashboard</button>
     <button class="btn btn-secondary" (click)="nav('admin/manage-flights')">Flights</button>
     <button class="btn btn-secondary" (click)="nav('admin/manage-users')">Users</button>
-    <button class="btn btn-secondary" (click)="nav('admin')">Dashboard</button>
+    <button class="btn btn-danger" (click)="logout()">Logout</button>
   </div>
 </nav>
 
@@ -56,8 +57,8 @@
                 <td>{{user.milePoints}}</td>
 
                 <td>
-                  <button class="btn btn-sm btn-secondary p-sm mr-xs" (click)="editUser(user)">Edit</button>
-                  <button class="btn btn-sm btn-danger p-sm" (click)="deleteUser(user.id)">Delete</button>
+                  <button class="btn btn-sm btn-secondary" (click)="editUser(user)">Edit</button>
+                  <button class="btn btn-sm btn-danger" (click)="deleteUser(user.id)">Delete</button>
                 </td>
               </tr>
               <!-- More rows -->
