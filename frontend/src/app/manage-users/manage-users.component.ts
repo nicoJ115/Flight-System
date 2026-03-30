@@ -44,7 +44,24 @@ export class ManageUsersComponent implements OnInit {
       this.users = sanitizedData;
       console.log("Users from Firestore:", sanitizedData);
       this.filteredUsers = sanitizedData;
+      this.filterUsers(); // Re-apply filter if data reloads
     });
+  }
+
+  filterUsers() {
+    if (!this.searchTerm) {
+      this.filteredUsers = [...this.users];
+      return;
+    }
+    const term = this.searchTerm.toLowerCase();
+    this.filteredUsers = this.users.filter(user => 
+      (user.id && user.id.toLowerCase().includes(term)) ||
+      (user.firstName && user.firstName.toLowerCase().includes(term)) ||
+      (user.lastName && user.lastName.toLowerCase().includes(term)) ||
+      (user.role && this.formatRole(user.role).toLowerCase().includes(term)) ||
+      (user.email && user.email.toLowerCase().includes(term)) ||
+      (user.firstName + ' ' + user.lastName).toLowerCase().includes(term)
+    );
   }
 
   getEmptyUser(): NewUser {

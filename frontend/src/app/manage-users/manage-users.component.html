@@ -23,7 +23,7 @@
       <header class="card flex-between mb-lg flex-wrap gap-md">
         <h2 class="text-secondary m-0">Manage Users</h2>
         <div class="flex-center gap-md flex-wrap">
-          <input class="form-control" style="width: 300px;" placeholder="Search by ID, name, or privileges" />
+          <input class="form-control" style="width: 300px;" placeholder="Search by ID, name, or privileges" [(ngModel)]="searchTerm" (input)="filterUsers()" />
           <div class="flex-center gap-sm">
             <button class="btn btn-primary" (click)="openModal()">Add User</button>
           </div>
@@ -46,7 +46,7 @@
             </thead>
 
             <tbody>
-              <tr *ngFor="let user of users">
+              <tr *ngFor="let user of filteredUsers">
                 <td>{{user.firstName}} {{user.lastName}}</td>
                 <td>{{user.email}}</td>
                 <td>{{ formatRole(user.role) }}</td>
