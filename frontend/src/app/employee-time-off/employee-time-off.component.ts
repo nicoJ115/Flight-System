@@ -2,7 +2,7 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { NotificationService } from '../services/notification.service';
+import { StaffService } from '../services/staff.service';
 import { TimeOffRequest, User } from '../models';
 import { Observable } from 'rxjs';
 import { CommonModule } from '@angular/common';
@@ -15,7 +15,7 @@ import { CommonModule } from '@angular/common';
 })
 export class EmployeeTimeOffComponent {
   private fb = inject(FormBuilder);
-  private timeOffService = inject(NotificationService);
+  private timeOffService = inject(StaffService);
 
   timeOffRequests$!: Observable<TimeOffRequest[]>;
   currentUserId = '';
@@ -35,7 +35,7 @@ export class EmployeeTimeOffComponent {
         return;
       }
     this.currentUserId = user.id;
-    this.timeOffRequests$ = this.timeOffService.getByStaff(this.currentUserId);
+    this.timeOffRequests$ = this.timeOffService.getTimeOffByStaff(this.currentUserId);
     this.getTimeOffRequests();
   }
 
@@ -57,7 +57,7 @@ export class EmployeeTimeOffComponent {
     };
 
     try {
-      await this.timeOffService.createTimeOff(request);
+      await this.timeOffService.createTimeOffRequest(request);
       this.submitSuccess = true;
       this.submitError = '';
       this.form.reset();
@@ -83,7 +83,7 @@ export class EmployeeTimeOffComponent {
     this.router.navigate(["/"]);
   }
   getTimeOffRequests(): void {
-  this.timeOffService.getByStaff(this.currentUserId).subscribe(requests => {
+  this.timeOffService.getTimeOffByStaff(this.currentUserId).subscribe((requests: any) => {
     console.log('Time off requests:', requests);
     });
   }
