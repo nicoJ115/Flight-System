@@ -35,6 +35,7 @@ export class AdminDashboardComponentComponent implements OnInit {
   filterStatus: 'all' | 'pending' | 'approved' | 'denied' = 'all';
   filteredRequests: any[] = [];
   userMap: { [id: string]: any } = {};
+  isMobileMenuOpen: boolean = false;
 
   constructor(private router: Router, private bookingService: BookingService, private staffService: StaffService, private userService: UserService ) {}
 
@@ -145,6 +146,10 @@ export class AdminDashboardComponentComponent implements OnInit {
     }
 
     this.yAxisTicks.reverse();
+  }
+
+  toggleMobileMenu() {
+    this.isMobileMenuOpen = !this.isMobileMenuOpen;
   }
 
 
