@@ -51,8 +51,14 @@ export class BookingsComponent implements OnInit {
   logout(): void {
     this.router.navigate(['/']);
   }
-  booking(): void{
-     this.router.navigate(['/customer']);
+  dashboard(): void {
+    this.router.navigate(['/customer']);
+  }
+  booking(): void {
+    this.router.navigate(['/customer/bookings']);
+  }
+  flyerMiles(): void {
+    this.router.navigate(['/customer/flyer-miles']);
   }
 
   async deleteBooking(booking: Booking): Promise<void> {

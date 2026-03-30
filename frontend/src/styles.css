@@ -302,6 +302,21 @@ a:hover {
   box-shadow: var(--shadow-sm);
 }
 
+.nav-link {
+  background: transparent;
+  color: var(--text-light);
+  border: none;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0.5rem 0.8rem;
+  transition: color 0.2s ease;
+}
+
+.nav-link:hover {
+  color: var(--primary);
+}
+
 .sidebar-nav {
   position: fixed;
   top: var(--top-nav-height);

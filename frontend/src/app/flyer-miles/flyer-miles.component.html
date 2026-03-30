@@ -3,6 +3,12 @@
     <img src="/assets/Miner-Airlines.png" class="nav-logo" alt="MinerAirlines Logo" />
     <span class="nav-title">MinerAirlines</span>
   </div>
+  <div class="flex-center gap-md">
+    <button class="nav-link" (click)="dashboard()">Dashboard</button>
+    <button class="nav-link" (click)="booking()">Booking</button>
+    <button class="nav-link" (click)="flyerMiles()">Flyer Miles</button>
+    <button class="btn btn-sm btn-danger" (click)="logout()">Logout</button>
+  </div>
 </nav>
   
 <div class="dashboard-layout">
@@ -11,7 +17,6 @@
       
       <header class="card flex-between mb-lg flex-wrap gap-md">
         <h2 class="text-secondary m-0">Flyer Miles</h2>
-        <button class="btn btn-secondary" (click)="backToDashboard()">Back</button>
       </header>
 
       <!-- Loading -->
