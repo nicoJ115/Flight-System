@@ -79,6 +79,11 @@ export class ManageUsersComponent implements OnInit {
 
   async saveUser() {
     try {
+      if (!this.newUser.email || !this.newUser.firstName || !this.newUser.lastName) {
+        alert("Please fill in all required fields (Email, First Name, Last Name).");
+        return;
+      }
+
       // Firebase throws errors if any field is undefined. 
       // We need to clean the object before sending.
       const dataToSave: any = { ...this.newUser };
@@ -93,6 +98,11 @@ export class ManageUsersComponent implements OnInit {
         console.log("User updated successfully");
       } else {
         const passwordToUse = dataToSave.password;
+        if (!passwordToUse || passwordToUse.length < 6) {
+          alert("A password of at least 6 characters is required for new users.");
+          return;
+        }
+
         delete dataToSave.password; // do not store password string in firestore document
         
         await this.userService.create({
@@ -104,8 +114,10 @@ export class ManageUsersComponent implements OnInit {
       }
 
       this.closeModal();
-    } catch (error) {
+      this.loadUsers(); // Refresh the table so the user appears!
+    } catch (error: any) {
       console.error("Error saving user: ", error);
+      alert("Error saving user: " + (error.message || "Please check that the email is not already in use."));
     }
   }
 

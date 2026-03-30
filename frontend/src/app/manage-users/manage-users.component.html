@@ -75,14 +75,14 @@
               <input class="form-control w-100" [(ngModel)]="newUser.firstName" />
             </div>
 
-            <div *ngIf="!editingUserId">
-              <label class="fw-semibold d-block mb-xs">Password</label>
-              <input class="form-control w-100" type="password" [(ngModel)]="newUser.password" />
-            </div>
-
             <div>
               <label class="fw-semibold d-block mb-xs">Last Name</label>
               <input class="form-control w-100" [(ngModel)]="newUser.lastName" />
+            </div>
+
+            <div *ngIf="!editingUserId">
+              <label class="fw-semibold d-block mb-xs">Password</label>
+              <input class="form-control w-100" type="password" [(ngModel)]="newUser.password" />
             </div>
 
             <div>
