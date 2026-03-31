@@ -9,7 +9,7 @@ import { CommonModule } from '@angular/common';
 
 @Component({
   selector: "app-employee-time-off",
-  imports: [],
+  imports: [CommonModule, ReactiveFormsModule],
   templateUrl: "./employee-time-off.component.html",
   styleUrl: "./employee-time-off.component.css",
 })
@@ -40,6 +40,12 @@ export class EmployeeTimeOffComponent {
   }
 
   constructor(private router: Router) {}
+
+  formatDate(date: any): string {
+    if (!date) return '';
+    const d = date.toDate ? date.toDate() : new Date(date);
+    return d.toLocaleDateString();
+  }
 
   async onSubmit(): Promise<void> {
     if (this.form.invalid) return;
