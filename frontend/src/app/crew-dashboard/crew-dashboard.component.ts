@@ -23,4 +23,8 @@ export class CrewDashboardComponent {
   logout(): void {
     this.router.navigate(["/"]);
   }
+
+  dashboard(): void {
+    this.router.navigate(["/crew"]);
+  }
 }
