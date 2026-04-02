@@ -110,8 +110,8 @@
               <tr *ngFor="let req of filteredRequests">
                 <td>{{ userMap[req.staffId]?.firstName }}</td>
                 <td>{{ userMap[req.staffId]?.lastName }}</td>
-                <td>{{ req.startDate }}</td>
-                <td>{{ req.endDate }}</td>
+                <td>{{ req.startDate | date:'MMM d, y hh:mm a' }}</td>
+                <td>{{ req.endDate | date:'MMM d, y hh:mm a' }}</td>
                 <td>{{ req.reason }}</td>
                 <td>
                   <span class="badge" [ngClass]="'badge-' + req.status.toLowerCase()">
