@@ -65,6 +65,15 @@
             >
               View All
             </button>
+            <button
+              class="btn btn-secondary ml-sm"
+              type="button"
+              (click)="clearSearch()"
+              *ngIf="hasSearched"
+              style="margin-bottom: 2px"
+            >
+              Clear Search
+            </button>
           </div>
         </form>
       </div>
@@ -102,6 +111,74 @@
               </tr>
             </tbody>
           </table>
+        </div>
+      </div>
+
+      <div *ngIf="!hasSearched && topFlights.length > 0" class="mt-lg">
+        <h2 class="text-primary text-center m-0 mb-md">Top Flight Deals</h2>
+        <div
+          style="
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+          "
+        >
+          <div
+            *ngFor="let flight of topFlights"
+            class="card"
+            style="
+              flex: 1;
+              min-width: 280px;
+              max-width: 350px;
+              padding: 0;
+              overflow: hidden;
+              display: flex;
+              flex-direction: column;
+            "
+          >
+            <img
+              [src]="getCityImage(flight.destination)"
+              alt="{{ flight.destination }}"
+              style="width: 100%; height: 200px; object-fit: cover"
+            />
+            <div
+              style="
+                padding: 1.5rem;
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+              "
+            >
+              <h3 style="margin-top: 0; margin-bottom: 0.5rem">
+                {{ flight.origin }} &rarr; {{ flight.destination }}
+              </h3>
+              <p
+                style="
+                  font-size: 1.25rem;
+                  font-weight: bold;
+                  color: var(--primary);
+                  margin-bottom: 0.5rem;
+                  margin-top: 0;
+                "
+              >
+                {{ flight.price | currency }}
+              </p>
+              <p
+                class="text-muted"
+                style="margin-bottom: 1.5rem; margin-top: 0; font-size: 0.9rem"
+              >
+                Departs: {{ flight.departureTime | date: "short" }}
+              </p>
+              <button
+                class="btn btn-primary"
+                style="margin-top: auto"
+                (click)="navToLogin()"
+              >
+                Book Now
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>

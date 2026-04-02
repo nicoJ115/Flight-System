@@ -1,4 +1,4 @@
-import { Component, inject } from "@angular/core";
+import { Component, inject, OnInit } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { Router } from "@angular/router";
 import {
@@ -16,9 +16,10 @@ import { Flight } from "../models";
   templateUrl: "./home-page.component.html",
   styleUrl: "./home-page.component.css",
 })
-export class HomePageComponent {
+export class HomePageComponent implements OnInit {
   searchForm: FormGroup;
   flights: Flight[] = [];
+  topFlights: Flight[] = [];
   hasSearched: boolean = false;
 
   private router = inject(Router);
@@ -43,6 +44,30 @@ export class HomePageComponent {
 
   navToLogin() {
     this.router.navigate(["/login"]);
+  }
+
+  ngOnInit() {
+    this.loadTopFlights();
+  }
+
+  loadTopFlights() {
+    this.flightService.getAll().subscribe((res) => {
+      this.topFlights = res
+        .filter((f) => f.status === "scheduled" && f.availableSeats > 0)
+        .sort((a, b) => a.price - b.price)
+        .slice(0, 3);
+    });
+  }
+
+  clearSearch() {
+    this.hasSearched = false;
+    this.flights = [];
+    this.searchForm.reset({ origin: "", destination: "" });
+  }
+
+  getCityImage(city: string): string {
+    const seed = encodeURIComponent(city || "city");
+    return `https://picsum.photos/seed/${seed}/800/600`;
   }
 
   onSearch() {
