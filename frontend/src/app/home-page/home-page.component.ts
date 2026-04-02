@@ -26,10 +26,19 @@ export class HomePageComponent {
   private fb = inject(FormBuilder);
 
   constructor() {
-    this.searchForm = this.fb.group({
-      origin: ["", Validators.required],
-      destination: ["", Validators.required],
-    });
+    this.searchForm = this.fb.group(
+      {
+        origin: [""],
+        destination: [""],
+      },
+      {
+        validators: (control) => {
+          const origin = (control.get("origin")?.value || "").trim();
+          const destination = (control.get("destination")?.value || "").trim();
+          return origin || destination ? null : { atLeastOneRequired: true };
+        },
+      },
+    );
   }
 
   navToLogin() {
@@ -39,17 +48,21 @@ export class HomePageComponent {
   onSearch() {
     if (this.searchForm.valid) {
       this.hasSearched = true;
-      const origin = (this.searchForm.value.origin || "").toLowerCase();
-      const destination = (
-        this.searchForm.value.destination || ""
-      ).toLowerCase();
+      const origin = (this.searchForm.value.origin || "").trim().toLowerCase();
+      const destination = (this.searchForm.value.destination || "")
+        .trim()
+        .toLowerCase();
       this.flightService.getAll().subscribe((res) => {
-        this.flights = res.filter(
-          (f) =>
-            f.status === "scheduled" &&
-            (f.origin || "").toLowerCase() === origin &&
-            (f.destination || "").toLowerCase() === destination,
-        );
+        this.flights = res.filter((f) => {
+          if (f.status !== "scheduled") return false;
+          const matchOrigin = origin
+            ? (f.origin || "").trim().toLowerCase().includes(origin)
+            : true;
+          const matchDest = destination
+            ? (f.destination || "").trim().toLowerCase().includes(destination)
+            : true;
+          return matchOrigin && matchDest;
+        });
       });
     }
   }
