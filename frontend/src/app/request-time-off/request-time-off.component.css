@@ -1,0 +1,187 @@
+/* ==========================================================================
+   ADMIN DASHBOARD COMPONENT STYLES
+   ========================================================================== */
+
+/* Navbar Brand Adjustments */
+.nav-left {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.nav-logo {
+  height: 42px;
+}
+
+.nav-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+/* Mobile Menu Button */
+.mobile-menu-btn {
+  display: none;
+  background: transparent;
+  border: none;
+  color: var(--text-light);
+  font-size: 1.5rem;
+  cursor: pointer;
+  padding: 4px;
+}
+
+@media (max-width: 768px) {
+  .mobile-menu-btn {
+    display: block;
+  }
+}
+
+/* Sidebar Menu Tweaks */
+.sidebar-title {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: var(--spacing-lg);
+  color: var(--secondary);
+}
+
+.sidebar-menu {
+  display: flex;
+  flex-direction: column;
+  height: calc(100% - 60px); /* Leave room for title */
+}
+
+.sidebar-btn {
+  justify-content: flex-start;
+  margin-bottom: var(--spacing-sm);
+  text-align: left;
+}
+
+.mt-auto {
+  margin-top: auto;
+}
+
+/* Dashboard Header */
+.dashboard-header {
+  margin-bottom: var(--spacing-xl);
+}
+
+.dashboard-header h1 {
+  font-size: 2.5rem;
+  margin-bottom: var(--spacing-xs);
+}
+
+/* ===== SPECIFIC CHART LAYOUT ===== */
+.chart-container {
+  display: flex;
+  align-items: stretch;
+  height: 450px;
+  background: var(--bg-light);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md);
+  margin-top: var(--spacing-lg);
+}
+
+/* Y Axis */
+.y-axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-right: var(--spacing-sm);
+  height: 100%;
+  min-width: 80px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.y-tick {
+  position: relative;
+  text-align: right;
+  padding-right: var(--spacing-xs);
+}
+
+/* Grid line */
+.y-tick::after {
+  content: "";
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  width: min(800px, 60vw);
+  height: 1px;
+  background: #e0e0e0;
+}
+
+/* Bars area */
+.chart {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--spacing-sm);
+  flex-grow: 1;
+  height: 100%;
+  border-left: 2px solid var(--text-muted);
+  border-bottom: 2px solid var(--text-muted);
+  padding: var(--spacing-sm);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Each bar */
+.bar-container {
+  width: 65px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  flex-shrink: 0;
+}
+
+/* Bar styling */
+.bar {
+  width: 100%;
+  background: var(--primary);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  color: white;
+  font-size: 10px;
+  transition: background 0.3s ease, height 0.3s ease;
+  min-height: 2%;
+}
+
+.bar:hover {
+  background: var(--primary-hover);
+}
+
+.value {
+  padding-bottom: 4px;
+  font-size: 10px;
+}
+
+.label {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--text-main);
+  text-align: center;
+}
+
+/* Helper Grid */
+.grid-2col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+@media (max-width: 768px) {
+  .grid-2col {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Margin/Padding utilities used within this component */
+.m-0 { margin: 0 !important; }
+.mb-xs { margin-bottom: var(--spacing-xs) !important; }
+.mb-sm { margin-bottom: var(--spacing-sm) !important; }
+.mb-md { margin-bottom: var(--spacing-md) !important; }
+.mt-sm { margin-top: var(--spacing-sm) !important; }
+.mt-lg { margin-top: var(--spacing-lg) !important; }
+.p-sm { padding: var(--spacing-sm) !important; }

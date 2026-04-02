@@ -21,19 +21,15 @@ export class AdminDashboardComponentComponent implements OnInit {
   maxRevenue: number = 0;
   selectedMonth: number = new Date().getMonth() + 1;  
   selectedYear: number = new Date().getFullYear();
-  viewMode: 'monthly' | 'yearly' = 'monthly';
+  viewMode: 'yearly' | 'monthly' = 'yearly';
   monthNames = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December"
   ];
+  filterStatus: 'all' | 'pending' | 'approved' | 'denied' = 'all';
   yAxisTicks: number[] = [];
   Math=Math; 
   displayMaxRevenue: number = 0;
-  timeOffRequests: any[] = [];
-  selectedRequest: any = null;
-  selectedStaff: any = null;
-  filterStatus: 'all' | 'pending' | 'approved' | 'denied' = 'all';
-  filteredRequests: any[] = [];
   userMap: { [id: string]: any } = {};
   isMobileMenuOpen: boolean = false;
 
@@ -41,37 +37,9 @@ export class AdminDashboardComponentComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadBookings();
-    this.loadTimeOffRequests();
     this.calculateRevenue();
   }
 
-  loadTimeOffRequests() {
-    this.staffService.getTimeOff().subscribe(async requests => {
-      console.log("TIME OFF REQUESTS:", requests);
-      this.timeOffRequests = requests;
-      
-      requests.forEach(req => {
-        if (!this.userMap[req.staffId]) {
-          this.userService.getById(req.staffId).then(user => {
-            this.userMap[req.staffId] = user;
-          });
-        }
-        if(req.createdAt) {
-          const convertedStartDate = this.toJsDate(req.startDate);
-          const convertedEndDate = this.toJsDate(req.endDate);
-          if (convertedStartDate) {
-            req.startDate = convertedStartDate;
-          }
-          if (convertedEndDate) {
-            req.endDate = convertedEndDate;
-          }
-        }
-      });
-
-      this.applyRequestFilter();
-      console.log("USER MAP:", this.userMap);
-    });
-  }
   
   loadBookings() {
       this.bookingService.getAll().subscribe(data => {
@@ -165,53 +133,10 @@ export class AdminDashboardComponentComponent implements OnInit {
     this.isMobileMenuOpen = !this.isMobileMenuOpen;
   }
 
-
-  async viewRequestDetails(request: any) {
-    this.selectedRequest = request;
-    this.selectedStaff = await this.userService.getById(request.staffId);
-  }
-  
-  applyRequestFilter() {
-    if (this.filterStatus === 'all') {
-      this.filteredRequests = this.timeOffRequests;
-    } else {
-      this.filteredRequests = this.timeOffRequests.filter(
-        r => r.status === this.filterStatus
-      );
-    }
-  }
-
   setFilter(status: 'all' | 'pending' | 'approved' | 'denied') {
     this.filterStatus = status;
-    this.applyRequestFilter();
   }
-
-  async approveRequest() {
-    if (!this.selectedRequest) return;
-
-    await this.staffService.reviewTimeOff(
-      this.selectedRequest.id,
-      'approved',
-      'admin'
-    );
-
-    this.loadTimeOffRequests(); // refresh
-    this.selectedRequest = null;
-  }
-
-  async rejectRequest() {
-    if (!this.selectedRequest) return;
-
-    await this.staffService.reviewTimeOff(
-      this.selectedRequest.id,
-      'denied',
-      'admin'
-    );
-
-    this.loadTimeOffRequests(); // refresh
-    this.selectedRequest = null;
-  }
-
+  
   toJsDate(value: any): Date | null {
     if (!value) return null;
 

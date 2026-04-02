@@ -3,6 +3,7 @@ import { HomePageComponent } from './home-page/home-page.component';
 import { CustomerDashboardComponent } from './customer-dashboard/customer-dashboard.component';
 import { CrewDashboardComponent } from './crew-dashboard/crew-dashboard.component';
 import { AdminDashboardComponentComponent } from './admin-dashboard-component/admin-dashboard-component.component';
+import { RequestTimeOffComponent } from './request-time-off/request-time-off.component';
 import { EmployeeTimeOffComponent } from "./employee-time-off/employee-time-off.component";
 import { EmployeeFlightScheduleComponent } from "./employee-flight-schedule/employee-flight-schedule.component";
 import { ManageFlightsComponent } from './manage-flights/manage-flights.component';
@@ -69,5 +70,12 @@ export const routes: Routes = [
       component: ManageUsersComponent,
       canActivate: [roleGuard],
       data: { roles: ['admin', 'manager'] }
-    }
+    },
+    { 
+      path: 'admin/request-time-off', 
+      component: RequestTimeOffComponent,
+      canActivate: [roleGuard],
+      data: { roles: ['admin', 'manager'] }
+    },
+
 ];
