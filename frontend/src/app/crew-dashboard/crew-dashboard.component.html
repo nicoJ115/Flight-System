@@ -8,11 +8,45 @@
 <br>
 <br>
 
-  <div class="customer-dashboard-page">
+
+<div class="customer-dashboard-page">
   <header class="header">
     <h2>Crew Dashboard</h2>
     <button class="booking" (click) ="flightScheduled()">View Monthly Flight Schedule</button>
     <button class="booking" (click) ="Timeoff()">Request time off / Mark Availability</button>
     <button class="cancel" (click)="logout()">Log out</button>
   </header>
+
+
+  
+  <div class="calendar-section">
+  <div class="calendar-header">
+    <button class="nav-btn" (click)="prevMonth()">&#8249;</button>
+    <h3>{{ currentMonthLabel }}</h3>
+    <button class="nav-btn" (click)="nextMonth()">&#8250;</button>
+  </div>
+
+  <div class="calendar-grid">
+    <div class="day-label" *ngFor="let day of dayLabels">{{ day }}</div>
+
+    <div
+      class="calendar-day"
+      *ngFor="let day of calendarDays"
+      [class.empty]="!day"
+      [class.today]="day?.isToday"
+      [class.has-assignment]="day?.assignments?.length > 0"
+    >
+      <span class="date-number">{{ day?.date }}</span>
+      <div class="assignment-chip" *ngFor="let a of day?.assignments">
+        <span class="flight-num">{{ a.flightNumber }}</span>
+        <span class="role-badge {{ a.role }}">{{ a.role | titlecase }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+
+</div>
 
