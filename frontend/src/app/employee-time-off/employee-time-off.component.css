@@ -1,261 +1,39 @@
-.dashboard {
-  min-height: 100vh;
-  background: #f3f4f6;
-}
-
-.header {
-  background: #a855f7;
-  color: white;
-  padding: 1.5rem 2rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.header h1 {
-  margin: 0;
-  font-size: 1.75rem;
-}
-
-.back-btn {
-  background: white;
-  color: #a855f7;
-  border: none;
-  padding: 0.5rem 1rem;
-  border-radius: 0.25rem;
-  cursor: pointer;
-  font-weight: 600;
-}
-
-.back-btn:hover {
-  background: #faf5ff;
-}
-
-.content {
-  padding: 2rem;
-  max-width: 1200px;
-  margin: 0 auto;
-}
-
-.content h2 {
-  color: orange;
-  margin-bottom: 1rem;
-}
-
-.content ul {
-  background: white;
-  padding: 2rem;
-  border-radius: 0.5rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-}
-
-.content li {
-  padding: 0.5rem 0;
-  color: #4b5563;
-}
-
-
-/* Page wrapper */
-.customer-dashboard-page {
-  min-height: 100vh;
-  background: white; /* Dark blue */
-  padding: 2rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  color: white;
-}
-
-/* Modern header */
-.header {
-  background: white; /* Slightly lighter dark blue */
-  padding: 1.25rem 1.75rem;
-  border-radius: 0.6rem;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border: 1px solid #102e55;
-}
-
-.header h2 {
-  margin: 0;
-  font-size: 1.5rem;
-  color: #102e55; /* Orange */
-  font-weight: 600;
-}
-
-/* Nav Bar */
-.top-nav {
-  width: 100%;
-  height: 70px;
-  background: #0b1f3a; /* deep airline navy */
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 1.8rem;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.35);
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 2000;
-}
-
-/* Left side: logo + title */
+/* Navbar Brand Adjustments */
 .nav-left {
   display: flex;
   align-items: center;
-  gap: 0.8rem;
+  gap: var(--spacing-sm);
 }
 
 .nav-logo {
-  height: 65px;
-  width: auto;
+  height: 42px;
 }
 
 .nav-title {
   font-size: 1.4rem;
   font-weight: 700;
-  letter-spacing: 0.5px;
-  color: #ff8c00; /* signature airline orange */
+  color: var(--primary);
 }
 
-button[class="cancel"]{
-  background: red;
-  color: white;
-  border: none;
-  padding: 0.6rem 1rem;
-  border-radius: 0.5rem;
-  cursor: pointer;
-}
-button[class="booking"]{
-  background: lightblue;
-  color: white;
-  border: none;
-  padding: 0.6rem 1rem;
-  border-radius: 0.5rem;
-  cursor: pointer;
-}
+/* Margin/Padding Utility overrides */
+.m-0 { margin: 0 !important; }
+.mt-0 { margin-top: 0 !important; }
+.mt-sm { margin-top: var(--spacing-sm) !important; }
+.mb-md { margin-bottom: var(--spacing-md) !important; }
+.mb-lg { margin-bottom: var(--spacing-lg) !important; }
+.p-sm { padding: var(--spacing-sm) !important; }
+.mb-xs { margin-bottom: var(--spacing-xs) !important; }
+.d-block { display: block !important; }
+.text-center { text-align: center !important; }
 
-/* Overall page */
-.dashboard {
-  padding: 20px;
-  background-color: #f4f6f9;
-  min-height: 100vh;
-  font-family: Arial, Helvetica, sans-serif;
+/* Grid Helper */
+.grid-2col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
 }
-
-/* Header */
-.header {
-  background-color: #1e3a8a;
-  color: white;
-  padding: 15px 20px;
-  border-radius: 10px;
-  margin-bottom: 20px;
-}
-
-.header h1 {
-  margin: 0;
-  font-size: 24px;
-}
-
-/* Content sections (cards) */
-.content {
-  background-color: white;
-  padding: 20px;
-  margin-bottom: 20px;
-  border-radius: 12px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
-}
-
-/* Table styling */
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 15px;
-}
-
-.table thead {
-  background-color: #1e3a8a;
-  color: white;
-}
-
-.table th,
-.table td {
-  padding: 12px;
-  text-align: center;
-  border-bottom: 1px solid #ddd;
-}
-
-.table tbody tr:hover {
-  background-color: #f1f5f9;
-  transition: 0.2s;
-}
-
-/* Status colors */
-td:last-child {
-  font-weight: bold;
-}
-
-td:contains("Approved") {
-  color: green;
-}
-
-td:contains("Pending") {
-  color: orange;
-}
-
-td:contains("Submitted") {
-  color: #2563eb;
-}
-
-/* Form styling */
-form {
-  margin-top: 15px;
-}
-
-.form-group {
-  margin-bottom: 15px;
-}
-
-.form-control,
-.custom-select {
-  width: 100%;
-  padding: 10px;
-  border-radius: 8px;
-  border: 1px solid #ccc;
-  margin-top: 5px;
-}
-
-.form-control:focus,
-.custom-select:focus {
-  border-color: #1e3a8a;
-  outline: none;
-}
-
-/* Button */
-.btn {
-  margin-top: 10px;
-  padding: 10px 20px;
-  border-radius: 8px;
-  border: none;
-  cursor: pointer;
-}
-
-.btn-primary {
-  background-color: #1e3a8a;
-  color: white;
-}
-
-.btn-primary:hover {
-  background-color: #162d6b;
-  transition: 0.2s;
-}
-
-/* Small text */
-.form-text {
-  font-size: 12px;
-  color: #666;
+@media (max-width: 768px) {
+  .grid-2col {
+    grid-template-columns: 1fr;
+  }
 }
 

@@ -66,6 +66,9 @@ export class CustomerDashboardComponent implements OnInit {
   logout(): void {
     this.router.navigate(['/']);
   }
+  dashboard(): void {
+    this.router.navigate(['/customer']);
+  }
   booking():void{
     this.router.navigate(['/customer/bookings']);
   }

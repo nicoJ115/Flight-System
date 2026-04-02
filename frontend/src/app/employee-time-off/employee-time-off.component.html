@@ -1,93 +1,101 @@
-<nav class="top-nav">
+<nav class="top-navbar">
   <div class="nav-left">
     <img src="/assets/Miner-Airlines.png" class="nav-logo" alt="MinerAirlines Logo">
     <span class="nav-title">MinerAirlines</span>
   </div>
+  <div class="flex-center gap-md">
+    <button class="nav-link" (click)="dashboard()">Dashboard</button>
+    <button class="nav-link" (click)="flightScheduled()">Schedule</button>
+    <button class="nav-link" (click)="Timeoff()">Time Off Request</button>
+    <button class="btn btn-sm btn-danger" (click)="logout()">Log out</button>
+  </div>
 </nav>
 
-<br>
-<br>
+<div class="dashboard-layout">
+  <main class="main-content-area" style="margin-left: 0; width: 100%;">
+    <div class="container">
+      
+      <!-- Shared Crew Header -->
+      <header class="card flex-between mb-lg flex-wrap gap-md">
+        <h2 class="text-secondary m-0">Crew Dashboard</h2>
+      </header>
 
-  <div class="customer-dashboard-page">
-  <header class="header">
-    <h2 style="color: orange;">Crew Dashboard</h2>
-    <button class="booking" (click) ="flightScheduled()">View Monthly Flight Schedule</button>
-    <button class="booking" (click) ="Timeoff()">Request time off / Mark Availability</button>
-    <button class="cancel" (click)="logout()">Log out</button>
-  </header>
-
-
-
-<div class="dashboard">
-
-  <div class="dashboard">
-    <header class="header">
-      <h1>Crew - Time Off Request</h1>
-    </header>
-
-    <div class="content">
-      <h2>Welcome, Crew Member!</h2>
-    </div>
-
-    <div class="content">
-      <h3>Current time off requests in our system:</h3>
-      <table class="table">
-        <thead class="thead-dark">
-          <tr>
-            <th scope="col">Request ID</th>
-            <th scope="col">Type</th>
-            <th scope="col">Start Date</th>
-            <th scope="col">End Date</th>
-            <th scope="col">Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          <ng-container *ngIf="timeOffRequests$ | async as requests; else loading">
-            <tr *ngFor="let r of requests">
-              <th scope="row">{{ r.id }}</th>
-              <td>{{ r.reason }}</td>
-              <td>{{ formatDate(r.startDate) }}</td>
-              <td>{{ formatDate(r.endDate) }}</td>
-              <td>{{ r.status | titlecase }}</td>
-            </tr>
-            <tr *ngIf="requests.length === 0">
-              <td colspan="5">No requests found.</td>
-            </tr>
-          </ng-container>
-          <ng-template #loading>
-            <tr>
-              <td colspan="5">Loading...</td>
-            </tr>
-          </ng-template>
-        </tbody>
-      </table>
-    </div>
-  <div class="content">
-      <h3>Request Time Off Form</h3>
-      <form [formGroup]="form" (ngSubmit)="onSubmit()">
-        <select class="custom-select" formControlName="requestType">
-          <option value="">Choose...</option>
-          <option value="timeOff">Time Off</option>
-          <option value="Unavailable">Unavailable</option>
-        </select>
-
-        <div class="form-group">
-          <label for="startDate">Start Date</label>
-          <input type="date" class="form-control" id="startDate" formControlName="startDate" />
-          <small class="form-text text-muted">Enter the date you will begin your leave or are unavailable.</small>
+      <div class="card mb-lg">
+        <h3 class="text-primary mt-0 mb-md">Current Time Off Requests</h3>
+        <div class="table-responsive">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Request ID</th>
+                <th>Type</th>
+                <th>Start Date</th>
+                <th>End Date</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <ng-container *ngIf="timeOffRequests$ | async as requests; else loading">
+                <tr *ngFor="let r of requests">
+                  <td>{{ r.id }}</td>
+                  <td>{{ r.reason }}</td>
+                  <td>{{ formatDate(r.startDate) }}</td>
+                  <td>{{ formatDate(r.endDate) }}</td>
+                  <td>
+                    <span class="badge" [ngClass]="'badge-' + r.status.toLowerCase()">
+                      {{ r.status | titlecase }}
+                    </span>
+                  </td>
+                </tr>
+                <tr *ngIf="requests.length === 0">
+                  <td colspan="5" class="text-center text-muted">No requests found.</td>
+                </tr>
+              </ng-container>
+              <ng-template #loading>
+                <tr>
+                  <td colspan="5" class="text-center text-muted">Loading...</td>
+                </tr>
+              </ng-template>
+            </tbody>
+          </table>
         </div>
+      </div>
 
-        <div class="form-group">
-          <label for="endDate">End Date</label>
-          <input type="date" class="form-control" id="endDate" formControlName="endDate" />
-          <small class="form-text text-muted">Enter the date you will end your leave or unavailable time.</small>
-        </div>
-        
+      <div class="card">
+        <h3 class="text-primary mt-0 mb-md">Request Time Off / Manage Availability</h3>
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" class="flex-column gap-md">
+          
+          <div>
+            <label class="fw-semibold mb-xs d-block">Request Type</label>
+            <select class="form-control" formControlName="requestType">
+              <option value="">Choose...</option>
+              <option value="timeOff">Time Off</option>
+              <option value="Unavailable">Unavailable</option>
+            </select>
+          </div>
 
-        <div *ngIf="submitSuccess" class="alert alert-success">Request submitted successfully!</div>
-        <div *ngIf="submitError" class="alert alert-danger">{{ submitError }}</div>
+          <div class="grid-2col gap-md">
+            <div>
+              <label class="fw-semibold mb-xs d-block" for="startDate">Start Date</label>
+              <input type="date" class="form-control" id="startDate" formControlName="startDate" />
+              <small class="text-muted hint">Enter the date you will begin your leave or are unavailable.</small>
+            </div>
 
-        <button type="submit" class="btn btn-primary" [disabled]="form.invalid">Submit</button>
-      </form>
-  </div>
+            <div>
+              <label class="fw-semibold mb-xs d-block" for="endDate">End Date</label>
+              <input type="date" class="form-control" id="endDate" formControlName="endDate" />
+              <small class="text-muted hint">Enter the date you will end your leave or unavailable time.</small>
+            </div>
+          </div>
+          
+          <div *ngIf="submitSuccess" class="badge badge-approved p-sm mt-sm">Request submitted successfully!</div>
+          <div *ngIf="submitError" class="badge badge-denied p-sm mt-sm">{{ submitError }}</div>
+
+          <div class="mt-sm">
+            <button type="submit" class="btn btn-primary" [disabled]="form.invalid">Submit Request</button>
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </main>
 </div>

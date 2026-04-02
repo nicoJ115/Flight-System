@@ -1,9 +1,16 @@
-<nav class="top-nav">
+<nav class="top-navbar">
   <div class="nav-left">
     <img src="/assets/Miner-Airlines.png" class="nav-logo" alt="MinerAirlines Logo">
     <span class="nav-title">MinerAirlines</span>
   </div>
+  <div class="flex-center gap-md">
+    <button class="nav-link" (click)="dashboard()">Dashboard</button>
+    <button class="nav-link" (click)="flightScheduled()">Schedule</button>
+    <button class="nav-link" (click)="Timeoff()">Time Off Request</button>
+    <button class="btn btn-sm btn-danger" (click)="logout()">Log out</button>
+  </div>
 </nav>
+
 
 <br>
 <br>
@@ -17,8 +24,18 @@
     <button class="cancel" (click)="logout()">Log out</button>
   </header>
 
+<div class="dashboard-layout">
+  <main class="main-content-area" style="margin-left: 0; width: 100%;">
+    <div class="container">
+      <header class="card flex-between mb-lg flex-wrap gap-md">
+        <h2 class="text-secondary m-0">Crew Dashboard</h2>
+      </header>
+    </div>
+  </main>
+</div>
 
-  
+
+
   <div class="calendar-section">
   <div class="calendar-header">
     <button class="nav-btn" (click)="prevMonth()">&#8249;</button>

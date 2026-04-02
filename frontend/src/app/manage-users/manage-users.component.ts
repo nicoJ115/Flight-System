@@ -21,6 +21,7 @@ export class ManageUsersComponent implements OnInit {
   searchTerm = '';
   showModal = false;
   editingUserId: string | null = null;
+  userToDelete: string | null = null;
 
   newUser: NewUser = this.getEmptyUser();
 
@@ -43,7 +44,24 @@ export class ManageUsersComponent implements OnInit {
       this.users = sanitizedData;
       console.log("Users from Firestore:", sanitizedData);
       this.filteredUsers = sanitizedData;
+      this.filterUsers(); // Re-apply filter if data reloads
     });
+  }
+
+  filterUsers() {
+    if (!this.searchTerm) {
+      this.filteredUsers = [...this.users];
+      return;
+    }
+    const term = this.searchTerm.toLowerCase();
+    this.filteredUsers = this.users.filter(user => 
+      (user.id && user.id.toLowerCase().includes(term)) ||
+      (user.firstName && user.firstName.toLowerCase().includes(term)) ||
+      (user.lastName && user.lastName.toLowerCase().includes(term)) ||
+      (user.role && this.formatRole(user.role).toLowerCase().includes(term)) ||
+      (user.email && user.email.toLowerCase().includes(term)) ||
+      (user.firstName + ' ' + user.lastName).toLowerCase().includes(term)
+    );
   }
 
   getEmptyUser(): NewUser {
@@ -61,6 +79,11 @@ export class ManageUsersComponent implements OnInit {
 
   async saveUser() {
     try {
+      if (!this.newUser.email || !this.newUser.firstName || !this.newUser.lastName) {
+        alert("Please fill in all required fields (Email, First Name, Last Name).");
+        return;
+      }
+
       // Firebase throws errors if any field is undefined. 
       // We need to clean the object before sending.
       const dataToSave: any = { ...this.newUser };
@@ -75,6 +98,11 @@ export class ManageUsersComponent implements OnInit {
         console.log("User updated successfully");
       } else {
         const passwordToUse = dataToSave.password;
+        if (!passwordToUse || passwordToUse.length < 6) {
+          alert("A password of at least 6 characters is required for new users.");
+          return;
+        }
+
         delete dataToSave.password; // do not store password string in firestore document
         
         await this.userService.create({
@@ -86,9 +114,10 @@ export class ManageUsersComponent implements OnInit {
       }
 
       this.closeModal();
-      this.loadUsers(); // Refresh the list
-    } catch (error) {
+      this.loadUsers(); // Refresh the table so the user appears!
+    } catch (error: any) {
       console.error("Error saving user: ", error);
+      alert("Error saving user: " + (error.message || "Please check that the email is not already in use."));
     }
   }
 
@@ -106,10 +135,19 @@ export class ManageUsersComponent implements OnInit {
     this.showModal = true;
   }
 
-  async deleteUser(id: string) {
-    if (confirm('Are you sure you want to delete this user?')) {
-      await this.userService.delete(id);
-      this.loadUsers();
+  deleteUser(id: string) {
+    this.userToDelete = id;
+  }
+
+  async confirmDeleteUser() {
+    if (this.userToDelete) {
+      try {
+        await this.userService.delete(this.userToDelete);
+      } catch (error) {
+        console.error("Error deleting user:", error);
+      } finally {
+        this.userToDelete = null;
+      }
     }
   }
   
@@ -125,7 +163,7 @@ export class ManageUsersComponent implements OnInit {
   }
 
     logout() {
-    this.router.navigate(["/admin"]);
+    this.router.navigate(["/"]);
   }
 
     nav(page: string) {

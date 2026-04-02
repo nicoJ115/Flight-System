@@ -89,4 +89,9 @@ export class CrewDashboardComponent {
     this.currentDate = new Date(this.currentDate.getFullYear(), this.currentDate.getMonth() + 1, 1);
     this.buildCalendar();
   }
+
+  dashboard(): void {
+    this.router.navigate(["/crew"]);
+
+  }
 }
