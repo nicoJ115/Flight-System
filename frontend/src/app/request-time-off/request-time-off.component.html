@@ -1,0 +1,126 @@
+<!-- TOP NAV -->
+<nav class="top-navbar">
+    <div class="nav-left">
+        <img src="/assets/Miner-Airlines.png" class="nav-logo" alt="MinerAirlines Logo">
+        <span class="nav-title">MinerAirlines</span>
+    </div>
+
+    <div class="nav-right flex-center gap-sm">
+        <button class="btn btn-secondary" (click)="nav('admin')">Dashboard</button>
+        <button class="btn btn-secondary" (click)="nav('admin/manage-flights')">Flights</button>
+        <button class="btn btn-secondary" (click)="nav('admin/manage-users')">Users</button>
+        <button class="btn btn-danger" (click)="logout()">Logout</button>
+    </div>
+</nav>
+
+
+<!-- MAIN CONTENT WRAPPER -->
+<div class="dashboard-layout">
+    <main class="main-content-area" style="margin-left: 0; width: 100%;">
+        <div class="container">
+            <div class="dashboard-header text-center">
+                <h1 class="text-primary">Admin Dashboard</h1>
+                <p class="text-muted">
+                    Monitor flight performance, review staff requests, and manage operations efficiently.
+                </p>
+            </div>
+
+            <!-- TIME OFF REQUESTS -->
+            <div class="card">
+                <div class="flex-between flex-wrap gap-md mb-md">
+                    <h2 class="text-primary m-0">Time Off Requests</h2>
+
+                    <!-- FILTER BUTTONS -->
+                    <div class="flex-center gap-xs flex-wrap">
+                        <button class="btn btn-sm" [class.btn-primary]="filterStatus === 'all'"
+                            [class.btn-outline]="filterStatus !== 'all'" (click)="setFilter('all')">All</button>
+                        <button class="btn btn-sm" [class.btn-warning]="filterStatus === 'pending'"
+                            [class.btn-outline]="filterStatus !== 'pending'"
+                            style="border-color: var(--status-warning);" (click)="setFilter('pending')">Pending</button>
+                        <button class="btn btn-sm" [class.btn-success]="filterStatus === 'approved'"
+                            [class.btn-outline]="filterStatus !== 'approved'"
+                            style="border-color: var(--status-success);"
+                            (click)="setFilter('approved')">Approved</button>
+                        <button class="btn btn-sm" [class.btn-danger]="filterStatus === 'denied'"
+                            [class.btn-outline]="filterStatus !== 'denied'" style="border-color: var(--status-danger);"
+                            (click)="setFilter('denied')">Denied</button>
+                    </div>
+                </div>
+
+                <!-- TABLE -->
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>First Name</th>
+                                <th>Last Name</th>
+                                <th>Start</th>
+                                <th>End</th>
+                                <th>Reason</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let req of filteredRequests">
+                                <td>{{ userMap[req.staffId]?.firstName }}</td>
+                                <td>{{ userMap[req.staffId]?.lastName }}</td>
+                                <td>{{ req.startDate | date:'MMM d, y hh:mm a' }}</td>
+                                <td>{{ req.endDate | date:'MMM d, y hh:mm a' }}</td>
+                                <td>{{ req.reason }}</td>
+                                <td>
+                                    <span class="badge" [ngClass]="'badge-' + req.status.toLowerCase()">
+                                        {{ req.status }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <button class="btn btn-secondary btn-sm"
+                                        (click)="viewRequestDetails(req)">Review</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- MODAL OVERLAY -->
+<div class="modal-backdrop" *ngIf="selectedRequest">
+  <div class="modal-content">
+    <div class="flex-between mb-md">
+      <h2 class="text-secondary m-0">Request Review</h2>
+      <button class="btn btn-outline btn-sm" (click)="selectedRequest = null">✕</button>
+    </div>
+
+    <div class="grid-2col gap-md">
+      <!-- STAFF INFO -->
+      <div>
+        <h3 class="text-primary fw-semibold" style="font-size: 1.1rem">Staff Information</h3>
+        <p class="mb-xs"><strong>Name:</strong> {{ selectedStaff?.firstName }} {{ selectedStaff?.lastName }}</p>
+        <p class="mb-xs"><strong>Email:</strong> {{ selectedStaff?.email }}</p>
+        <p class="mb-xs"><strong>Role:</strong> {{ selectedStaff?.role }}</p>
+        <p class="mb-xs text-muted" style="font-size: 0.9rem">ID: {{ selectedRequest.staffId }}</p>
+      </div>
+
+      <!-- REQUEST DETAILS -->
+      <div>
+        <h3 class="text-primary fw-semibold" style="font-size: 1.1rem">Time Off Details</h3>
+        <p class="mb-xs"><strong>Status:</strong> <span class="badge" [ngClass]="'badge-' + selectedRequest.status.toLowerCase()">{{ selectedRequest.status }}</span></p>
+        <p class="mb-xs"><strong>Reason:</strong> {{ selectedRequest.reason }}</p>
+        
+        <div class="calendar-box mt-sm mb-md p-sm text-center" style="background: var(--bg-light); border-radius: var(--radius-sm)">
+          📅 <strong>{{ selectedRequest.startDate }}</strong> to <strong>{{ selectedRequest.endDate }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTION BUTTONS -->
+    <div class="flex-center gap-sm mt-lg">
+      <button class="btn btn-success" (click)="approveRequest()" [disabled]="selectedRequest.status === 'approved'">Approve</button>
+      <button class="btn btn-danger" (click)="rejectRequest()" [disabled]="selectedRequest.status === 'denied'">Reject</button>
+      <button class="btn btn-secondary" (click)="selectedRequest = null">Close</button>
+    </div>
+  </div>
+</div>
