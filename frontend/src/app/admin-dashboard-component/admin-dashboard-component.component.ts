@@ -56,7 +56,18 @@ export class AdminDashboardComponentComponent implements OnInit {
             this.userMap[req.staffId] = user;
           });
         }
+        if(req.createdAt) {
+          const convertedStartDate = this.toJsDate(req.startDate);
+          const convertedEndDate = this.toJsDate(req.endDate);
+          if (convertedStartDate) {
+            req.startDate = convertedStartDate;
+          }
+          if (convertedEndDate) {
+            req.endDate = convertedEndDate;
+          }
+        }
       });
+
       this.applyRequestFilter();
       console.log("USER MAP:", this.userMap);
     });
@@ -74,8 +85,10 @@ export class AdminDashboardComponentComponent implements OnInit {
 
     this.bookings.forEach(b => {
       // FIX: use createdAt instead of timestamp
-      const date = new Date(b.createdAt);
+      const date = this.toJsDate(b.createdAt);
       const flightId = b.flightId;
+
+      if (!date) return; // skip if date is invalid
 
       // YEARLY FILTER
       if (this.viewMode === 'yearly') {
@@ -197,6 +210,24 @@ export class AdminDashboardComponentComponent implements OnInit {
 
     this.loadTimeOffRequests(); // refresh
     this.selectedRequest = null;
+  }
+
+  toJsDate(value: any): Date | null {
+    if (!value) return null;
+
+    // Firestore Timestamp
+    if (typeof value.toDate === 'function') {
+      return value.toDate();
+    }
+
+    // Already a JS Date
+    if (value instanceof Date) {
+      return value;
+    }
+
+    // ISO string or number
+    const d = new Date(value);
+    return isNaN(d.getTime()) ? null : d;
   }
 
 }
