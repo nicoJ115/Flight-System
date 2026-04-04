@@ -26,6 +26,46 @@
         </p>
       </div>
 
+
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <h3>Total Revenue</h3>
+          <p class="value">{{ revenueThisMonth | currency }}</p>
+
+          <p 
+            class="change" 
+            [ngClass]="{
+              'positive': revenueChange > 0,
+              'negative': revenueChange < 0
+            }"
+          >
+            <ng-container *ngIf="revenueChange !== null">
+              {{ revenueChange | number:'1.0-1' }}%
+            </ng-container>
+          </p>
+        </div>
+
+        <div class="kpi-card">
+          <h3>Seats Sold</h3>
+          <p class="value">{{ totalSold }}</p>
+          <p class="sub">Out of {{ totalSeats }} total seats</p>
+        </div>
+
+        <div class="kpi-card">
+          <h3>Flights Booked</h3>
+          <p class="value">{{ totalFlightsBooked }}</p>
+        </div>
+
+      </div>
+
+
+
+
+
+
+
+
+
       <!-- REVENUE CHART -->
       <div class="card" *ngIf="revenueKeys.length > 0">
         <div class="flex-between flex-wrap gap-md mb-md">
