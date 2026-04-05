@@ -95,3 +95,4 @@ export interface Notification {
   read: boolean;
   createdAt: Date;
 }
+
