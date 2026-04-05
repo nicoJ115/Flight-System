@@ -380,6 +380,7 @@ export class CustomerDashboardComponent implements OnInit {
 
     try {
       await this.bookingService.create(payload);
+      this.flightService.update(this.selectedFlight.flightNumber, { availableSeats: this.selectedFlight.availableSeats - 1 });
       this.selectedFlight = null;
       this.bookingLoading = false;
     } catch (err: any) {

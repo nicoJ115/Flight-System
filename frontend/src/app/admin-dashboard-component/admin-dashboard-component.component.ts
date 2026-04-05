@@ -216,7 +216,7 @@ export class AdminDashboardComponentComponent implements OnInit {
     if (revenueLastMonth > 0) {
       this.revenueChange = ((revenueThisMonth - revenueLastMonth) / revenueLastMonth) * 100;
     } else {
-      this.revenueChange = 0; // no comparison possible
+      this.revenueChange = 0; 
     }
   }
 
@@ -224,13 +224,21 @@ export class AdminDashboardComponentComponent implements OnInit {
     let totalSeats = 0;
     let totalAvailable = 0;
 
+
+
     this.flights.forEach(f => {
       totalSeats += f.totalSeats;
       totalAvailable += f.availableSeats;
     });
 
+    console.log("Flights:", this.flights);
+    console.log("Bookings:", this.bookings);
+    console.log("Total seats:", totalSeats);
+    console.log("Total available:", totalAvailable);
+   
     this.totalSeats = totalSeats;
     this.totalSold = totalSeats - totalAvailable;
+     console.log("Total sold:", this.totalSold);
   }
 
   calculateFlightCount() {
