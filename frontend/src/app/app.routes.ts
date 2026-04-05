@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { HomePageComponent } from './home-page/home-page.component';
 import { CustomerDashboardComponent } from './customer-dashboard/customer-dashboard.component';
 import { CrewDashboardComponent } from './crew-dashboard/crew-dashboard.component';
 import { AdminDashboardComponentComponent } from './admin-dashboard-component/admin-dashboard-component.component';
@@ -12,10 +13,12 @@ import { BookingsComponent } from './bookings/bookings.component';
 import { FlyerMilesComponent } from './flyer-miles/flyer-miles.component';
 
 export const routes: Routes = [
-    { path: '', component: LoginPageComponent },
+    { path: '', component: HomePageComponent },
+    { path: 'login', component: LoginPageComponent },
     { 
       path: 'customer', 
       component: CustomerDashboardComponent,
+
       canActivate: [roleGuard],
       data: { roles: ['customer'] }
     }, 
