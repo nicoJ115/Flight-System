@@ -11,6 +11,7 @@ import { LoginPageComponent } from './login-page/login-page.component';
 import { roleGuard } from './guards/role.guard';
 import { BookingsComponent } from './bookings/bookings.component';
 import { FlyerMilesComponent } from './flyer-miles/flyer-miles.component';
+import { CorporateDashboardComponent } from './corporate-dashboard/corporate-dashboard.component';
 
 export const routes: Routes = [
     { path: '', component: HomePageComponent },
@@ -69,5 +70,11 @@ export const routes: Routes = [
       component: ManageUsersComponent,
       canActivate: [roleGuard],
       data: { roles: ['admin', 'manager'] }
+    },
+    { 
+      path: 'customer/corporate-dashboard', 
+      component: CorporateDashboardComponent,
+      canActivate: [roleGuard],
+      data: { roles: ['customer'] }
     }
 ];
