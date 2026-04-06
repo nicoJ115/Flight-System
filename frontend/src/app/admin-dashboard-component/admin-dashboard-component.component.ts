@@ -28,18 +28,29 @@ export class AdminDashboardComponentComponent implements OnInit {
     "July", "August", "September", "October", "November", "December"
   ];
   filterStatus: 'all' | 'pending' | 'approved' | 'denied' = 'all';
+  revenueMode: 'total' | 'month' | 'lastMonth' = 'total';
+  seatMode: 'sold' | 'occupancy' | 'available' = 'sold';
+  flightMode: 'count' | 'today' | 'routes' = 'count';
+
   yAxisTicks: number[] = [];
   Math = Math;
   displayMaxRevenue: number = 0;
   userMap: { [id: string]: any } = {};
   isMobileMenuOpen: boolean = false;
+
   revenueThisMonth: number = 0;
   revenueLastMonth: number = 0;
   revenueChange: number = 0;
+  revenueTotal: number = 0;
   totalSeats: number = 0;
   totalSold: number = 0;
+  totalAvailable: number = 0;
+  occupancyRate: number = 0;
   totalFlightsBooked: number = 0;
+  flightsToday: number = 0;
+  uniqueRoutes: number = 0;
   flights: Flight[] = [];
+
 
   constructor(private router: Router, private bookingService: BookingService, private staffService: StaffService, private userService: UserService, private flightService: FlightService) { }
 
@@ -72,8 +83,9 @@ export class AdminDashboardComponentComponent implements OnInit {
     this.bookingService.getAll().subscribe(data => {
       this.bookings = data;
       this.calculateRevenue();
-      this.calculateRevenueKPIs();
-      this.calculateFlightCount();
+      this.calculateMonthlyRevenueKPIs();
+      this.calculateTotalRevenue();
+      this.calculateFlightKPIs();
     });
   }
 
@@ -184,7 +196,38 @@ export class AdminDashboardComponentComponent implements OnInit {
     return isNaN(d.getTime()) ? null : d;
   }
 
-  calculateRevenueKPIs() {
+toggleRevenueMode() {
+  const modes = ['total', 'month', 'lastMonth'] as const;
+  const index = modes.indexOf(this.revenueMode);
+  this.revenueMode = modes[(index + 1) % modes.length];
+}
+
+toggleSeatMode() {
+  const modes = ['sold', 'occupancy', 'available'] as const;
+  const index = modes.indexOf(this.seatMode);
+  this.seatMode = modes[(index + 1) % modes.length];
+}
+
+toggleFlightMode() {
+  const modes = ['count', 'today', 'routes'] as const;
+  const index = modes.indexOf(this.flightMode);
+  this.flightMode = modes[(index + 1) % modes.length];
+}
+
+
+
+  calculateTotalRevenue() {
+    let total = 0;
+
+    this.bookings.forEach(b => {
+      const price = Number(b.totalPrice) || 0;
+      total += price;
+    });
+
+    this.revenueTotal = total;
+  }
+
+  calculateMonthlyRevenueKPIs() {
     const now = new Date();
     const currentMonth = now.getMonth();
     const currentYear = now.getFullYear();
@@ -193,10 +236,12 @@ export class AdminDashboardComponentComponent implements OnInit {
     let revenueLastMonth = 0;
 
     this.bookings.forEach(b => {
-      const date = new Date(b.createdAt);
+      const date = this.toJsDate(b.createdAt);
+      if (!date) return;
       const month = date.getMonth();
       const year = date.getFullYear();
-      console.log(`Booking ${b.id}: date=${date}, month=${month}, year=${year}, totalPrice=${b.totalPrice}`);
+      
+
       if (year === currentYear && month === currentMonth) {
         revenueThisMonth += b.totalPrice;
       }
@@ -230,19 +275,26 @@ export class AdminDashboardComponentComponent implements OnInit {
       totalSeats += f.totalSeats;
       totalAvailable += f.availableSeats;
     });
-
-    console.log("Flights:", this.flights);
-    console.log("Bookings:", this.bookings);
-    console.log("Total seats:", totalSeats);
-    console.log("Total available:", totalAvailable);
    
     this.totalSeats = totalSeats;
+    this.totalAvailable = totalAvailable;
     this.totalSold = totalSeats - totalAvailable;
-     console.log("Total sold:", this.totalSold);
+
+      this.occupancyRate = totalSeats > 0 ? Math.round((this.totalSold / totalSeats) * 100): 0;
   }
 
-  calculateFlightCount() {
+  calculateFlightKPIs() {
     this.totalFlightsBooked = this.bookings.length;
+
+    const today = new Date().toDateString();
+    this.flightsToday = this.bookings.filter(b =>
+        this.toJsDate(b.createdAt)?.toDateString() === today
+    ).length;
+
+    const routeSet = new Set(
+      this.bookings.map(b => `${b.origin}-${b.destination}`)
+    );
+    this.uniqueRoutes = routeSet.size;
   }
 
 }

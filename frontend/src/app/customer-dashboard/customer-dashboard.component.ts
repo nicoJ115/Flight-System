@@ -359,7 +359,7 @@ export class CustomerDashboardComponent implements OnInit {
     var milesEarned = this.selectedFlight.price * .01;
 
     const payload: Omit<Booking, 'id'> = {
-      flightId:     this.selectedFlight.flightNumber,
+      flightId:     this.selectedFlight.id,
       customerId:   this.currentUser.id,
       seatNumber:   raw.seatNumber,
       milesApplied: raw.milesApplied ?? 0,

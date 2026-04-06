@@ -28,42 +28,60 @@
 
 
       <div class="kpi-row">
-        <div class="kpi-card">
-          <h3>Total Revenue</h3>
-          <p class="value">{{ revenueThisMonth | currency }}</p>
 
-          <p 
-            class="change" 
-            [ngClass]="{
-              'positive': revenueChange > 0,
-              'negative': revenueChange < 0
-            }"
-          >
-            <ng-container *ngIf="revenueChange !== null">
-              {{ revenueChange | number:'1.0-1' }}%
-            </ng-container>
+
+        <!-- Revenue KPI -->
+        <div class="kpi-card" (click)="toggleRevenueMode()">
+          <h3>Revenue</h3>
+
+          <ng-container [ngSwitch]="revenueMode">
+            <p *ngSwitchCase="'total'" class="value">${{ revenueTotal | number }}</p>
+            <p *ngSwitchCase="'month'" class="value">${{ revenueThisMonth | number }}</p>
+            <p *ngSwitchCase="'lastMonth'" class="value">${{ revenueLastMonth | number }}</p>
+          </ng-container>
+
+          <p class="label">
+            {{ revenueMode === 'total' ? 'Total Revenue' :
+            revenueMode === 'month' ? 'This Month' :
+            'Last Month' }}
           </p>
         </div>
 
-        <div class="kpi-card">
-          <h3>Seats Sold</h3>
-          <p class="value">{{ totalSold }}</p>
-          <p class="sub">Out of {{ totalSeats }} total seats</p>
+        <!-- Seats KPI -->
+        <div class="kpi-card" (click)="toggleSeatMode()">
+          <h3>Seats</h3>
+
+          <ng-container [ngSwitch]="seatMode">
+            <p *ngSwitchCase="'sold'" class="value">{{ totalSold }}</p>
+            <p *ngSwitchCase="'occupancy'" class="value">{{ occupancyRate }}%</p>
+            <p *ngSwitchCase="'available'" class="value">{{ totalAvailable }}</p>
+          </ng-container>
+
+          <p class="label">
+            {{ seatMode === 'sold' ? 'Seats Sold' :
+            seatMode === 'occupancy' ? 'Occupancy Rate' :
+            'Seats Available' }}
+          </p>
         </div>
 
-        <div class="kpi-card">
-          <h3>Flights Booked</h3>
-          <p class="value">{{ totalFlightsBooked }}</p>
+        <!-- Flights KPI -->
+        <div class="kpi-card" (click)="toggleFlightMode()">
+          <h3>Flights</h3>
+
+          <ng-container [ngSwitch]="flightMode">
+            <p *ngSwitchCase="'count'" class="value">{{ totalFlightsBooked }}</p>
+            <p *ngSwitchCase="'today'" class="value">{{ flightsToday }}</p>
+            <p *ngSwitchCase="'routes'" class="value">{{ uniqueRoutes }}</p>
+          </ng-container>
+
+          <p class="label">
+            {{ flightMode === 'count' ? 'Total Flights' :
+            flightMode === 'today' ? 'Flights Today' :
+            'Unique Routes' }}
+          </p>
         </div>
 
       </div>
-
-
-
-
-
-
-
 
 
       <!-- REVENUE CHART -->
@@ -79,8 +97,12 @@
           <!-- Controls Row -->
           <div class="flex-center gap-sm flex-wrap">
             <div class="btn-group">
-              <button class="btn" [class.btn-primary]="viewMode === 'monthly'" [class.btn-outline]="viewMode !== 'monthly'" (click)="viewMode = 'monthly'; calculateRevenue()">Monthly</button>
-              <button class="btn" [class.btn-primary]="viewMode === 'yearly'" [class.btn-outline]="viewMode !== 'yearly'" (click)="viewMode = 'yearly'; calculateRevenue()">Yearly</button>
+              <button class="btn" [class.btn-primary]="viewMode === 'monthly'"
+                [class.btn-outline]="viewMode !== 'monthly'"
+                (click)="viewMode = 'monthly'; calculateRevenue()">Monthly</button>
+              <button class="btn" [class.btn-primary]="viewMode === 'yearly'"
+                [class.btn-outline]="viewMode !== 'yearly'"
+                (click)="viewMode = 'yearly'; calculateRevenue()">Yearly</button>
             </div>
 
             <div class="flex-center gap-sm">
@@ -88,7 +110,8 @@
                 <option *ngFor="let y of [2024, 2025, 2026]" [value]="y">{{ y }}</option>
               </select>
 
-              <select class="form-control" style="width: auto" *ngIf="viewMode === 'monthly'" [(ngModel)]="selectedMonth" (change)="calculateRevenue()">
+              <select class="form-control" style="width: auto" *ngIf="viewMode === 'monthly'"
+                [(ngModel)]="selectedMonth" (change)="calculateRevenue()">
                 <option *ngFor="let m of monthNames; let i = index" [value]="i + 1">{{ m }}</option>
               </select>
             </div>
@@ -121,4 +144,3 @@
     </div>
   </main>
 </div>
-
