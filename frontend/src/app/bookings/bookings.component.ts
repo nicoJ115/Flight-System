@@ -2,7 +2,8 @@ import { Component, OnInit  } from '@angular/core';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { BookingService } from '../services/booking.service';
-import { User, Booking } from '../models';
+import { FlightService } from '../services/flight.service';
+import { User, Booking,Flight } from '../models';
 
 @Component({
   selector: 'app-bookings',
@@ -17,9 +18,16 @@ export class BookingsComponent implements OnInit {
   loading = false;
   error: string | null = null;
 
+  //This was added for the reschduling 
+  selectedBooking: Booking | null = null;
+  availableFlights: Flight[] = [];
+  loadingFlights = false;
+  flightError: string | null = null;
+
   constructor(
     private router: Router,
-    private bookingService: BookingService
+    private bookingService: BookingService,
+    private flightService: FlightService
   ){}
 
   ngOnInit(): void {
@@ -71,6 +79,49 @@ export class BookingsComponent implements OnInit {
   } catch (err: any) {
     this.error = err.message ?? 'Failed to delete booking.';
   }
-}
+  }
+
+  closeReschedule(): void {
+    this.selectedBooking = null;
+    this.availableFlights = [];
+    this.flightError = null;
+  }
+
+  async confirmReschedule(newFlight: Flight): Promise<void> {
+    if (!this.selectedBooking) return;
+
+    try {
+      await this.bookingService.reschedule(this.selectedBooking.id, newFlight.id);
+
+      // Manually update the flightId on the local booking instead of expecting a return value
+      this.bookings = this.bookings.map(b =>
+        b.id === this.selectedBooking!.id
+          ? { ...b, flightId: newFlight.id }
+          : b
+      );
+
+      this.closeReschedule();
+    } catch (err: any) {
+      this.flightError = err.message ?? 'Failed to reschedule booking.';
+    }
+  }
+    openReschedule(booking: Booking): void {
+    this.selectedBooking = booking;
+    this.availableFlights = [];
+    this.flightError = null;
+    this.loadingFlights = true;
+
+    this.flightService.getLaterFlights(booking.flightId).subscribe({
+      next: (flights) => {
+        this.availableFlights = flights;
+        this.loadingFlights = false;
+      },
+      error: (err) => {
+        console.error(err);
+        this.flightError = 'Could not load available flights.';
+        this.loadingFlights = false;
+      }
+    });
+  }
 
 }
