@@ -25,11 +25,13 @@ type TripType = 'oneway' | 'roundtrip' | 'multicity';
   templateUrl: './customer-dashboard.component.html',
   styleUrls: ['./customer-dashboard.component.css']
 })
+
 export class CustomerDashboardComponent implements OnInit {
   tripType: TripType = 'oneway';
   loading = false;
   error: string | null = null;
   results: any[] = [];
+  seatOptions: string[] = [];
   selectedFlight: any | null = null;
   bookingForm!: FormGroup;
   bookingLoading = false;
@@ -60,15 +62,22 @@ export class CustomerDashboardComponent implements OnInit {
     });
 
     this.setTripType('oneway');
-    this.loadAllFlights();
+
+    this.currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
   }
 
   logout(): void {
     this.router.navigate(['/']);
   }
+
   dashboard(): void {
     this.router.navigate(['/customer']);
   }
+
+  corporateDashboard(): void {
+    this.router.navigate(['/customer/corporate-dashboard']);
+  }
+
   booking():void{
     this.router.navigate(['/customer/bookings']);
   }
@@ -297,17 +306,23 @@ export class CustomerDashboardComponent implements OnInit {
   get baggageFees(): number {
     return (this.bookingForm.get('baggageInfo.checkedBags')?.value ?? 0) * 35;
   }
+
   get milesDiscount(): number {
     return Math.floor((this.bookingForm.get('milesApplied')?.value ?? 0) / 100);
   }
+
   get bookingTotal(): number {
     return Math.max(0, this.selectedFlight!.price + this.baggageFees - this.milesDiscount);
   }
+
   get specialServiceControls() {
     return (this.bookingForm.get('specialServices') as FormArray).controls;
   }
+
   selectFlight(flight: Flight): void {
     this.selectedFlight = flight;
+    const seatCount = Number(flight.availableSeats) || 0;
+    this.seatOptions = this.generateSeatOptions(seatCount);
     this.buildBookingForm();
     this.bookingError = '';
     
@@ -386,6 +401,19 @@ export class CustomerDashboardComponent implements OnInit {
       this.bookingError = err.message ?? 'Booking failed. Please try again.';
       this.bookingLoading = false;
     }
+  }
+
+  generateSeatOptions(seatCount: number): string[] {
+    const letters = ['A', 'B', 'C', 'D'];
+    const seats: string[] = [];
+  
+    for (let i = 0; i < seatCount; i++) {
+      const row = Math.floor(i / 4) + 1;
+      const letter = letters[i % 4];
+      seats.push(`${row}${letter}`);
+    }
+  
+    return seats;
   }
 
 }
