@@ -15,5 +15,168 @@
   color: var(--primary);
 }
 
-.m-0 { margin: 0 !important; }
-.mb-lg { margin-bottom: var(--spacing-lg) !important; }
+.m-0 {
+  margin: 0 !important;
+}
+.mb-lg {
+  margin-bottom: var(--spacing-lg) !important;
+}
+.logout-btn {
+  background: white;
+  color: #a855f7;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 0.25rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.logout-btn:hover {
+  background: #faf5ff;
+}
+
+.content {
+  padding: 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.content h2 {
+  color: #1f2937;
+  margin-bottom: 1rem;
+}
+
+.content ul {
+  background: white;
+  padding: 2rem;
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.content li {
+  padding: 0.5rem 0;
+  color: #4b5563;
+}
+
+button[class="cancel"] {
+  background: red;
+  color: white;
+  border: none;
+  padding: 0.6rem 1rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+button[class="booking"] {
+  background: lightblue;
+  color: white;
+  border: none;
+  padding: 0.6rem 1rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.calendar-section {
+  margin: 24px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  padding: 20px;
+}
+
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.calendar-header h3 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: black;
+}
+
+.nav-btn {
+  background: none;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 4px 12px;
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.day-label {
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #888;
+  padding-bottom: 4px;
+}
+
+.calendar-day {
+  min-height: 80px;
+  border: 1px solid #eee;
+  border-radius: 8px;
+  padding: 6px;
+  font-size: 0.8rem;
+}
+
+.calendar-day.empty {
+  background: transparent;
+  border: none;
+}
+
+.calendar-day.today {
+  border-color: #4a90e2;
+  background: #f0f6ff;
+}
+
+.calendar-day.has-assignment {
+  background: #fafafa;
+}
+
+.date-number {
+  font-weight: 600;
+  color: #333;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.assignment-chip {
+  background: #e8f0fe;
+  border-radius: 4px;
+  padding: 2px 6px;
+  margin-top: 3px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.flight-num {
+  font-weight: 700;
+  font-size: 0.75rem;
+  color: #1a56db;
+}
+
+.role-badge {
+  font-size: 0.65rem;
+  color: #555;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.role-badge.pilot {
+  color: #b45309;
+}
+.role-badge.flight_attendant {
+  color: #0f766e;
+}
+.role-badge.baggage_handler {
+  color: #7c3aed;
+}

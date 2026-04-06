@@ -5,6 +5,7 @@
   </div>
   <div class="flex-center gap-md">
     <button class="nav-link" (click)="dashboard()">Dashboard</button>
+    <button class="nav-link" (click)="corporateDashboard()">Corporate Travel</button>
     <button class="nav-link" (click)="booking()">Booking</button>
     <button class="nav-link" (click)="flyerMiles()">Flyer Miles</button>
     <button class="btn btn-sm btn-danger" (click)="logout()">Log out</button>
@@ -104,7 +105,7 @@
         </div>
 
         <div class="actions">
-          <button type="submit" [disabled]="loading">{{ loading ? 'Searching...' : 'Search' }}</button>
+          <button type="submit" class="btn btn-sm btn-primary" [disabled]="loading">{{ loading ? 'Searching...' : 'Search' }}</button>
         </div>
       </form>
 
@@ -119,9 +120,6 @@
               <th>Destination</th>
               <th>Departure Time</th>
               <th>Arrival Time</th>
-              <th>Status</th>
-              <th>Aircraft</th>
-              <th>Available Seats</th>
               <th>Price ($)</th>
               <th>Action</th>
             </tr>
@@ -134,13 +132,6 @@
               <td>{{ flight.destination }}</td>
               <td>{{ flight.departTime }}</td>
               <td>{{ flight.arriveTime }}</td>
-              <td>
-                <span class="badge" [ngClass]="{'badge-active': flight.status === 'scheduled', 'badge-pending': flight.status === 'delayed', 'badge-denied': flight.status === 'cancelled'}">
-                  {{ flight.status }}
-                </span>
-              </td>
-              <td>{{ flight.aircraftType }}</td>
-              <td>{{ flight.availableSeats }}</td>
               <td>{{ flight.price }}</td>
               <td>
                   <button type="submit" class="btn btn-sm btn-primary"
@@ -189,7 +180,12 @@
         <div class="row">
           <label>
             Seat Number
-            <input type="text" placeholder="e.g., 14A" formControlName="seatNumber" />
+            <select formControlName="seatNumber">
+              <option value="">Select a seat</option>
+              <option *ngFor="let seat of seatOptions" [value]="seat">
+                {{ seat }}
+              </option>
+            </select>
           </label>
         </div>
 
@@ -211,8 +207,8 @@
           <legend>Miles</legend>
           <div class="row">
             <label>
-              Miles to Apply <small>(available: {{ currentUser?.milePoints | number }})</small>
-              <input type="number" min="0" [max]="currentUser?.milePoints" formControlName="milesApplied" />
+              Miles to Apply <small>(available: {{ currentUser?.milePoints | number }}) </small>
+              <input type="number" min="0" step="100" [max]="currentUser?.milePoints" formControlName="milesApplied" />
             </label>
           </div>
         </fieldset>

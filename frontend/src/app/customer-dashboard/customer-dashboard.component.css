@@ -1,3 +1,42 @@
+/* Navbar Brand Adjustments */
+.nav-left {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.nav-logo {
+  height: 42px;
+}
+
+.nav-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+/* Margin/Padding Utility overrides */
+.m-0 { margin: 0 !important; }
+.mt-0 { margin-top: 0 !important; }
+.mt-sm { margin-top: var(--spacing-sm) !important; }
+.mt-md { margin-top: var(--spacing-md) !important; }
+.mt-lg { margin-top: var(--spacing-lg) !important; }
+.mb-xs { margin-bottom: var(--spacing-xs) !important; }
+.mb-sm { margin-bottom: var(--spacing-sm) !important; }
+.mb-md { margin-bottom: var(--spacing-md) !important; }
+.mb-lg { margin-bottom: var(--spacing-lg) !important; }
+.p-sm { padding: var(--spacing-sm) !important; }
+.pt-sm { padding-top: var(--spacing-sm) !important; }
+.pb-sm { padding-bottom: var(--spacing-sm) !important; }
+.pl-md { padding-left: var(--spacing-md) !important; }
+.mr-xs { margin-right: var(--spacing-xs) !important; }
+.mr-sm { margin-right: var(--spacing-sm) !important; }
+
+.d-block { display: block !important; }
+.text-center { text-align: center !important; }
+.w-100 { width: 100% !important; }
+.size-sm { font-size: 0.85rem !important; }
+
 /* Page wrapper */
 .customer-dashboard-page {
   min-height: 100vh;
@@ -159,6 +198,7 @@
 
 .actions {
   margin-top: var(--spacing-md);
+  margin-bottom: var(--spacing-md);
 }
 
 button.secondary {
@@ -263,28 +303,43 @@ legend {
 
 /* Price breakdown */
 .price-breakdown {
-  border-top: 1px solid #e2e8f0;
-  padding-top: var(--spacing-sm);
+  border: 2px solid #e2e8f0;
+  background: #f8fafc;
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md);
   margin-top: var(--spacing-sm);
   margin-bottom: var(--spacing-md);
 }
 .price-row {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   font-size: 14px;
-  padding: 4px 0;
-  color: var(--text-muted);
+  padding: 8px 0;
+  color: var(--text-main);
 }
 .price-row.discount {
   color: var(--status-success);
+  background: rgba(40, 167, 69, 0.08);
+  border: 1px solid rgba(40, 167, 69, 0.2);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  margin: 8px 0;
 }
-.price-row.total {
+
+.price-row span:last-child {
   font-weight: 700;
+}
+
+.price-row.total {
+  font-weight: 800;
   font-size: 1.2rem;
   color: var(--secondary);
-  border-top: 1px solid #e2e8f0;
-  margin-top: 6px;
-  padding-top: 8px;
+  background: rgba(255, 140, 0, 0.08);
+  border: 1px solid rgba(255, 140, 0, 0.25);
+  border-radius: var(--radius-sm);
+  margin-top: 10px;
+  padding: 12px;
 }
 
 /* Misc */

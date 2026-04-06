@@ -1,23 +1,61 @@
 <nav class="top-navbar">
   <div class="nav-left">
-    <img src="/assets/Miner-Airlines.png" class="nav-logo" alt="MinerAirlines Logo">
+    <img
+      src="/assets/Miner-Airlines.png"
+      class="nav-logo"
+      alt="MinerAirlines Logo"
+    />
     <span class="nav-title">MinerAirlines</span>
   </div>
   <div class="flex-center gap-md">
-    <button class="nav-link" (click)="dashboard()">Dashboard</button>
+    <button class="nav-link" (click)="buildCalendar()">Dashboard</button>
     <button class="nav-link" (click)="flightScheduled()">Schedule</button>
     <button class="nav-link" (click)="Timeoff()">Time Off Request</button>
     <button class="btn btn-sm btn-danger" (click)="logout()">Log out</button>
   </div>
 </nav>
 
-<div class="dashboard-layout">
-  <main class="main-content-area" style="margin-left: 0; width: 100%;">
-    <div class="container">
-      <header class="card flex-between mb-lg flex-wrap gap-md">
-        <h2 class="text-secondary m-0">Crew Dashboard</h2>
-      </header>
-    </div>
-  </main>
+<div class="customer-dashboard-page">
+  <div class="dashboard-layout">
+    <main class="main-content-area" style="margin-left: 0; width: 100%">
+      <div class="container">
+        <header class="card flex-between mb-lg flex-wrap gap-md">
+          <h2 class="text-secondary m-0">Crew Dashboard</h2>
+        </header>
+      </div>
+
+      <div class="calendar-section">
+        <div class="calendar-header">
+          <button class="nav-btn" (click)="prevMonth()">&#8249;</button>
+          <h3>{{ currentMonthLabel }}</h3>
+          <button class="nav-btn" (click)="nextMonth()">&#8250;</button>
+        </div>
+
+        <div class="calendar-grid">
+          <div class="day-label" *ngFor="let day of dayLabels">{{ day }}</div>
+
+          <div
+            class="calendar-day"
+            *ngFor="let day of calendarDays"
+            [class.empty]="!day"
+            [class.today]="day?.isToday"
+            [class.has-assignment]="day?.assignments?.length > 0"
+          >
+            <span class="date-number">{{ day?.date }}</span>
+            <div class="assignment-chip" *ngFor="let a of day?.assignments">
+              <span class="flight-num">{{ a.flightNumber }}</span>
+              <span class="role-badge {{ a.role }}">{{
+                a.role | titlecase
+              }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
 </div>
+
+
+
+
 
