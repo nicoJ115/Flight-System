@@ -71,7 +71,7 @@ export const routes: Routes = [
       canActivate: [roleGuard],
       data: { roles: ['admin', 'manager'] }
     },
-    { 
+    {
       path: 'customer/corporate-dashboard', 
       component: CorporateDashboardComponent,
       canActivate: [roleGuard],

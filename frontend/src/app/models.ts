@@ -38,6 +38,7 @@ export interface Flight {
   layovers: Layover[];
   cancelReason?: string;
   createdAt: Date;
+  crew: string[];
 }
 
 // booking
