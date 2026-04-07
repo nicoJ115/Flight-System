@@ -84,7 +84,6 @@ export class BookingsComponent implements OnInit {
       this.error = err.message ?? 'Failed to delete booking.';
     }
   }
-  }
 
   closeReschedule(): void {
     this.selectedBooking = null;
