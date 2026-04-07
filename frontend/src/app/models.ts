@@ -63,6 +63,7 @@ export interface Booking {
   };
   specialServices: SpecialService[];
   createdAt: Date;
+  voucherIssued?: boolean;
 }
 
 // staff
@@ -95,6 +96,21 @@ export interface Notification {
   bookingId: string | null;
   read: boolean;
   createdAt: Date;
+}
+
+// Voucher 
+export interface Voucher {
+  id: string;
+  bookingId: string;
+  customerId: string;
+  flightId: string;
+  code: string;
+  amount: number;
+  status: 'active' | 'redeemed' | 'expired';
+  reason: string;
+  issuedAt: Date;
+  expiresAt: Date | null;
+  redeemedAt: Date | null;
 }
 
 

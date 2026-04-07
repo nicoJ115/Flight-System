@@ -86,6 +86,10 @@ export class CustomerDashboardComponent implements OnInit {
     this.router.navigate(['/customer/flyer-miles']);
   }
 
+  vouchers(): void {
+    this.router.navigate(['/customer/vouchers']);
+  }
+
   get legs(): FormArray {
     return this.form.get('legs') as FormArray;
   }
@@ -158,6 +162,7 @@ export class CustomerDashboardComponent implements OnInit {
     this.flightService.getAll().subscribe({
       next: (flights: any[]) => {
         this.results = flights.map((flight: any) => ({
+          id: flight.id,
           flightNumber: flight.flightNumber,
           origin: flight.origin,
           destination: flight.destination,
@@ -221,6 +226,7 @@ export class CustomerDashboardComponent implements OnInit {
                 );
               })
               .map((flight: any) => ({
+                id: flight.id,
                 legNumber: index + 1,
                 flightNumber: flight.flightNumber,
                 origin: flight.origin,
@@ -259,6 +265,7 @@ export class CustomerDashboardComponent implements OnInit {
               );
             })
             .map((flight: any) => ({
+              id: flight.id,
               flightNumber: flight.flightNumber,
               origin: flight.origin,
               destination: flight.destination,

@@ -13,6 +13,7 @@ import { roleGuard } from './guards/role.guard';
 import { BookingsComponent } from './bookings/bookings.component';
 import { FlyerMilesComponent } from './flyer-miles/flyer-miles.component';
 import { CorporateDashboardComponent } from './corporate-dashboard/corporate-dashboard.component';
+import { VouchersComponent } from './vouchers/vouchers.component';
 
 export const routes: Routes = [
     { path: '', component: HomePageComponent },
@@ -81,6 +82,12 @@ export const routes: Routes = [
     {
       path: 'customer/corporate-dashboard', 
       component: CorporateDashboardComponent,
+      canActivate: [roleGuard],
+      data: { roles: ['customer'] }
+    },
+    {
+      path: 'customer/vouchers',
+      component: VouchersComponent,
       canActivate: [roleGuard],
       data: { roles: ['customer'] }
     }

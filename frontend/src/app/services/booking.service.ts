@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
-import { Firestore, collection, doc, addDoc, updateDoc, collectionData, query, where,deleteDoc } from '@angular/fire/firestore';
+import { Firestore, collection, doc, addDoc, updateDoc, collectionData, query, where, deleteDoc } from '@angular/fire/firestore';
 import { Booking } from '../models';
-import { Observable } from 'rxjs';
+import { Observable, firstValueFrom } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class BookingService {
@@ -18,7 +18,7 @@ export class BookingService {
   }
 
   async delete(id: string): Promise<void> {
-  await deleteDoc(doc(this.firestore, 'Booking', id));
+    await deleteDoc(doc(this.firestore, 'Booking', id));
   }
 
   getByFlight(flightId: string): Observable<Booking[]> {
@@ -26,9 +26,17 @@ export class BookingService {
     return collectionData(q, { idField: 'id' }) as Observable<Booking[]>;
   }
 
+  async getByFlightOnce(flightId: string): Promise<Booking[]> {
+    return await firstValueFrom(this.getByFlight(flightId));
+  }
+
   async create(booking: Omit<Booking, 'id'>): Promise<string> {
     const ref = await addDoc(this.col, booking);
     return ref.id;
+  }
+
+  async update(id: string, data: Partial<Booking>): Promise<void> {
+    await updateDoc(doc(this.firestore, 'Booking', id), data);
   }
 
   async cancel(id: string): Promise<void> {

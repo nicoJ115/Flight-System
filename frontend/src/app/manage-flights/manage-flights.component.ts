@@ -6,6 +6,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from "@angular/router";
 import { UserService } from '../services/user.service';
 import { StaffService } from '../services/staff.service';
+import { VoucherService } from '../services/voucher.service';
 
 type NewFlight = Omit<Flight, 'id' | 'createdAt'>;
 
@@ -27,10 +28,11 @@ export class ManageFlightsComponent implements OnInit {
   searchTerm = '';
   showModal = false;
   editingFlightId: string | null = null;
+  originalStatus: Flight['status'] | null = null;
 
   newFlight: NewFlight = this.getEmptyFlight();
 
-  constructor(private flightService: FlightService, private router: Router, private userService: UserService, private staffService: StaffService) {}
+  constructor(private flightService: FlightService, private router: Router, private userService: UserService, private staffService: StaffService, private voucherService: VoucherService) {}
 
   async ngOnInit(): Promise<void> {
     this.loadFlights();
@@ -84,6 +86,7 @@ export class ManageFlightsComponent implements OnInit {
     this.showModal = false;
     this.editingFlightId = null;
     this.newFlight = this.getEmptyFlight();
+    this.originalStatus = null;
   }
 
   addLayover() {
@@ -170,7 +173,15 @@ export class ManageFlightsComponent implements OnInit {
     try {
       // UPDATE
       if (this.editingFlightId) {
+        const wasCancelled = this.originalStatus === 'cancelled';
+        const isCancelledNow = this.newFlight.status === 'cancelled';
+
         await this.flightService.update(this.editingFlightId, this.newFlight);
+        flightId = this.editingFlightId;
+
+        if(!wasCancelled && isCancelledNow) {
+          await this.voucherService.issueVouchersForCancelledFlight(this.editingFlightId);
+        }
 
       // CREATE
       } else {
@@ -211,6 +222,7 @@ export class ManageFlightsComponent implements OnInit {
 
   editFlight(flight: any) {
     this.editingFlightId = flight.id;
+    this.originalStatus = flight.status || 'scheduled';
 
     const parseDate = (d: any) => {
       if (!d) return new Date();
