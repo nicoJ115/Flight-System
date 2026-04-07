@@ -35,6 +35,22 @@ export class UserService {
     return null;
   }
 
+  async getAllStaff(): Promise<User[]> {
+    const staffRoles = ['pilot', 'flight_attendant', 'baggage_handler', 'manager', 'admin'];
+
+    const staffQuery = query(
+      this.col,
+      where('role', 'in', staffRoles)
+    );
+
+    const snapshot = await getDocs(staffQuery);
+
+    return snapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    })) as User[];
+  }
+
   async create(user: User, password?: string): Promise<void> {
     if (password) {
       // Create auth user using secondary app so the current admin user isn't logged out
