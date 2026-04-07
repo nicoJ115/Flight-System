@@ -374,7 +374,7 @@ export class CustomerDashboardComponent implements OnInit {
     var milesEarned = this.selectedFlight.price * .01;
 
     const payload: Omit<Booking, 'id'> = {
-      flightId:     this.selectedFlight.flightNumber,
+      flightId:     this.selectedFlight.id,
       customerId:   this.currentUser.id,
       seatNumber:   raw.seatNumber,
       milesApplied: raw.milesApplied ?? 0,
@@ -395,6 +395,7 @@ export class CustomerDashboardComponent implements OnInit {
 
     try {
       await this.bookingService.create(payload);
+      this.flightService.update(this.selectedFlight.flightNumber, { availableSeats: this.selectedFlight.availableSeats - 1 });
       this.selectedFlight = null;
       this.bookingLoading = false;
     } catch (err: any) {
