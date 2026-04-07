@@ -158,6 +158,7 @@ export class CustomerDashboardComponent implements OnInit {
     this.flightService.getAll().subscribe({
       next: (flights: any[]) => {
         this.results = flights.map((flight: any) => ({
+          id: flight.id,
           flightNumber: flight.flightNumber,
           origin: flight.origin,
           destination: flight.destination,
@@ -221,6 +222,7 @@ export class CustomerDashboardComponent implements OnInit {
                 );
               })
               .map((flight: any) => ({
+                id: flight.id,
                 legNumber: index + 1,
                 flightNumber: flight.flightNumber,
                 origin: flight.origin,
@@ -259,6 +261,7 @@ export class CustomerDashboardComponent implements OnInit {
               );
             })
             .map((flight: any) => ({
+              id: flight.id,
               flightNumber: flight.flightNumber,
               origin: flight.origin,
               destination: flight.destination,
