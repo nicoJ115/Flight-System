@@ -6,7 +6,8 @@ import { OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { StaffService } from '../services/staff.service';
 import { UserService } from '../services/user.service';
-
+import { FlightService } from '../services/flight.service';
+import { Flight } from '../models';
 
 @Component({
   selector: 'app-admin-dashboard-component',
@@ -19,63 +20,84 @@ export class AdminDashboardComponentComponent implements OnInit {
   revenueData: { [key: string]: number } = {};
   revenueKeys: string[] = [];
   maxRevenue: number = 0;
-  selectedMonth: number = new Date().getMonth() + 1;  
+  selectedMonth: number = new Date().getMonth() + 1;
   selectedYear: number = new Date().getFullYear();
-  viewMode: 'monthly' | 'yearly' = 'monthly';
+  viewMode: 'yearly' | 'monthly' = 'yearly';
   monthNames = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December"
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
   ];
-  yAxisTicks: number[] = [];
-  Math=Math; 
-  displayMaxRevenue: number = 0;
-  timeOffRequests: any[] = [];
-  selectedRequest: any = null;
-  selectedStaff: any = null;
   filterStatus: 'all' | 'pending' | 'approved' | 'denied' = 'all';
-  filteredRequests: any[] = [];
+  revenueMode: 'total' | 'month' | 'lastMonth' = 'total';
+  seatMode: 'sold' | 'occupancy' | 'available' = 'sold';
+  flightMode: 'count' | 'today' | 'routes' = 'count';
+
+  yAxisTicks: number[] = [];
+  Math = Math;
+  displayMaxRevenue: number = 0;
   userMap: { [id: string]: any } = {};
   isMobileMenuOpen: boolean = false;
 
-  constructor(private router: Router, private bookingService: BookingService, private staffService: StaffService, private userService: UserService ) {}
+  revenueThisMonth: number = 0;
+  revenueLastMonth: number = 0;
+  revenueChange: number = 0;
+  revenueTotal: number = 0;
+  totalSeats: number = 0;
+  totalSold: number = 0;
+  totalAvailable: number = 0;
+  occupancyRate: number = 0;
+  totalFlightsBooked: number = 0;
+  flightsToday: number = 0;
+  uniqueRoutes: number = 0;
+  flights: Flight[] = [];
+
+
+  constructor(private router: Router, private bookingService: BookingService, private staffService: StaffService, private userService: UserService, private flightService: FlightService) { }
 
   ngOnInit(): void {
     this.loadBookings();
-    this.loadTimeOffRequests();
-    this.calculateRevenue();
+    this.loadFlights();
+
   }
 
-  loadTimeOffRequests() {
-    this.staffService.getTimeOff().subscribe(async requests => {
-      console.log("TIME OFF REQUESTS:", requests);
-      this.timeOffRequests = requests;
-      
-      requests.forEach(req => {
-        if (!this.userMap[req.staffId]) {
-          this.userService.getById(req.staffId).then(user => {
-            this.userMap[req.staffId] = user;
-          });
+  loadFlights() {
+    this.flightService.getAll().subscribe(data => {
+      data.forEach(flight => {
+        // If layovers is a string, parse it
+        if (typeof flight.layovers === 'string') {
+          try {
+            flight.layovers = JSON.parse(flight.layovers);
+          } catch {
+            flight.layovers = [];
+          }
         }
       });
-      this.applyRequestFilter();
-      console.log("USER MAP:", this.userMap);
+
+      this.flights = data;
+      this.calculateSeatKPIs();
+      
     });
   }
-  
+
   loadBookings() {
-      this.bookingService.getAll().subscribe(data => {
-        this.bookings = data;
-        this.calculateRevenue();
-      });
+    this.bookingService.getAll().subscribe(data => {
+      this.bookings = data;
+      this.calculateRevenue();
+      this.calculateMonthlyRevenueKPIs();
+      this.calculateTotalRevenue();
+      this.calculateFlightKPIs();
+    });
   }
-  
+
   calculateRevenue() {
     const revenueByFlight: { [flightId: string]: number } = {};
 
     this.bookings.forEach(b => {
       // FIX: use createdAt instead of timestamp
-      const date = new Date(b.createdAt);
+      const date = this.toJsDate(b.createdAt);
       const flightId = b.flightId;
+
+      if (!date) return; // skip if date is invalid
 
       // YEARLY FILTER
       if (this.viewMode === 'yearly') {
@@ -98,7 +120,7 @@ export class AdminDashboardComponentComponent implements OnInit {
     this.revenueData = revenueByFlight;
     this.revenueKeys = Object.keys(revenueByFlight);
 
-    const rawMax = Math.max(...Object.values(revenueByFlight).map(v => Number(v) || 0),1);
+    const rawMax = Math.max(...Object.values(revenueByFlight).map(v => Number(v) || 0), 1);
 
     // round up to nice interval
     const steps = 5;
@@ -152,51 +174,127 @@ export class AdminDashboardComponentComponent implements OnInit {
     this.isMobileMenuOpen = !this.isMobileMenuOpen;
   }
 
-
-  async viewRequestDetails(request: any) {
-    this.selectedRequest = request;
-    this.selectedStaff = await this.userService.getById(request.staffId);
+  setFilter(status: 'all' | 'pending' | 'approved' | 'denied') {
+    this.filterStatus = status;
   }
-  
-  applyRequestFilter() {
-    if (this.filterStatus === 'all') {
-      this.filteredRequests = this.timeOffRequests;
+
+  toJsDate(value: any): Date | null {
+    if (!value) return null;
+
+    // Firestore Timestamp
+    if (typeof value.toDate === 'function') {
+      return value.toDate();
+    }
+
+    // Already a JS Date
+    if (value instanceof Date) {
+      return value;
+    }
+
+    // ISO string or number
+    const d = new Date(value);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+toggleRevenueMode() {
+  const modes = ['total', 'month', 'lastMonth'] as const;
+  const index = modes.indexOf(this.revenueMode);
+  this.revenueMode = modes[(index + 1) % modes.length];
+}
+
+toggleSeatMode() {
+  const modes = ['sold', 'occupancy', 'available'] as const;
+  const index = modes.indexOf(this.seatMode);
+  this.seatMode = modes[(index + 1) % modes.length];
+}
+
+toggleFlightMode() {
+  const modes = ['count', 'today', 'routes'] as const;
+  const index = modes.indexOf(this.flightMode);
+  this.flightMode = modes[(index + 1) % modes.length];
+}
+
+
+
+  calculateTotalRevenue() {
+    let total = 0;
+
+    this.bookings.forEach(b => {
+      const price = Number(b.totalPrice) || 0;
+      total += price;
+    });
+
+    this.revenueTotal = total;
+  }
+
+  calculateMonthlyRevenueKPIs() {
+    const now = new Date();
+    const currentMonth = now.getMonth();
+    const currentYear = now.getFullYear();
+
+    let revenueThisMonth = 0;
+    let revenueLastMonth = 0;
+
+    this.bookings.forEach(b => {
+      const date = this.toJsDate(b.createdAt);
+      if (!date) return;
+      const month = date.getMonth();
+      const year = date.getFullYear();
+      
+
+      if (year === currentYear && month === currentMonth) {
+        revenueThisMonth += b.totalPrice;
+      }
+
+      if (
+        (month === currentMonth - 1 && year === currentYear) ||
+        (currentMonth === 0 && month === 11 && year === currentYear - 1)
+      ) {
+        revenueLastMonth += b.totalPrice;
+      }
+    });
+
+    this.revenueThisMonth = revenueThisMonth;
+    this.revenueLastMonth = revenueLastMonth;
+
+    // % change
+    if (revenueLastMonth > 0) {
+      this.revenueChange = ((revenueThisMonth - revenueLastMonth) / revenueLastMonth) * 100;
     } else {
-      this.filteredRequests = this.timeOffRequests.filter(
-        r => r.status === this.filterStatus
-      );
+      this.revenueChange = 0; 
     }
   }
 
-  setFilter(status: 'all' | 'pending' | 'approved' | 'denied') {
-    this.filterStatus = status;
-    this.applyRequestFilter();
+  calculateSeatKPIs() {
+    let totalSeats = 0;
+    let totalAvailable = 0;
+
+
+
+    this.flights.forEach(f => {
+      totalSeats += f.totalSeats;
+      totalAvailable += f.availableSeats;
+    });
+   
+    this.totalSeats = totalSeats;
+    this.totalAvailable = totalAvailable;
+    this.totalSold = totalSeats - totalAvailable;
+
+      this.occupancyRate = totalSeats > 0 ? Math.round((this.totalSold / totalSeats) * 100): 0;
   }
 
-  async approveRequest() {
-    if (!this.selectedRequest) return;
+  calculateFlightKPIs() {
+    this.totalFlightsBooked = this.bookings.length;
 
-    await this.staffService.reviewTimeOff(
-      this.selectedRequest.id,
-      'approved',
-      'admin'
+    const today = new Date().toDateString();
+    this.flightsToday = this.bookings.filter(b =>
+        this.toJsDate(b.createdAt)?.toDateString() === today
+    ).length;
+
+    const routeSet = new Set(
+      this.bookings.map(b => `${b.origin}-${b.destination}`)
     );
-
-    this.loadTimeOffRequests(); // refresh
-    this.selectedRequest = null;
-  }
-
-  async rejectRequest() {
-    if (!this.selectedRequest) return;
-
-    await this.staffService.reviewTimeOff(
-      this.selectedRequest.id,
-      'denied',
-      'admin'
-    );
-
-    this.loadTimeOffRequests(); // refresh
-    this.selectedRequest = null;
+    this.uniqueRoutes = routeSet.size;
   }
 
 }

@@ -1,7 +1,8 @@
 import { inject, Injectable } from '@angular/core';
-import { Firestore, collection, doc, addDoc, updateDoc, deleteDoc, collectionData, query, where } from '@angular/fire/firestore';
+import { Firestore, collection, doc, addDoc, updateDoc, deleteDoc, collectionData, query, where, getDoc } from '@angular/fire/firestore';
 import { Flight } from '../models';
 import { Observable } from 'rxjs';
+
 
 @Injectable({ providedIn: 'root' })
 export class FlightService {
@@ -20,6 +21,15 @@ export class FlightService {
   getByOriginDestination(origin: string, destination: string): Observable<Flight[]> {
     const q = query(this.col, where('origin', '==', origin), where('destination', '==', destination));
     return collectionData(q, { idField: 'id' }) as Observable<Flight[]>;
+  }
+
+  async getById(id: string): Promise<Flight | null> {
+    const ref = doc(this.firestore, 'flights', id);
+    const snap = await getDoc(ref);
+
+    if (!snap.exists()) return null;
+
+    return { id: snap.id, ...snap.data() } as Flight;
   }
 
   async create(flight: Omit<Flight, 'id'>): Promise<string> {
