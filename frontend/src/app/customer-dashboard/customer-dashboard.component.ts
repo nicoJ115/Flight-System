@@ -86,6 +86,10 @@ export class CustomerDashboardComponent implements OnInit {
     this.router.navigate(['/customer/flyer-miles']);
   }
 
+  vouchers(): void {
+    this.router.navigate(['/customer/vouchers']);
+  }
+
   get legs(): FormArray {
     return this.form.get('legs') as FormArray;
   }
