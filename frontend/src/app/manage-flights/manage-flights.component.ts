@@ -1,9 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import { FlightService } from '../services/flight.service';
-import { Flight, Layover } from '../models';
+import { Flight, Layover, User } from '../models';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from "@angular/router";
+import { UserService } from '../services/user.service';
+import { StaffService } from '../services/staff.service';
 
 type NewFlight = Omit<Flight, 'id' | 'createdAt'>;
 
@@ -21,22 +23,26 @@ export class ManageFlightsComponent implements OnInit {
   selectedFlight: Flight | null = null;
   editedLayover: any = { location: '', duration: 0, hotel: null };
   isLayoverModalOpen: boolean = false;
-
+  staffList: User[] = [];
   searchTerm = '';
   showModal = false;
   editingFlightId: string | null = null;
 
   newFlight: NewFlight = this.getEmptyFlight();
 
-  constructor(private flightService: FlightService, private router: Router) {}
+  constructor(private flightService: FlightService, private router: Router, private userService: UserService, private staffService: StaffService) {}
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
     this.loadFlights();
+    this.staffList = await this.userService.getAllStaff();
+    
   }
 
   loadFlights() {
     this.flightService.getAll().subscribe(data => {
       data.forEach(flight => {
+        if (!flight.crew) flight.crew = [];
+
         // If layovers is a string, parse it
         if (typeof flight.layovers === 'string') {
           try {
@@ -65,7 +71,8 @@ export class ManageFlightsComponent implements OnInit {
       totalSeats: 0,
       availableSeats: 0,
       price: 0,
-      layovers: []
+      layovers: [],
+      crew: []
     };
   }
 
@@ -87,6 +94,7 @@ export class ManageFlightsComponent implements OnInit {
     };
     this.newFlight.layovers.push(layover);
   }
+
 
   editLayover(flight: any, index: number) {
     this.selectedFlight = flight;
@@ -138,35 +146,61 @@ export class ManageFlightsComponent implements OnInit {
   async saveFlight() {
     console.log('Save clicked');
     
-    // Coerce numbers to prevent storing strings in Firestore
+    // Coerce numbers
     this.newFlight.miles = Number(this.newFlight.miles) || 0;
     this.newFlight.totalSeats = Number(this.newFlight.totalSeats) || 0;
     this.newFlight.availableSeats = Number(this.newFlight.availableSeats) || 0;
     this.newFlight.price = Number(this.newFlight.price) || 0;
 
-    // auto-set available seats when creating
     if (!this.editingFlightId) {
       this.newFlight.availableSeats = this.newFlight.totalSeats;
     }
 
-    // sanitize layovers and remove incomplete ones
+    // sanitize layovers
     this.newFlight.layovers = this.newFlight.layovers
       .map(l => ({
         location: l.location ? l.location.trim() : '',
         duration: Number(l.duration) || 0,
         hotel: l.hotel ? l.hotel.trim() : null
       }))
-      .filter(l => l.location !== '' && l.duration > 0 && l.hotel !== null && l.hotel !== '');
+      .filter(l => l.location !== '' && l.duration > 0 && l.hotel);
+
+    let flightId = this.editingFlightId;
 
     try {
+      // UPDATE
       if (this.editingFlightId) {
         await this.flightService.update(this.editingFlightId, this.newFlight);
+
+      // CREATE
       } else {
-        await this.flightService.create({
+        flightId = await this.flightService.create({
           ...this.newFlight,
           createdAt: new Date()
         });
       }
+
+      // --- STAFF ASSIGNMENT SYNC ---
+      if (flightId) {
+        // Remove old assignments
+        await this.staffService.clearAssignmentsForFlight(flightId);
+        console.log("Syncing staff assignments for flight:", flightId);
+        console.log("Crew:", this.newFlight.crew);
+
+
+        // Add new assignments
+        for (const staffId of this.newFlight.crew) {
+          const staff = this.staffList.find(s => s.id === staffId);
+          if (staff) {
+            await this.staffService.assignStaffToFlight(
+              flightId,
+              staffId,
+              staff.role
+            );
+          }
+        }
+      }
+
     } catch (e) {
       console.error("Error saving flight:", e);
       alert("Failed to save flight. Check console for details.");
@@ -196,7 +230,8 @@ export class ManageFlightsComponent implements OnInit {
       totalSeats: flight.totalSeats || 0,
       availableSeats: flight.availableSeats ?? flight.totalSeats ?? 0,
       price: flight.price || 0,
-      layovers: flight.layovers ? [...flight.layovers] : []
+      layovers: flight.layovers ? [...flight.layovers] : [],
+      crew: flight.crew ? [...flight.crew] : []
     };
 
     this.showModal = true;
@@ -257,5 +292,13 @@ export class ManageFlightsComponent implements OnInit {
 
   updateArrival(value: string) {
     this.newFlight.arrivalTime = new Date(value);
+  }
+
+  addCrew() {
+    this.newFlight.crew?.push('');
+  }
+
+  removeCrew(index: number) {
+    this.newFlight.crew?.splice(index, 1);
   }
 }

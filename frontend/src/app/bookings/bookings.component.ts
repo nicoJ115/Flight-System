@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { BookingService } from '../services/booking.service';
 import { FlightService } from '../services/flight.service';
-import { User, Booking,Flight } from '../models';
+import { User, Booking, Flight } from '../models';
 
 @Component({
   selector: 'app-bookings',
@@ -70,14 +70,19 @@ export class BookingsComponent implements OnInit {
   }
 
   async deleteBooking(booking: Booking): Promise<void> {
-  const confirmed = confirm(`Are you sure you want to refund booking for flight ${booking.flightId}?`);
-  if (!confirmed) return;
+    const confirmed = confirm(`Are you sure you want to refund booking for flight ${booking.flightId}?`);
+    if (!confirmed) return;
 
-  try {
-    await this.bookingService.delete(booking.id);
-    this.bookings = this.bookings.filter(b => b.id !== booking.id);
-  } catch (err: any) {
-    this.error = err.message ?? 'Failed to delete booking.';
+    try {
+      const flight = await this.flightService.getById(booking.flightId);
+      if (flight) {
+        await this.flightService.update(flight.flightNumber, { availableSeats: flight['availableSeats'] + 1 });
+      }
+      await this.bookingService.delete(booking.id);
+      this.bookings = this.bookings.filter(b => b.id !== booking.id);
+    } catch (err: any) {
+      this.error = err.message ?? 'Failed to delete booking.';
+    }
   }
   }
 
