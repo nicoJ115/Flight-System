@@ -1,16 +1,47 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { FormsModule } from '@angular/forms';
+import { Voucher } from '../models';
+import { VoucherService } from '../services/voucher.service';
+import { Auth } from '@angular/fire/auth';
 
 @Component({
   selector: 'app-vouchers',
-  imports: [CommonModule, FormsModule],
+  standalone: true,
+  imports: [CommonModule],
   templateUrl: './vouchers.component.html',
   styleUrl: './vouchers.component.css'
 })
-export class VouchersComponent {
+export class VouchersComponent implements OnInit {
+  private voucherService = inject(VoucherService);
+  private auth = inject(Auth);
+
+  vouchersList: Voucher[] = [];
+  loading = true;
+  error = '';
+
   constructor(private router: Router) {}
+
+  ngOnInit(): void {
+    const user = this.auth.currentUser;
+
+    if (!user) {
+      this.error = 'You must be logged in';
+      this.loading = false;
+      return;
+    }
+
+    this.voucherService.getByCustomer(user.uid).subscribe({
+      next: (data) => {
+        this.vouchersList = data;
+        this.loading = false;
+      },
+      error: () => {
+        this.error = 'Failed to load';
+        this.loading = false;
+      }
+    });
+  }
 
   logout(): void {
     this.router.navigate(['/']);
@@ -34,5 +65,23 @@ export class VouchersComponent {
 
   vouchers(): void {
     this.router.navigate(['/customer/vouchers']);
+  }
+
+  formatDate(value: any): string {
+    if (!value) return 'No expiration date';
+
+    let d: Date;
+
+    if (typeof value.toDate === 'function') {
+      d = value.toDate();
+    } else if (value instanceof Date) {
+      d = value;
+    } else {
+      d = new Date(value);
+    }
+
+    if (isNaN(d.getTime())) return 'No expiration';
+
+    return d.toLocaleDateString();
   }
 }

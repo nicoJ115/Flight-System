@@ -12,3 +12,72 @@
       <button class="btn btn-sm btn-danger" (click)="logout()">Log out</button>
     </div>
 </nav>
+
+<div class="dashboard-layout">
+    <main class="main-content-area" style="margin-left: 0; width: 100%;">
+      <div class="container">
+  
+        <header class="card flex-between mb-lg flex-wrap gap-md">
+          <h2 class="text-secondary m-0">My Vouchers</h2>
+        </header>
+  
+        <div class="card" *ngIf="loading">
+          <p class="m-0">Loading vouchers...</p>
+        </div>
+  
+        <div class="card" *ngIf="error && !loading">
+          <p class="voucher-error m-0">{{ error }}</p>
+        </div>
+  
+        <div class="card" *ngIf="!loading && !error && vouchersList.length === 0">
+          <p class="m-0">You do not currently have any vouchers.</p>
+        </div>
+  
+        <div class="card" *ngIf="!loading && vouchersList.length > 0">
+          <header class="flex-between mb-md">
+            <h3 class="text-secondary m-0">Available Compensation</h3>
+          </header>
+  
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Code</th>
+                  <th>Flight</th>
+                  <th>Amount</th>
+                  <th>Reason</th>
+                  <th>Status</th>
+                  <th>Issued</th>
+                  <th>Expires</th>
+                </tr>
+              </thead>
+  
+              <tbody>
+                <tr *ngFor="let voucher of vouchersList">
+                  <td>{{ voucher.code }}</td>
+                  <td>{{ voucher.flightId }}</td>
+                  <td>${{ voucher.amount }}</td>
+                  <td>{{ voucher.reason }}</td>
+                  <td>
+                    <span
+                      class="badge"
+                      [ngClass]="{
+                        'badge-approved': voucher.status === 'active',
+                        'badge-pending': voucher.status === 'redeemed',
+                        'badge-denied': voucher.status === 'expired'
+                      }"
+                    >
+                      {{ voucher.status }}
+                    </span>
+                  </td>
+                  <td>{{ formatDate(voucher.issuedAt) }}</td>
+                  <td>{{ formatDate(voucher.expiresAt) }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+  
+      </div>
+    </main>
+  </div>

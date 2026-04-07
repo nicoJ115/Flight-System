@@ -1,0 +1,4 @@
+.voucher-error {
+    color: var(--status-danger);
+    font-weight: 600;
+  }
