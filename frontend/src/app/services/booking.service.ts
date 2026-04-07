@@ -40,4 +40,9 @@ export class BookingService {
   }
 
   
+  async reschedule(bookingId: string, newFlightId: string): Promise<void> {
+    await updateDoc(doc(this.firestore, 'Booking', bookingId), { flightId: newFlightId });
+  }
+
+  
 }

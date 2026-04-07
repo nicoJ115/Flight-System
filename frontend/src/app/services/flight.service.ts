@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Firestore, collection, doc, addDoc, updateDoc, deleteDoc, collectionData, query, where, getDoc } from '@angular/fire/firestore';
 import { Flight } from '../models';
-import { Observable } from 'rxjs';
+import { from, Observable, switchMap } from 'rxjs';
 
 
 @Injectable({ providedIn: 'root' })
@@ -47,6 +47,23 @@ export class FlightService {
 
   async delete(id: string): Promise<void> {
     await deleteDoc(doc(this.firestore, 'flights', id));
+  }
+  getLaterFlights(flightId: string): Observable<Flight[]> {
+    return from(getDoc(doc(this.firestore, 'flights', flightId))).pipe(
+      switchMap((snapshot) => {
+        const original = snapshot.data() as Flight;
+
+        const q = query(
+          this.col,
+          where('origin', '==', original.origin),
+          where('destination', '==', original.destination),
+          where('status', '==', 'scheduled'),
+          where('departureTime', '>', original.departureTime)
+        );
+
+        return collectionData(q, { idField: 'id' }) as Observable<Flight[]>;
+      })
+    );
   }
 
 
