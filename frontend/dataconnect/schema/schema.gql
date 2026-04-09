@@ -1,0 +1,60 @@
+type User @table {
+  email: String!
+  passwordHash: String!
+  firstName: String!
+  lastName: String!
+  createdAt: Timestamp!
+  phoneNumber: String
+  loyaltyProgramNumber: String
+}
+
+type Airport @table {
+  code: String!
+  name: String!
+  city: String!
+  country: String!
+  createdAt: Timestamp!
+}
+
+type Aircraft @table {
+  model: String!
+  manufacturer: String!
+  capacity: Int!
+  createdAt: Timestamp!
+  amenities: String
+}
+
+type Flight @table {
+  originAirport: Airport!
+  destinationAirport: Airport!
+  aircraft: Aircraft!
+  flightNumber: String!
+  departureTime: Timestamp!
+  arrivalTime: Timestamp!
+  duration: Int!
+  price: Float!
+  createdAt: Timestamp!
+  status: String
+}
+
+type Booking @table {
+  user: User!
+  flight: Flight!
+  bookingReference: String!
+  bookingDate: Timestamp!
+  numberOfPassengers: Int!
+  totalPrice: Float!
+  status: String!
+  createdAt: Timestamp!
+}
+
+type Passenger @table {
+  booking: Booking!
+  firstName: String!
+  lastName: String!
+  dateOfBirth: Date!
+  seatNumber: String!
+  createdAt: Timestamp!
+  passportNumber: String
+  specialAssistance: String
+}

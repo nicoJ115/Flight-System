@@ -1,0 +1,147 @@
+mutation CreateDemoData @transaction @auth(level: USER, insecureReason: "This operation is for seeding demo data and can be run by any authenticated user.") {
+  user_insertMany(data: [
+    {
+      id: "b2d2f2d2-c2e2-4a7a-b1b1-c0d0e0f0a0a0",
+      email: "john.doe@example.com",
+      passwordHash: "hashed_password_john",
+      firstName: "John",
+      lastName: "Doe",
+      createdAt: "2023-01-01T10:00:00Z",
+      phoneNumber: "123-456-7890",
+      loyaltyProgramNumber: "JD12345"
+    },
+    {
+      id: "e3d3f3d3-d3e3-5b8b-c2c2-d1e1f1a1b1b1",
+      email: "jane.smith@example.com",
+      passwordHash: "hashed_password_jane",
+      firstName: "Jane",
+      lastName: "Smith",
+      createdAt: "2023-01-02T11:00:00Z",
+      phoneNumber: "098-765-4321",
+      loyaltyProgramNumber: "JS67890"
+    }
+  ])
+  aircraft_insertMany(data: [
+    {
+      id: "a1a1a1a1-b2b2-c3c3-d4d4-e5e5e5e5e5e5",
+      model: "Boeing 747",
+      manufacturer: "Boeing",
+      capacity: 400,
+      createdAt: "2023-01-01T08:00:00Z",
+      amenities: "Wi-Fi, In-flight Entertainment"
+    },
+    {
+      id: "f6f6f6f6-g7g7-h8h8-i9i9-j0j0j0j0j0j0",
+      model: "Airbus A320",
+      manufacturer: "Airbus",
+      capacity: 180,
+      createdAt: "2023-01-01T09:00:00Z",
+      amenities: "Standard Seating"
+    }
+  ])
+  airport_insertMany(data: [
+    {
+      id: "x1x1x1x1-y2y2-z3z3-a4a4-b5b5b5b5b5b5",
+      code: "LAX",
+      name: "Los Angeles International Airport",
+      city: "Los Angeles",
+      country: "USA",
+      createdAt: "2023-01-01T06:00:00Z"
+    },
+    {
+      id: "c6c6c6c6-d7d7-e8e8-f9f9-g0g0g0g0g0g0",
+      code: "JFK",
+      name: "John F. Kennedy International Airport",
+      city: "New York",
+      country: "USA",
+      createdAt: "2023-01-01T07:00:00Z"
+    }
+  ])
+  flight_insertMany(data: [
+    {
+      id: "f1f1f1f1-l2l2-m3m3-n4n4-o5o5o5o5o5o5",
+      originAirportId: "x1x1x1x1-y2y2-z3z3-a4a4-b5b5b5b5b5b5",
+      destinationAirportId: "c6c6c6c6-d7d7-e8e8-f9f9-g0g0g0g0g0g0",
+      aircraftId: "a1a1a1a1-b2b2-c3c3-d4d4-e5e5e5e5e5e5",
+      flightNumber: "AA100",
+      departureTime: "2023-03-10T12:00:00Z",
+      arrivalTime: "2023-03-10T20:00:00Z",
+      duration: 480,
+      price: 500.00,
+      createdAt: "2023-03-01T00:00:00Z",
+      status: "Scheduled"
+    },
+    {
+      id: "p6p6p6p6-q7q7-r8r8-s9s9-t0t0t0t0t0t0",
+      originAirportId: "c6c6c6c6-d7d7-e8e8-f9f9-g0g0g0g0g0g0",
+      destinationAirportId: "x1x1x1x1-y2y2-z3z3-a4a4-b5b5b5b5b5b5",
+      aircraftId: "f6f6f6f6-g7g7-h8h8-i9i9-j0j0j0j0j0j0",
+      flightNumber: "UA200",
+      departureTime: "2023-03-11T09:00:00Z",
+      arrivalTime: "2023-03-11T17:00:00Z",
+      duration: 480,
+      price: 450.00,
+      createdAt: "2023-03-01T01:00:00Z",
+      status: "Scheduled"
+    }
+  ])
+  booking_insertMany(data: [
+    {
+      id: "b0b0b0b0-k1k1-l2l2-m3m3-n4n4n4n4n4n4",
+      userId: "b2d2f2d2-c2e2-4a7a-b1b1-c0d0e0f0a0a0",
+      flightId: "f1f1f1f1-l2l2-m3m3-n4n4-o5o5o5o5o5o5",
+      bookingReference: "ABCDEF",
+      bookingDate: "2023-03-05T15:00:00Z",
+      numberOfPassengers: 2,
+      totalPrice: 1000.00,
+      status: "Confirmed",
+      createdAt: "2023-03-05T15:00:00Z"
+    },
+    {
+      id: "b9b9b9b9-j8j8-i7i7-h6h6-g5g5g5g5g5g5",
+      userId: "e3d3f3d3-d3e3-5b8b-c2c2-d1e1f1a1b1b1",
+      flightId: "p6p6p6p6-q7q7-r8r8-s9s9-t0t0t0t0t0t0",
+      bookingReference: "UVWXYZ",
+      bookingDate: "2023-03-06T14:00:00Z",
+      numberOfPassengers: 1,
+      totalPrice: 450.00,
+      status: "Pending",
+      createdAt: "2023-03-06T14:00:00Z"
+    }
+  ])
+  passenger_insertMany(data: [
+    {
+      id: "p1p1p1p1-a2a2-b3b3-c4c4-d5d5d5d5d5d5",
+      bookingId: "b0b0b0b0-k1k1-l2l2-m3m3-n4n4n4n4n4n4",
+      firstName: "John",
+      lastName: "Doe",
+      dateOfBirth: "1990-05-15",
+      seatNumber: "12A",
+      createdAt: "2023-03-05T15:00:00Z",
+      passportNumber: "P12345678",
+      specialAssistance: "None"
+    },
+    {
+      id: "q6q6q6q6-e7e7-f8f8-g9g9-h0h0h0h0h0h0",
+      bookingId: "b0b0b0b0-k1k1-l2l2-m3m3-n4n4n4n4n4n4",
+      firstName: "Alice",
+      lastName: "Doe",
+      dateOfBirth: "2018-11-22",
+      seatNumber: "12B",
+      createdAt: "2023-03-05T15:00:00Z",
+      passportNumber: "P87654321",
+      specialAssistance: "Child meal"
+    },
+    {
+      id: "r1r1r1r1-i2i2-j3j3-k4k4-l5l5l5l5l5l5",
+      bookingId: "b9b9b9b9-j8j8-i7i7-h6h6-g5g5g5g5g5g5",
+      firstName: "Jane",
+      lastName: "Smith",
+      dateOfBirth: "1985-08-10",
+      seatNumber: "23C",
+      createdAt: "2023-03-06T14:00:00Z",
+      passportNumber: "P11223344",
+      specialAssistance: "Wheelchair"
+    }
+  ])
+}

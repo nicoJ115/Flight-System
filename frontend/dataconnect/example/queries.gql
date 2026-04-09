@@ -1,0 +1,68 @@
+query ListAllFlights @auth(level: PUBLIC, insecureReason: "This operation is safe to expose to the public as it only lists flight information.") {
+  flights(orderBy: [{departureTime: ASC}]) {
+    id
+    flightNumber
+    departureTime
+    arrivalTime
+    originAirport {
+      code
+      city
+    }
+    destinationAirport {
+      code
+      city
+    }
+    price
+    aircraft {
+      model
+      manufacturer
+    }
+  }
+}
+
+query GetMyBookings @auth(level: USER, insecureReason: "This operation is safe to expose to all logged in users as it filters by auth.uid.") {
+  bookings(where: {userId: {eq_expr: "auth.uid"}}, orderBy: [{bookingDate: DESC}]) {
+    id
+    bookingReference
+    bookingDate
+    numberOfPassengers
+    totalPrice
+    status
+    flight {
+      flightNumber
+      departureTime
+      originAirport {
+        code
+      }
+      destinationAirport {
+        code
+      }
+    }
+    passengers {
+      firstName
+      lastName
+      seatNumber
+    }
+  }
+}
+
+mutation CreateBooking($flightId: UUID!, $numberOfPassengers: Int!, $totalPrice: Float!, $bookingReference: String!, $status: String!) @auth(level: USER, insecureReason: "This operation is safe to expose to all logged in users as it inserts data tied to auth.uid.") {
+  booking_insert(data: {
+    userId_expr: "auth.uid",
+    flightId: $flightId,
+    bookingReference: $bookingReference,
+    bookingDate_expr: "request.time",
+    numberOfPassengers: $numberOfPassengers,
+    totalPrice: $totalPrice,
+    status: $status
+  })
+}
+
+mutation UpdateUserProfile($firstName: String, $lastName: String, $phoneNumber: String, $loyaltyProgramNumber: String) @auth(level: USER, insecureReason: "This operation is safe to expose to all logged in users as it updates data for auth.uid.") {
+  user_update(key: {id_expr: "auth.uid"}, data: {
+    firstName: $firstName,
+    lastName: $lastName,
+    phoneNumber: $phoneNumber,
+    loyaltyProgramNumber: $loyaltyProgramNumber
+  })
+}
