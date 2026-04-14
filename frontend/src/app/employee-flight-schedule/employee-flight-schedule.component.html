@@ -14,18 +14,19 @@
 <div class="dashboard-layout">
   <main class="main-content-area" style="margin-left: 0; width: 100%;">
     <div class="container">
-      
+
       <!-- Shared Crew Header -->
       <header class="card flex-between mb-lg flex-wrap gap-md">
         <h2 class="text-secondary m-0">Crew Dashboard</h2>
       </header>
 
       <div class="card mb-md">
-        <h3 class="text-primary mt-0">Welcome, Crew Member!</h3>
+        <h3 class="text-primary mt-0">Welcome, {{ currentUser?.firstName || 'Crew Member' }}!</h3>
         <div class="flex-between mt-sm flex-wrap gap-sm">
           <h4 class="text-secondary m-0">Select month to display:</h4>
           <form class="flex-center">
-            <select class="form-control" style="width: auto;" aria-label="Default select example" (change)="onMonthChange($event)">
+            <select class="form-control" style="width: auto;" aria-label="Default select example"
+              (change)="onMonthChange($event)">
               <option value="0" selected>All</option>
               <option value="1">January</option>
               <option value="2">February</option>
@@ -43,7 +44,7 @@
           </form>
         </div>
       </div>
-  
+
       <div class="card" *ngIf="results.length">
         <div class="table-responsive">
           <table class="table">
@@ -60,7 +61,7 @@
                 <th>Price ($)</th>
               </tr>
             </thead>
-        
+
             <tbody>
               <tr *ngFor="let flight of results">
                 <td>{{ flight.flightNumber }}</td>
@@ -69,7 +70,8 @@
                 <td>{{ flight.departTime }}</td>
                 <td>{{ flight.arriveTime }}</td>
                 <td>
-                  <span class="badge" [ngClass]="{'badge-active': flight.status === 'scheduled', 'badge-pending': flight.status === 'delayed', 'badge-denied': flight.status === 'cancelled'}">
+                  <span class="badge"
+                    [ngClass]="{'badge-active': flight.status === 'scheduled', 'badge-pending': flight.status === 'delayed', 'badge-denied': flight.status === 'cancelled'}">
                     {{ flight.status }}
                   </span>
                 </td>

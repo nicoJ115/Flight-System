@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -22,8 +22,17 @@ interface CompanyBooking {
   templateUrl: './corporate-dashboard.component.html',
   styleUrl: './corporate-dashboard.component.css'
 })
-export class CorporateDashboardComponent {
-  constructor(private router: Router) {}
+export class CorporateDashboardComponent implements OnInit {
+  currentUser: any = null;
+
+  constructor(private router: Router) { }
+
+  ngOnInit() {
+    const userStr = localStorage.getItem('currentUser');
+    if (userStr) {
+      this.currentUser = JSON.parse(userStr);
+    }
+  }
   bookings: CompanyBooking[] = [
     {
       bookingId: 'CB-1001',
@@ -153,7 +162,7 @@ export class CorporateDashboardComponent {
     this.router.navigate(['/customer/corporate-dashboard']);
   }
 
-  booking():void{
+  booking(): void {
     this.router.navigate(['/customer/bookings']);
   }
 

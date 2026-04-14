@@ -1,10 +1,6 @@
 <nav class="top-navbar">
   <div class="nav-left">
-    <img
-      src="/assets/Miner-Airlines.png"
-      class="nav-logo"
-      alt="MinerAirlines Logo"
-    />
+    <img src="/assets/Miner-Airlines.png" class="nav-logo" alt="MinerAirlines Logo" />
     <span class="nav-title">MinerAirlines</span>
   </div>
   <div class="flex-center gap-md">
@@ -20,7 +16,7 @@
     <main class="main-content-area" style="margin-left: 0; width: 100%">
       <div class="container">
         <header class="card flex-between mb-lg flex-wrap gap-md">
-          <h2 class="text-secondary m-0">Crew Dashboard</h2>
+          <h2 class="text-secondary m-0">Welcome, {{ currentUser?.firstName || 'Crew Member' }}!</h2>
         </header>
       </div>
 
@@ -34,19 +30,14 @@
         <div class="calendar-grid">
           <div class="day-label" *ngFor="let day of dayLabels">{{ day }}</div>
 
-          <div
-            class="calendar-day"
-            *ngFor="let day of calendarDays"
-            [class.empty]="!day"
-            [class.today]="day?.isToday"
-            [class.has-assignment]="day?.assignments?.length > 0"
-          >
+          <div class="calendar-day" *ngFor="let day of calendarDays" [class.empty]="!day" [class.today]="day?.isToday"
+            [class.has-assignment]="day?.assignments?.length > 0">
             <span class="date-number">{{ day?.date }}</span>
             <div class="assignment-chip" *ngFor="let a of day?.assignments">
               <span class="flight-num">{{ a.flightNumber }}</span>
               <span class="role-badge {{ a.role }}">{{
                 a.role | titlecase
-              }}</span>
+                }}</span>
             </div>
           </div>
         </div>
@@ -54,8 +45,3 @@
     </main>
   </div>
 </div>
-
-
-
-
-

@@ -1,194 +1,178 @@
 <nav class="top-navbar">
-    <div class="nav-left">
-      <img src="/assets/Miner-Airlines.png" class="nav-logo" alt="MinerAirlines Logo" />
-      <span class="nav-title">MinerAirlines</span>
-    </div>
-    <div class="flex-center gap-md">
-      <button class="nav-link" (click)="dashboard()">Dashboard</button>
-      <button class="nav-link" (click)="booking()">Booking</button>
-      <button class="nav-link" (click)="flyerMiles()">Flyer Miles</button>
-      <button class="btn btn-sm btn-danger" (click)="logout()">Logout</button>
-    </div>
+  <div class="nav-left">
+    <img src="/assets/Miner-Airlines.png" class="nav-logo" alt="MinerAirlines Logo" />
+    <span class="nav-title">MinerAirlines</span>
+  </div>
+  <div class="flex-center gap-md">
+    <button class="nav-link" (click)="dashboard()">Dashboard</button>
+    <button class="nav-link" (click)="booking()">Booking</button>
+    <button class="nav-link" (click)="flyerMiles()">Flyer Miles</button>
+    <button class="btn btn-sm btn-danger" (click)="logout()">Logout</button>
+  </div>
 </nav>
 
 <div class="dashboard-layout">
-    <main class="main-content-area" style="margin-left: 0; width: 100%;">
-      <div class="container corporate-page">
-        <header class="card page-header">
-          <div class="flex-between flex-wrap gap-md">
-            <div>
-              <h2 class="text-secondary m-0">Corporate Travel Dashboard</h2>
-              <p class="text-muted mb-0">
-                Manage employee travel and review all company bookings.
-              </p>
-            </div>
+  <main class="main-content-area" style="margin-left: 0; width: 100%;">
+    <div class="container corporate-page">
+      <header class="card page-header">
+        <div class="flex-between flex-wrap gap-md">
+          <div>
+            <h2 class="text-secondary m-0">Welcome, Corporate Manager!</h2>
+            <p class="text-muted mb-0">
+              Manage employee travel and review all company bookings.
+            </p>
           </div>
-        </header>
-  
-        <section class="summary-grid">
-          <div class="card">
-            <h3 class="text-muted mb-sm">Total Bookings</h3>
-            <p class="text-secondary fw-bold mb-0">{{ totalBookings }}</p>
-          </div>
-  
-          <div class="card">
-            <h3 class="text-muted mb-sm">Pending</h3>
-            <p class="text-secondary fw-bold mb-0">{{ pendingBookings }}</p>
-          </div>
-  
-          <div class="card">
-            <h3 class="text-muted mb-sm">Confirmed</h3>
-            <p class="text-secondary fw-bold mb-0">{{ confirmedBookings }}</p>
-          </div>
-  
-          <div class="card">
-            <h3 class="text-muted mb-sm">Policy Alerts</h3>
-            <p class="text-secondary fw-bold mb-0">{{ policyAlerts }}</p>
-          </div>
-        </section>
-  
-        <section class="card">
-          <div class="flex-between flex-wrap gap-md mb-md">
-            <h3 class="text-secondary mb-0">Filter Bookings</h3>
-          </div>
-  
-          <div class="filters-grid">
-            <label>
-              Employee
-              <input
-                class="form-control"
-                type="text"
-                [(ngModel)]="employeeSearch"
-                placeholder="Search by employee name" />
-            </label>
-  
-            <label>
-              Department
-              <select class="form-control" [(ngModel)]="selectedDepartment">
-                <option value="">All</option>
-                <option value="Finance">Finance</option>
-                <option value="Operations">Operations</option>
-                <option value="HR">HR</option>
-                <option value="Engineering">Engineering</option>
-              </select>
-            </label>
-  
-            <label>
-              Booking Status
-              <select class="form-control" [(ngModel)]="selectedStatus">
-                <option value="">All</option>
-                <option value="Pending">Pending</option>
-                <option value="Confirmed">Confirmed</option>
-                <option value="Cancelled">Cancelled</option>
-              </select>
-            </label>
-  
-            <label>
-              Policy Status
-              <select class="form-control" [(ngModel)]="selectedPolicyStatus">
-                <option value="">All</option>
-                <option value="Within Policy">Within Policy</option>
-                <option value="Needs Review">Needs Review</option>
-                <option value="Out of Policy">Out of Policy</option>
-              </select>
-            </label>
-          </div>
-  
-          <div class="flex-center gap-md" style="justify-content: flex-start;">
-            <button type="button" class="btn btn-primary" (click)="applyFilters()">
-              Apply Filters
-            </button>
-            <button type="button" class="btn btn-secondary" (click)="clearFilters()">
-              Clear
-            </button>
-          </div>
-        </section>
-  
-        <section class="card">
-          <div class="flex-between flex-wrap gap-md table-header">
-            <h3 class="text-secondary mb-0">Company Bookings</h3>
-            <span class="text-muted">{{ filteredBookings.length }} result(s)</span>
-          </div>
-  
-          <div class="table-responsive">
-            <table class="table">
-              <thead>
-                <tr>
-                  <th>Booking ID</th>
-                  <th>Employee</th>
-                  <th>Department</th>
-                  <th>Destination</th>
-                  <th>Travel Dates</th>
-                  <th>Status</th>
-                  <th>Policy</th>
-                  <th>Total Cost</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-  
-              <tbody>
-                <tr *ngFor="let booking of filteredBookings">
-                  <td>{{ booking.bookingId }}</td>
-                  <td>{{ booking.employeeName }}</td>
-                  <td>{{ booking.department }}</td>
-                  <td>{{ booking.destination }}</td>
-                  <td>{{ booking.travelDate }} → {{ booking.returnDate }}</td>
-                  <td>
-                    <span
-                      class="badge"
-                      [ngClass]="{
+        </div>
+      </header>
+
+      <section class="summary-grid">
+        <div class="card">
+          <h3 class="text-muted mb-sm">Total Bookings</h3>
+          <p class="text-secondary fw-bold mb-0">{{ totalBookings }}</p>
+        </div>
+
+        <div class="card">
+          <h3 class="text-muted mb-sm">Pending</h3>
+          <p class="text-secondary fw-bold mb-0">{{ pendingBookings }}</p>
+        </div>
+
+        <div class="card">
+          <h3 class="text-muted mb-sm">Confirmed</h3>
+          <p class="text-secondary fw-bold mb-0">{{ confirmedBookings }}</p>
+        </div>
+
+        <div class="card">
+          <h3 class="text-muted mb-sm">Policy Alerts</h3>
+          <p class="text-secondary fw-bold mb-0">{{ policyAlerts }}</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="flex-between flex-wrap gap-md mb-md">
+          <h3 class="text-secondary mb-0">Filter Bookings</h3>
+        </div>
+
+        <div class="filters-grid">
+          <label>
+            Employee
+            <input class="form-control" type="text" [(ngModel)]="employeeSearch"
+              placeholder="Search by employee name" />
+          </label>
+
+          <label>
+            Department
+            <select class="form-control" [(ngModel)]="selectedDepartment">
+              <option value="">All</option>
+              <option value="Finance">Finance</option>
+              <option value="Operations">Operations</option>
+              <option value="HR">HR</option>
+              <option value="Engineering">Engineering</option>
+            </select>
+          </label>
+
+          <label>
+            Booking Status
+            <select class="form-control" [(ngModel)]="selectedStatus">
+              <option value="">All</option>
+              <option value="Pending">Pending</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </label>
+
+          <label>
+            Policy Status
+            <select class="form-control" [(ngModel)]="selectedPolicyStatus">
+              <option value="">All</option>
+              <option value="Within Policy">Within Policy</option>
+              <option value="Needs Review">Needs Review</option>
+              <option value="Out of Policy">Out of Policy</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="flex-center gap-md" style="justify-content: flex-start;">
+          <button type="button" class="btn btn-primary" (click)="applyFilters()">
+            Apply Filters
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="clearFilters()">
+            Clear
+          </button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="flex-between flex-wrap gap-md table-header">
+          <h3 class="text-secondary mb-0">Company Bookings</h3>
+          <span class="text-muted">{{ filteredBookings.length }} result(s)</span>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Booking ID</th>
+                <th>Employee</th>
+                <th>Department</th>
+                <th>Destination</th>
+                <th>Travel Dates</th>
+                <th>Status</th>
+                <th>Policy</th>
+                <th>Total Cost</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngFor="let booking of filteredBookings">
+                <td>{{ booking.bookingId }}</td>
+                <td>{{ booking.employeeName }}</td>
+                <td>{{ booking.department }}</td>
+                <td>{{ booking.destination }}</td>
+                <td>{{ booking.travelDate }} → {{ booking.returnDate }}</td>
+                <td>
+                  <span class="badge" [ngClass]="{
                         'badge-approved': booking.status === 'Confirmed',
                         'badge-pending': booking.status === 'Pending',
                         'badge-denied': booking.status === 'Cancelled'
                       }">
-                      {{ booking.status }}
-                    </span>
-                  </td>
-                  <td>
-                    <span
-                      class="badge"
-                      [ngClass]="{
+                    {{ booking.status }}
+                  </span>
+                </td>
+                <td>
+                  <span class="badge" [ngClass]="{
                         'badge-approved': booking.policyStatus === 'Within Policy',
                         'badge-pending': booking.policyStatus === 'Needs Review',
                         'badge-denied': booking.policyStatus === 'Out of Policy'
                       }">
-                      {{ booking.policyStatus }}
-                    </span>
-                  </td>
-                  <td>${{ booking.totalCost }}</td>
-                  <td class="action-cell">
-                    <button
-                      type="button"
-                      class="btn btn-success btn-sm table-btn"
-                      (click)="approveBooking(booking)">
-                      Approve
-                    </button>
-  
-                    <button
-                      type="button"
-                      class="btn btn-secondary btn-sm table-btn"
-                      (click)="flagBooking(booking)">
-                      Flag
-                    </button>
-  
-                    <button
-                      type="button"
-                      class="btn btn-danger btn-sm table-btn"
-                      (click)="cancelBooking(booking)">
-                      Cancel
-                    </button>
-                  </td>
-                </tr>
-  
-                <tr *ngIf="filteredBookings.length === 0">
-                  <td colspan="9" class="empty-state">
-                    No bookings match the selected filters.
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-      </div>
-    </main>
-  </div>
+                    {{ booking.policyStatus }}
+                  </span>
+                </td>
+                <td>${{ booking.totalCost }}</td>
+                <td class="action-cell">
+                  <button type="button" class="btn btn-success btn-sm table-btn" (click)="approveBooking(booking)">
+                    Approve
+                  </button>
+
+                  <button type="button" class="btn btn-secondary btn-sm table-btn" (click)="flagBooking(booking)">
+                    Flag
+                  </button>
+
+                  <button type="button" class="btn btn-danger btn-sm table-btn" (click)="cancelBooking(booking)">
+                    Cancel
+                  </button>
+                </td>
+              </tr>
+
+              <tr *ngIf="filteredBookings.length === 0">
+                <td colspan="9" class="empty-state">
+                  No bookings match the selected filters.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>

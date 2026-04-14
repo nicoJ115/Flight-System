@@ -2,7 +2,7 @@ import { Component } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { Router } from "@angular/router";
 import { RouterLink } from "@angular/router";
-import { StaffAssignment, Flight } from "../models";
+import { StaffAssignment, Flight, User } from "../models";
 
 @Component({
   selector: "app-crew-dashboard",
@@ -16,12 +16,15 @@ export class CrewDashboardComponent {
   currentDate = new Date();
   calendarDays: any[] = [];
   currentMonthLabel = "";
+  // Mock data
   staffAssignments: StaffAssignment[] = [];
   flights: Flight[] = [];
+  currentUser: User | null = null;
 
-  constructor(private router: Router) {}
+  constructor(private router: Router) { }
 
   ngOnInit() {
+    this.currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
     this.buildCalendar();
   }
 
