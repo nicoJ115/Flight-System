@@ -23,11 +23,13 @@
 
     <div
       *ngIf="errorMessage"
-      class="p-sm mb-md text-center fw-semibold text-danger"
+      class="mb-md text-center fw-semibold text-danger"
       style="
-        background: var(--bg-light);
-        border: 1px solid var(--danger);
-        border-radius: var(--radius-sm);
+        background: rgba(220, 53, 69, 0.1);
+        border: 2px solid var(--danger);
+        border-radius: var(--radius-md);
+        padding: 1rem;
+        font-size: 1.15rem;
       "
     >
       {{ errorMessage }}
