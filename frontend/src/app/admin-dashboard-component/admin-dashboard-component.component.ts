@@ -7,7 +7,7 @@ import { FormsModule } from '@angular/forms';
 import { StaffService } from '../services/staff.service';
 import { UserService } from '../services/user.service';
 import { FlightService } from '../services/flight.service';
-import { Flight } from '../models';
+import { Flight, User } from '../models';
 
 @Component({
   selector: 'app-admin-dashboard-component',
@@ -50,11 +50,13 @@ export class AdminDashboardComponentComponent implements OnInit {
   flightsToday: number = 0;
   uniqueRoutes: number = 0;
   flights: Flight[] = [];
+  currentUser: User | null = null;
 
 
   constructor(private router: Router, private bookingService: BookingService, private staffService: StaffService, private userService: UserService, private flightService: FlightService) { }
 
   ngOnInit(): void {
+    this.currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
     this.loadBookings();
     this.loadFlights();
 
@@ -75,7 +77,7 @@ export class AdminDashboardComponentComponent implements OnInit {
 
       this.flights = data;
       this.calculateSeatKPIs();
-      
+
     });
   }
 
@@ -196,23 +198,23 @@ export class AdminDashboardComponentComponent implements OnInit {
     return isNaN(d.getTime()) ? null : d;
   }
 
-toggleRevenueMode() {
-  const modes = ['total', 'month', 'lastMonth'] as const;
-  const index = modes.indexOf(this.revenueMode);
-  this.revenueMode = modes[(index + 1) % modes.length];
-}
+  toggleRevenueMode() {
+    const modes = ['total', 'month', 'lastMonth'] as const;
+    const index = modes.indexOf(this.revenueMode);
+    this.revenueMode = modes[(index + 1) % modes.length];
+  }
 
-toggleSeatMode() {
-  const modes = ['sold', 'occupancy', 'available'] as const;
-  const index = modes.indexOf(this.seatMode);
-  this.seatMode = modes[(index + 1) % modes.length];
-}
+  toggleSeatMode() {
+    const modes = ['sold', 'occupancy', 'available'] as const;
+    const index = modes.indexOf(this.seatMode);
+    this.seatMode = modes[(index + 1) % modes.length];
+  }
 
-toggleFlightMode() {
-  const modes = ['count', 'today', 'routes'] as const;
-  const index = modes.indexOf(this.flightMode);
-  this.flightMode = modes[(index + 1) % modes.length];
-}
+  toggleFlightMode() {
+    const modes = ['count', 'today', 'routes'] as const;
+    const index = modes.indexOf(this.flightMode);
+    this.flightMode = modes[(index + 1) % modes.length];
+  }
 
 
 
@@ -240,7 +242,7 @@ toggleFlightMode() {
       if (!date) return;
       const month = date.getMonth();
       const year = date.getFullYear();
-      
+
 
       if (year === currentYear && month === currentMonth) {
         revenueThisMonth += b.totalPrice;
@@ -261,7 +263,7 @@ toggleFlightMode() {
     if (revenueLastMonth > 0) {
       this.revenueChange = ((revenueThisMonth - revenueLastMonth) / revenueLastMonth) * 100;
     } else {
-      this.revenueChange = 0; 
+      this.revenueChange = 0;
     }
   }
 
@@ -275,12 +277,12 @@ toggleFlightMode() {
       totalSeats += f.totalSeats;
       totalAvailable += f.availableSeats;
     });
-   
+
     this.totalSeats = totalSeats;
     this.totalAvailable = totalAvailable;
     this.totalSold = totalSeats - totalAvailable;
 
-      this.occupancyRate = totalSeats > 0 ? Math.round((this.totalSold / totalSeats) * 100): 0;
+    this.occupancyRate = totalSeats > 0 ? Math.round((this.totalSold / totalSeats) * 100) : 0;
   }
 
   calculateFlightKPIs() {
@@ -288,7 +290,7 @@ toggleFlightMode() {
 
     const today = new Date().toDateString();
     this.flightsToday = this.bookings.filter(b =>
-        this.toJsDate(b.createdAt)?.toDateString() === today
+      this.toJsDate(b.createdAt)?.toDateString() === today
     ).length;
 
     const routeSet = new Set(

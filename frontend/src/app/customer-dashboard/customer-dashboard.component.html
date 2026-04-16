@@ -17,72 +17,42 @@
   <main class="main-content-area" style="margin-left: 0; width: 100%;">
     <div class="container">
       <header class="card flex-between mb-lg flex-wrap gap-md">
-        <h2 class="text-secondary m-0">Customer Dashboard</h2>
+        <h2 class="text-secondary m-0">Welcome, {{ currentUser?.firstName || 'Customer' }}!</h2>
       </header>
 
       <div class="content">
-    <!-- Flight Search -->
-    <div class="flight-card">
-      <h3>Search Flights</h3>
+        <!-- Flight Search -->
+        <div class="flight-card">
+          <h3>Search Flights</h3>
 
-      <div class="trip-toggle">
-        <button type="button" [class.active]="tripType==='oneway'" (click)="setTripType('oneway')">One-way</button>
-        <button type="button" [class.active]="tripType==='roundtrip'" (click)="setTripType('roundtrip')">Round-trip</button>
-        <button type="button" [class.active]="tripType==='multicity'" (click)="setTripType('multicity')">Multi-city</button>
-      </div>
+          <div class="trip-toggle">
+            <button type="button" [class.active]="tripType==='oneway'" (click)="setTripType('oneway')">One-way</button>
+            <button type="button" [class.active]="tripType==='roundtrip'"
+              (click)="setTripType('roundtrip')">Round-trip</button>
+            <button type="button" [class.active]="tripType==='multicity'"
+              (click)="setTripType('multicity')">Multi-city</button>
+          </div>
 
-      <form [formGroup]="form" (ngSubmit)="searchFlights()">
-        <div class="row">
-          <label>
-            Passengers
-            <input type="number" min="1" max="9" formControlName="passengers" />
-          </label>
+          <form [formGroup]="form" (ngSubmit)="searchFlights()">
+            <div class="row">
+              <label>
+                Passengers
+                <input type="number" min="1" max="9" formControlName="passengers" />
+              </label>
 
-          <label>
-            Cabin
-            <select formControlName="cabin">
-              <option value="economy">Economy</option>
-              <option value="premium">Premium</option>
-              <option value="business">Business</option>
-              <option value="first">First</option>
-            </select>
-          </label>
-        </div>
-
-        <!-- One-way / Round-trip -->
-        <div *ngIf="tripType !== 'multicity'" class="grid">
-          <label>
-            From
-            <input type="text" placeholder="e.g., ELP" formControlName="origin" />
-          </label>
-
-          <label>
-            To
-            <input type="text" placeholder="e.g., DFW" formControlName="destination" />
-          </label>
-
-          <label>
-            Depart
-            <input type="date" formControlName="departDate" />
-          </label>
-
-          <label *ngIf="tripType === 'roundtrip'">
-            Return
-            <input type="date" formControlName="returnDate" />
-          </label>
-        </div>
-
-        <!-- Multiple cities -->
-        <div *ngIf="tripType === 'multicity'" class="legs">
-          <div class="leg" *ngFor="let leg of legGroups; let i = index" [formGroup]="leg">
-            <div class="leg-title">
-              <strong>Leg {{ i + 1 }}</strong>
-              <button type="button" class="link" (click)="removeLeg(i)" [disabled]="legs.length <= 2">
-                Remove
-              </button>
+              <label>
+                Cabin
+                <select formControlName="cabin">
+                  <option value="economy">Economy</option>
+                  <option value="premium">Premium</option>
+                  <option value="business">Business</option>
+                  <option value="first">First</option>
+                </select>
+              </label>
             </div>
 
-            <div class="grid">
+            <!-- One-way / Round-trip -->
+            <div *ngIf="tripType !== 'multicity'" class="grid">
               <label>
                 From
                 <input type="text" placeholder="e.g., ELP" formControlName="origin" />
@@ -97,195 +67,243 @@
                 Depart
                 <input type="date" formControlName="departDate" />
               </label>
+
+              <label *ngIf="tripType === 'roundtrip'">
+                Return
+                <input type="date" formControlName="returnDate" />
+              </label>
+            </div>
+
+            <!-- Multiple cities -->
+            <div *ngIf="tripType === 'multicity'" class="legs">
+              <div class="leg" *ngFor="let leg of legGroups; let i = index" [formGroup]="leg">
+                <div class="leg-title">
+                  <strong>Leg {{ i + 1 }}</strong>
+                  <button type="button" class="link" (click)="removeLeg(i)" [disabled]="legs.length <= 2">
+                    Remove
+                  </button>
+                </div>
+
+                <div class="grid">
+                  <label>
+                    From
+                    <input type="text" placeholder="e.g., ELP" formControlName="origin" />
+                  </label>
+
+                  <label>
+                    To
+                    <input type="text" placeholder="e.g., DFW" formControlName="destination" />
+                  </label>
+
+                  <label>
+                    Depart
+                    <input type="date" formControlName="departDate" />
+                  </label>
+                </div>
+              </div>
+
+              <button type="button" class="secondary" (click)="addLeg()" [disabled]="legs.length >= 6">
+                + Add another city
+              </button>
+            </div>
+
+            <div class="actions">
+              <button type="submit" class="btn btn-sm btn-primary" [disabled]="loading">{{ loading ? 'Searching...' :
+                'Search' }}</button>
+            </div>
+          </form>
+
+          <p class="error" *ngIf="error">{{ error }}</p>
+
+          <div class="deals-section" *ngIf="!hasSearched && cheapestFlights.length > 0">
+            <h3 class="mb-md mt-lg">Lowest Priced Flights</h3>
+            <div class="cards-grid">
+              <div class="card deal-card" *ngFor="let flight of cheapestFlights">
+                <h4>{{ flight.origin }} to {{ flight.destination }}</h4>
+                <p><strong>Departure:</strong> {{ flight.departTime }}</p>
+                <p class="price">${{ flight.price }}</p>
+                <div class="actions">
+                  <button type="button" class="btn btn-sm btn-primary" (click)="selectFlight(flight)" [disabled]="flight.availableSeats === 0">
+                    {{ flight.availableSeats === 0 ? 'Full' : 'Book Deal' }}
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
 
-          <button type="button" class="secondary" (click)="addLeg()" [disabled]="legs.length >= 6">
-            + Add another city
-          </button>
+          <div class="table-responsive" *ngIf="results.length">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Flight #</th>
+                  <th>Origin</th>
+                  <th>Destination</th>
+                  <th>Departure Time</th>
+                  <th>Arrival Time</th>
+                  <th>Price ($)</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr *ngFor="let flight of results">
+                  <td>{{ flight.flightNumber }}</td>
+                  <td>{{ flight.origin }}</td>
+                  <td>{{ flight.destination }}</td>
+                  <td>{{ flight.departTime }}</td>
+                  <td>{{ flight.arriveTime }}</td>
+                  <td>{{ flight.price }}</td>
+                  <td>
+                    <button type="submit" class="btn btn-sm btn-primary" (click)="selectFlight(flight)"
+                      [disabled]="flight.availableSeats === 0">
+                      {{ flight.availableSeats === 0 ? 'Full' : 'Book' }}
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
 
-        <div class="actions">
-          <button type="submit" class="btn btn-sm btn-primary" [disabled]="loading">{{ loading ? 'Searching...' : 'Search' }}</button>
+        <div class="card booking-card" *ngIf="selectedFlight" id="booking">
+          <div class="booking-header flex-between mb-md">
+            <h3 class="text-secondary m-0">Book Flight {{ selectedFlight.flightNumber }}</h3>
+            <button type="button" class="btn btn-danger btn-sm" (click)="cancelBooking()">Cancel</button>
+          </div>
+
+          <div class="booking-summary">
+            <div class="summary-item">
+              <span class="summary-label">Route</span>
+              <span class="summary-value">{{ selectedFlight.origin }} → {{ selectedFlight.destination }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Departure</span>
+              <span class="summary-value">{{ selectedFlight.departTime }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Arrival</span>
+              <span class="summary-value">{{ selectedFlight.arriveTime }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Base Price</span>
+              <span class="summary-value">${{ selectedFlight.price }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Seats Left</span>
+              <span class="summary-value">{{ selectedFlight.availableSeats }}</span>
+            </div>
+          </div>
+
+          <form [formGroup]="bookingForm" (ngSubmit)="submitBooking()">
+
+            <div class="row">
+              <label>
+                Seat Number
+                <select formControlName="seatNumber">
+                  <option value="">Select a seat</option>
+                  <option *ngFor="let seat of seatOptions" [value]="seat">
+                    {{ seat }}
+                  </option>
+                </select>
+              </label>
+            </div>
+
+            <fieldset>
+              <legend>Baggage</legend>
+              <div class="row" formGroupName="baggageInfo">
+                <label>
+                  Checked Bags
+                  <input type="number" min="0" max="10" formControlName="checkedBags" />
+                </label>
+                <label>
+                  Special Items <small>(comma-separated)</small>
+                  <input type="text" placeholder="e.g., surfboard, stroller" formControlName="specialItems" />
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Miles</legend>
+              <div class="row">
+                <label>
+                  Miles to Apply <small>(available: {{ currentUser?.milePoints | number }}) </small>
+                  <input type="number" min="0" step="100" [max]="currentUser?.milePoints"
+                    formControlName="milesApplied" />
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset formArrayName="specialServices">
+              <legend>
+                Special Services
+                <button type="button" class="link" (click)="addSpecialService()">+ Add</button>
+              </legend>
+              <p class="hint" *ngIf="specialServiceControls.length === 0">None added.</p>
+              <div class="special-service-row" *ngFor="let svc of specialServiceControls; let i = index"
+                [formGroupName]="i">
+                <label>
+                  Type
+                  <select formControlName="type">
+                    <option value="wheelchair">Wheelchair</option>
+                    <option value="priority_boarding">Priority Boarding</option>
+                    <option value="meal_preference">Meal Preference</option>
+                    <option value="other">Other</option>
+                  </select>
+                </label>
+                <label>
+                  Details
+                  <input type="text" formControlName="details" placeholder="Describe your need" />
+                </label>
+                <button type="button" class="link danger" (click)="removeSpecialService(i)">Remove</button>
+              </div>
+            </fieldset>
+
+            <fieldset *ngIf="currentUser?.savedPaymentInfo">
+              <legend>Payment</legend>
+              <div class="radio-group">
+                <label class="radio-label">
+                  <input type="radio" formControlName="useSavedCard" [value]="true" />
+                  Use saved {{ currentUser.savedPaymentInfo!.cardBrand }} ending in {{
+                  currentUser.savedPaymentInfo!.cardLast4 }}
+                </label>
+                <label class="radio-label">
+                  <input type="radio" formControlName="useSavedCard" [value]="false" />
+                  Enter new card
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="price-breakdown">
+              <div class="price-row">
+                <span>Base fare</span>
+                <span>${{ selectedFlight.price }}</span>
+              </div>
+              <div class="price-row">
+                <span>Baggage fees</span>
+                <span>${{ baggageFees }}</span>
+              </div>
+              <div class="price-row discount" *ngIf="bookingForm.value.milesApplied > 0">
+                <span>Miles discount</span>
+                <span>-${{ milesDiscount }}</span>
+              </div>
+              <div class="price-row total">
+                <span>Total</span>
+                <span>${{ bookingTotal }}</span>
+              </div>
+            </div>
+
+            <p class="error" *ngIf="bookingError">{{ bookingError }}</p>
+
+            <div class="actions">
+              <button type="submit" class="btn-primary" [disabled]="bookingLoading || bookingForm.invalid">
+                {{ bookingLoading ? 'Confirming...' : 'Confirm Booking' }}
+              </button>
+            </div>
+
+          </form>
         </div>
-      </form>
 
-      <p class="error" *ngIf="error">{{ error }}</p>
-
-      <div class="table-responsive" *ngIf="results.length">
-        <table class="table">
-          <thead>
-            <tr>
-              <th>Flight #</th>
-              <th>Origin</th>
-              <th>Destination</th>
-              <th>Departure Time</th>
-              <th>Arrival Time</th>
-              <th>Price ($)</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-      
-          <tbody>
-            <tr *ngFor="let flight of results">
-              <td>{{ flight.flightNumber }}</td>
-              <td>{{ flight.origin }}</td>
-              <td>{{ flight.destination }}</td>
-              <td>{{ flight.departTime }}</td>
-              <td>{{ flight.arriveTime }}</td>
-              <td>{{ flight.price }}</td>
-              <td>
-                  <button type="submit" class="btn btn-sm btn-primary"
-                    (click)="selectFlight(flight)"
-                    [disabled]="flight.availableSeats === 0">
-                    {{ flight.availableSeats === 0 ? 'Full' : 'Book' }}
-                  </button>
-                </td>
-            </tr>
-          </tbody>
-        </table>
       </div>
-    </div>
-
-    <div class="card booking-card" *ngIf="selectedFlight" id="booking" >
-      <div class="booking-header flex-between mb-md">
-        <h3 class="text-secondary m-0">Book Flight {{ selectedFlight.flightNumber }}</h3>
-        <button type="button" class="btn btn-danger btn-sm" (click)="cancelBooking()">Cancel</button>
-      </div>
-
-      <div class="booking-summary">
-        <div class="summary-item">
-          <span class="summary-label">Route</span>
-          <span class="summary-value">{{ selectedFlight.origin }} → {{ selectedFlight.destination }}</span>
-        </div>
-        <div class="summary-item">
-          <span class="summary-label">Departure</span>
-          <span class="summary-value">{{ selectedFlight.departTime }}</span>
-        </div>
-        <div class="summary-item">
-          <span class="summary-label">Arrival</span>
-          <span class="summary-value">{{ selectedFlight.arriveTime }}</span>
-        </div>
-        <div class="summary-item">
-          <span class="summary-label">Base Price</span>
-          <span class="summary-value">${{ selectedFlight.price }}</span>
-        </div>
-        <div class="summary-item">
-          <span class="summary-label">Seats Left</span>
-          <span class="summary-value">{{ selectedFlight.availableSeats }}</span>
-        </div>
-      </div>
-
-      <form [formGroup]="bookingForm" (ngSubmit)="submitBooking()">
-
-        <div class="row">
-          <label>
-            Seat Number
-            <select formControlName="seatNumber">
-              <option value="">Select a seat</option>
-              <option *ngFor="let seat of seatOptions" [value]="seat">
-                {{ seat }}
-              </option>
-            </select>
-          </label>
-        </div>
-
-        <fieldset>
-          <legend>Baggage</legend>
-          <div class="row" formGroupName="baggageInfo">
-            <label>
-              Checked Bags
-              <input type="number" min="0" max="10" formControlName="checkedBags" />
-            </label>
-            <label>
-              Special Items <small>(comma-separated)</small>
-              <input type="text" placeholder="e.g., surfboard, stroller" formControlName="specialItems" />
-            </label>
-          </div>
-        </fieldset>
-
-        <fieldset>
-          <legend>Miles</legend>
-          <div class="row">
-            <label>
-              Miles to Apply <small>(available: {{ currentUser?.milePoints | number }}) </small>
-              <input type="number" min="0" step="100" [max]="currentUser?.milePoints" formControlName="milesApplied" />
-            </label>
-          </div>
-        </fieldset>
-
-        <fieldset formArrayName="specialServices">
-          <legend>
-            Special Services
-            <button type="button" class="link" (click)="addSpecialService()">+ Add</button>
-          </legend>
-          <p class="hint" *ngIf="specialServiceControls.length === 0">None added.</p>
-          <div
-            class="special-service-row"
-            *ngFor="let svc of specialServiceControls; let i = index"
-            [formGroupName]="i">
-            <label>
-              Type
-              <select formControlName="type">
-                <option value="wheelchair">Wheelchair</option>
-                <option value="priority_boarding">Priority Boarding</option>
-                <option value="meal_preference">Meal Preference</option>
-                <option value="other">Other</option>
-              </select>
-            </label>
-            <label>
-              Details
-              <input type="text" formControlName="details" placeholder="Describe your need" />
-            </label>
-            <button type="button" class="link danger" (click)="removeSpecialService(i)">Remove</button>
-          </div>
-        </fieldset>
-
-        <fieldset *ngIf="currentUser?.savedPaymentInfo">
-          <legend>Payment</legend>
-          <div class="radio-group">
-            <label class="radio-label">
-              <input type="radio" formControlName="useSavedCard" [value]="true" />
-              Use saved {{ currentUser.savedPaymentInfo!.cardBrand }} ending in {{ currentUser.savedPaymentInfo!.cardLast4 }}
-            </label>
-            <label class="radio-label">
-              <input type="radio" formControlName="useSavedCard" [value]="false" />
-              Enter new card
-            </label>
-          </div>
-        </fieldset>
-
-        <div class="price-breakdown">
-          <div class="price-row">
-            <span>Base fare</span>
-            <span>${{ selectedFlight.price }}</span>
-          </div>
-          <div class="price-row">
-            <span>Baggage fees</span>
-            <span>${{ baggageFees }}</span>
-          </div>
-          <div class="price-row discount" *ngIf="bookingForm.value.milesApplied > 0">
-            <span>Miles discount</span>
-            <span>-${{ milesDiscount }}</span>
-          </div>
-          <div class="price-row total">
-            <span>Total</span>
-            <span>${{ bookingTotal }}</span>
-          </div>
-        </div>
-
-        <p class="error" *ngIf="bookingError">{{ bookingError }}</p>
-
-        <div class="actions">
-          <button type="submit" class="btn-primary" [disabled]="bookingLoading || bookingForm.invalid">
-            {{ bookingLoading ? 'Confirming...' : 'Confirm Booking' }}
-          </button>
-        </div>
-
-      </form>
-    </div>
-
-  </div>
     </div>
   </main>
 </div>
