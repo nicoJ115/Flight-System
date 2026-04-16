@@ -39,6 +39,8 @@ export class CustomerDashboardComponent implements OnInit {
 
   form!: FormGroup;
   currentUser: any;
+  hasSearched = false;
+  cheapestFlights: any[] = [];
 
   constructor(
     private router: Router,
@@ -64,6 +66,21 @@ export class CustomerDashboardComponent implements OnInit {
     this.setTripType('oneway');
 
     this.currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+    this.loadCheapestFlights();
+  }
+
+  loadCheapestFlights(): void {
+    this.flightService.getAll().subscribe({
+      next: (flights: any[]) => {
+        const sorted = flights.sort((a, b) => a.price - b.price);
+        this.cheapestFlights = sorted.slice(0, 3).map((flight: any) => ({
+          ...flight,
+          departTime: this.formatDateTime(flight.departureTime),
+          arriveTime: this.formatDateTime(flight.arrivalTime),
+        }));
+      },
+      error: (err) => console.error('Failed to load cheapest flights', err)
+    });
   }
 
   logout(): void {
@@ -101,7 +118,8 @@ export class CustomerDashboardComponent implements OnInit {
   setTripType(type: TripType): void {
     this.tripType = type;
     this.error = null;
-    // this.results = [];
+    this.hasSearched = false;
+    this.results = [];
 
     this.form.patchValue({
       passengers: 1,
@@ -184,6 +202,7 @@ export class CustomerDashboardComponent implements OnInit {
   }
 
   searchFlights(): void {
+    this.hasSearched = true;
     this.error = null;
     this.results = [];
     this.loading = true;

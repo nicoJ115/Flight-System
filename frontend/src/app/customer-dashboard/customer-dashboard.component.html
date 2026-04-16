@@ -115,6 +115,22 @@
 
           <p class="error" *ngIf="error">{{ error }}</p>
 
+          <div class="deals-section" *ngIf="!hasSearched && cheapestFlights.length > 0">
+            <h3 class="mb-md mt-lg">Lowest Priced Flights</h3>
+            <div class="cards-grid">
+              <div class="card deal-card" *ngFor="let flight of cheapestFlights">
+                <h4>{{ flight.origin }} to {{ flight.destination }}</h4>
+                <p><strong>Departure:</strong> {{ flight.departTime }}</p>
+                <p class="price">${{ flight.price }}</p>
+                <div class="actions">
+                  <button type="button" class="btn btn-sm btn-primary" (click)="selectFlight(flight)" [disabled]="flight.availableSeats === 0">
+                    {{ flight.availableSeats === 0 ? 'Full' : 'Book Deal' }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div class="table-responsive" *ngIf="results.length">
             <table class="table">
               <thead>
