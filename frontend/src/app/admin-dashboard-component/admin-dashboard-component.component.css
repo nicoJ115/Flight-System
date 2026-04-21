@@ -2,23 +2,6 @@
    ADMIN DASHBOARD COMPONENT STYLES
    ========================================================================== */
 
-/* Navbar Brand Adjustments */
-.nav-left {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-}
-
-.nav-logo {
-  height: 42px;
-}
-
-.nav-title {
-  font-size: 1.4rem;
-  font-weight: 700;
-  color: var(--primary);
-}
-
 /* Mobile Menu Button */
 .mobile-menu-btn {
   display: none;

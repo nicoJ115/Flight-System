@@ -9,6 +9,7 @@ import { CommonModule } from '@angular/common';
 
 @Component({
   selector: "app-employee-time-off",
+  standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
   templateUrl: "./employee-time-off.component.html",
   styleUrl: "./employee-time-off.component.css",
@@ -83,6 +84,9 @@ export class EmployeeTimeOffComponent {
   }
   Timeoff(): void {
     this.router.navigate(["/crew/time-off"]);
+  }
+  EmployeeTimeOff(): void {
+    this.Timeoff();
   }
 
   logout(): void {

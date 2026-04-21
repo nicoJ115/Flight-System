@@ -12,6 +12,7 @@ import { AdminNavbarComponent } from '../admin-navbar/admin-navbar.component';
 
 @Component({
   selector: 'app-admin-dashboard-component',
+  standalone: true,
   imports: [CommonModule, FormsModule, AdminNavbarComponent],
   templateUrl: './admin-dashboard-component.component.html',
   styleUrl: './admin-dashboard-component.component.css'

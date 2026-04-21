@@ -10,6 +10,7 @@ import { AdminNavbarComponent } from '../admin-navbar/admin-navbar.component';
 
 @Component({
   selector: 'app-request-time-off',
+  standalone: true,
   imports: [CommonModule, FormsModule, AdminNavbarComponent],
   templateUrl: './request-time-off.component.html',
   styleUrl: './request-time-off.component.css'

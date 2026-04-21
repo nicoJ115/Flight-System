@@ -1,19 +1,4 @@
-/* Navbar Brand Adjustments */
-.nav-left {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-}
 
-.nav-logo {
-  height: 42px;
-}
-
-.nav-title {
-  font-size: 1.4rem;
-  font-weight: 700;
-  color: var(--primary);
-}
 
 /* Margin/Padding Utility overrides */
 .m-0 { margin: 0 !important; }
