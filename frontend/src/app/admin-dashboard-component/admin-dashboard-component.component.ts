@@ -8,10 +8,11 @@ import { StaffService } from '../services/staff.service';
 import { UserService } from '../services/user.service';
 import { FlightService } from '../services/flight.service';
 import { Flight, User } from '../models';
+import { AdminNavbarComponent } from '../admin-navbar/admin-navbar.component';
 
 @Component({
   selector: 'app-admin-dashboard-component',
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, AdminNavbarComponent],
   templateUrl: './admin-dashboard-component.component.html',
   styleUrl: './admin-dashboard-component.component.css'
 })
@@ -143,20 +144,8 @@ export class AdminDashboardComponentComponent implements OnInit {
     this.calculateRevenue();
   }
 
-  logout(): void {
-    this.router.navigate(['/']);
-  }
-
-  goToManageFlights(): void {
-    this.router.navigate(['/admin/manage-flights']);
-  }
-
   goToManageUsers(): void {
     this.router.navigate(['/admin/manage-users']);
-  }
-
-  nav(page: string) {
-    this.router.navigate([`/${page}`]);
   }
 
   generateYAxis() {
