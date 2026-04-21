@@ -11,6 +11,7 @@ import {
   Auth,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
 } from "@angular/fire/auth";
 import { User } from "../models";
 import { UserService } from "../services/user.service";
@@ -24,8 +25,11 @@ import { UserService } from "../services/user.service";
 export class LoginPageComponent {
   loginForm: FormGroup;
   signupForm: FormGroup;
+  forgotPasswordForm: FormGroup;
   isSignupMode: boolean = false;
+  isForgotPasswordMode: boolean = false;
   errorMessage: string | null = null;
+  successMessage: string | null = null;
   isLoading: boolean = false;
 
   private auth = inject(Auth);
@@ -51,6 +55,10 @@ export class LoginPageComponent {
       },
       { validators: this.passwordMatchValidator },
     );
+
+    this.forgotPasswordForm = this.fb.group({
+      email: ["", [Validators.required, Validators.email]],
+    });
   }
 
   private saveUserToLocalStorage(user: User): void {
@@ -65,15 +73,34 @@ export class LoginPageComponent {
 
   toggleMode() {
     this.isSignupMode = !this.isSignupMode;
+    this.isForgotPasswordMode = false;
     this.errorMessage = null;
+    this.successMessage = null;
     this.loginForm.reset();
     this.signupForm.reset();
+  }
+
+  toggleForgotPasswordMode() {
+    this.isForgotPasswordMode = true;
+    this.isSignupMode = false;
+    this.errorMessage = null;
+    this.successMessage = null;
+    this.forgotPasswordForm.reset();
+  }
+
+  toggleLoginMode() {
+    this.isForgotPasswordMode = false;
+    this.isSignupMode = false;
+    this.errorMessage = null;
+    this.successMessage = null;
+    this.loginForm.reset();
   }
 
   async onSubmit() {
     if (this.loginForm.valid) {
       this.isLoading = true;
       this.errorMessage = null;
+      this.successMessage = null;
 
       const email = this.loginForm.get("email")?.value;
       const password = this.loginForm.get("password")?.value;
@@ -137,6 +164,7 @@ export class LoginPageComponent {
     if (this.signupForm.valid) {
       this.isLoading = true;
       this.errorMessage = null;
+      this.successMessage = null;
 
       const email = this.signupForm.get("email")?.value;
       const password = this.signupForm.get("password")?.value;
@@ -187,6 +215,37 @@ export class LoginPageComponent {
       }
     } else {
       this.signupForm.markAllAsTouched();
+    }
+  }
+
+  async onForgotPasswordSubmit() {
+    if (this.forgotPasswordForm.valid) {
+      this.isLoading = true;
+      this.errorMessage = null;
+      this.successMessage = null;
+
+      const email = this.forgotPasswordForm.get("email")?.value;
+
+      try {
+        await sendPasswordResetEmail(this.auth, email);
+        this.successMessage =
+          "Password reset email sent! Please check your inbox.";
+        this.forgotPasswordForm.reset();
+      } catch (error: any) {
+        console.error("Password reset error:", error);
+        if (error.code === "auth/user-not-found") {
+          this.errorMessage = "No user found with this email address.";
+        } else if (error.code === "auth/invalid-email") {
+          this.errorMessage = "Invalid email address.";
+        } else {
+          this.errorMessage =
+            "Failed to send password reset email. Please try again.";
+        }
+      } finally {
+        this.isLoading = false;
+      }
+    } else {
+      this.forgotPasswordForm.markAllAsTouched();
     }
   }
 }

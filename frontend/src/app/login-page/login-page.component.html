@@ -14,11 +14,14 @@
   style="align-items: center; justify-content: center"
 >
   <div class="card" style="width: 100%; max-width: 450px">
-    <h2 class="text-secondary text-center mt-0 mb-lg" *ngIf="!isSignupMode">
+    <h2 class="text-secondary text-center mt-0 mb-lg" *ngIf="!isSignupMode && !isForgotPasswordMode">
       Login
     </h2>
-    <h2 class="text-secondary text-center mt-0 mb-lg" *ngIf="isSignupMode">
+    <h2 class="text-secondary text-center mt-0 mb-lg" *ngIf="isSignupMode && !isForgotPasswordMode">
       Sign Up
+    </h2>
+    <h2 class="text-secondary text-center mt-0 mb-lg" *ngIf="isForgotPasswordMode">
+      Reset Password
     </h2>
 
     <div
@@ -35,8 +38,22 @@
       {{ errorMessage }}
     </div>
 
+    <div
+      *ngIf="successMessage"
+      class="mb-md text-center fw-semibold text-success"
+      style="
+        background: rgba(40, 167, 69, 0.1);
+        border: 2px solid var(--success, #28a745);
+        border-radius: var(--radius-md);
+        padding: 1rem;
+        font-size: 1.15rem;
+      "
+    >
+      {{ successMessage }}
+    </div>
+
     <!-- Login Form -->
-    <form *ngIf="!isSignupMode" [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+    <form *ngIf="!isSignupMode && !isForgotPasswordMode" [formGroup]="loginForm" (ngSubmit)="onSubmit()">
       <div class="form-group mb-md">
         <label class="d-block mb-xs fw-semibold" for="email">Email</label>
         <input
@@ -60,7 +77,10 @@
       </div>
 
       <div class="form-group mb-lg">
-        <label class="d-block mb-xs fw-semibold" for="password">Password</label>
+        <label class="d-flex justify-content-between mb-xs fw-semibold" for="password">
+          <span>Password</span>
+          <a href="javascript:void(0)" (click)="toggleForgotPasswordMode()" class="size-sm" style="text-decoration: none;">Forgot Password?</a>
+        </label>
         <input
           class="form-control w-100"
           type="password"
@@ -95,7 +115,7 @@
 
     <!-- Sign Up Form -->
     <form
-      *ngIf="isSignupMode"
+      *ngIf="isSignupMode && !isForgotPasswordMode"
       [formGroup]="signupForm"
       (ngSubmit)="onSignupSubmit()"
     >
@@ -229,14 +249,52 @@
       </button>
     </form>
 
+    <!-- Forgot Password Form -->
+    <form *ngIf="isForgotPasswordMode" [formGroup]="forgotPasswordForm" (ngSubmit)="onForgotPasswordSubmit()">
+      <div class="form-group mb-lg">
+        <label class="d-block mb-xs fw-semibold" for="resetEmail">Email</label>
+        <input
+          class="form-control w-100"
+          type="email"
+          id="resetEmail"
+          formControlName="email"
+          placeholder="Enter your email address"
+          [class.invalid]="
+            forgotPasswordForm.get('email')?.invalid && forgotPasswordForm.get('email')?.touched
+          "
+        />
+        <div
+          *ngIf="
+            forgotPasswordForm.get('email')?.invalid && forgotPasswordForm.get('email')?.touched
+          "
+          class="text-danger size-sm mt-xs"
+        >
+          Please enter a valid email address.
+        </div>
+      </div>
+
+      <button
+        class="btn btn-primary w-100"
+        type="submit"
+        [disabled]="forgotPasswordForm.invalid || isLoading"
+      >
+        <span *ngIf="!isLoading">Send Reset Email</span>
+        <span *ngIf="isLoading">Sending...</span>
+      </button>
+    </form>
+
     <div class="toggle-mode mt-3 text-center">
-      <p *ngIf="!isSignupMode">
+      <p *ngIf="!isSignupMode && !isForgotPasswordMode">
         Don't have an account?
         <a href="javascript:void(0)" (click)="toggleMode()">Sign up here</a>
       </p>
-      <p *ngIf="isSignupMode">
+      <p *ngIf="isSignupMode && !isForgotPasswordMode">
         Already have an account?
         <a href="javascript:void(0)" (click)="toggleMode()">Login here</a>
+      </p>
+      <p *ngIf="isForgotPasswordMode">
+        Remembered your password?
+        <a href="javascript:void(0)" (click)="toggleLoginMode()">Back to login</a>
       </p>
     </div>
   </div>
