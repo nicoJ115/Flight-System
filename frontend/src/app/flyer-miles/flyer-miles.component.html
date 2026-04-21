@@ -1,13 +1,15 @@
 <nav class="top-navbar">
   <div class="nav-left">
-    <img src="/assets/Miner-Airlines.png" class="nav-logo" alt="MinerAirlines Logo" />
+    <img src="/assets/Miner-Airlines.png" class="nav-logo" alt="MinerAirlines Logo">
     <span class="nav-title">MinerAirlines</span>
   </div>
   <div class="flex-center gap-md">
     <button class="nav-link" (click)="dashboard()">Dashboard</button>
+    <button class="nav-link" (click)="vouchers()">Vouchers</button>
+    <button class="nav-link" (click)="corporateDashboard()">Corporate Travel</button>
     <button class="nav-link" (click)="booking()">Booking</button>
     <button class="nav-link" (click)="flyerMiles()">Flyer Miles</button>
-    <button class="btn btn-sm btn-danger" (click)="logout()">Logout</button>
+    <button class="btn btn-sm btn-danger" (click)="logout()">Log out</button>
   </div>
 </nav>
   
