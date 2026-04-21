@@ -16,9 +16,9 @@
 <div class="dashboard-layout">
   <main class="main-content-area w-100 m-0">
     <div class="container">
-      
+
       <header class="card flex-between mb-lg flex-wrap gap-md">
-        <h2 class="text-secondary m-0">My Bookings</h2>
+        <h2 class="text-secondary m-0">{{ currentUser?.firstName || 'Customer' }}'s Bookings</h2>
       </header>
         
       <div class="card mb-lg">
