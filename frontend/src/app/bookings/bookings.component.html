@@ -5,18 +5,20 @@
   </div>
   <div class="flex-center gap-md">
     <button class="nav-link" (click)="dashboard()">Dashboard</button>
+    <button class="nav-link" (click)="vouchers()">Vouchers</button>
+    <button class="nav-link" (click)="corporateDashboard()">Corporate Travel</button>
     <button class="nav-link" (click)="booking()">Booking</button>
     <button class="nav-link" (click)="flyerMiles()">Flyer Miles</button>
-    <button class="btn btn-sm btn-danger" (click)="logout()">Logout</button>
+    <button class="btn btn-sm btn-danger" (click)="logout()">Log out</button>
   </div>
 </nav>
 
 <div class="dashboard-layout">
   <main class="main-content-area w-100 m-0">
     <div class="container">
-      
+
       <header class="card flex-between mb-lg flex-wrap gap-md">
-        <h2 class="text-secondary m-0">My Bookings</h2>
+        <h2 class="text-secondary m-0">{{ currentUser?.firstName || 'Customer' }}'s Bookings</h2>
       </header>
         
       <div class="card mb-lg">

@@ -18,7 +18,7 @@
       <div class="container">
   
         <header class="card flex-between mb-lg flex-wrap gap-md">
-          <h2 class="text-secondary m-0">My Vouchers</h2>
+          <h2 class="text-secondary m-0">{{ currentUser?.firstName || 'Customer' }}'s Vouchers</h2>
         </header>
   
         <div class="card" *ngIf="loading">

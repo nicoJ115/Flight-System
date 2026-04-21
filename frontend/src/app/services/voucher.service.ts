@@ -3,6 +3,7 @@ import {
   Firestore,
   collection,
   doc,
+  updateDoc,
   setDoc,
   collectionData,
   query,
@@ -21,6 +22,24 @@ export class VoucherService {
   getByCustomer(customerId: string): Observable<Voucher[]> {
     const q = query(this.col, where('customerId', '==', customerId));
     return collectionData(q, { idField: 'id' }) as Observable<Voucher[]>;
+  }
+
+  getActiveByCustomer(customerId: string): Observable<Voucher[]> {
+    const q = query(
+      this.col,
+      where('customerId', '==', customerId),
+      where('status', '==', 'active')
+    );
+
+    return collectionData(q, { idField: 'id' }) as Observable<Voucher[]>;
+  }
+
+  async redeemVoucher(voucherId: string, bookingId: string): Promise<void> {
+    await updateDoc(doc(this.firestore, 'Vouchers', voucherId), {
+      status: 'redeemed',
+      redeemedAt: new Date(),
+      bookingId
+    });
   }
 
   async issueVouchersForCancelledFlight(
