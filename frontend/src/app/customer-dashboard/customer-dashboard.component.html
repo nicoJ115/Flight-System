@@ -314,7 +314,7 @@
             <p class="error" *ngIf="bookingError">{{ bookingError }}</p>
 
             <div class="actions">
-              <button type="submit" class="btn-primary" [disabled]="bookingLoading || bookingForm.invalid">
+              <button type="submit" class="btn btn-primary" [disabled]="bookingLoading || bookingForm.invalid">
                 {{ bookingLoading ? 'Confirming...' : 'Confirm Booking' }}
               </button>
             </div>
