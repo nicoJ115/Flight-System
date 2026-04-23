@@ -8,7 +8,10 @@ import { UserService } from '../services/user.service';
 import { StaffService } from '../services/staff.service';
 import { VoucherService } from '../services/voucher.service';
 
+<<<<<<< HEAD
 import { AdminNavbarComponent } from '../admin-navbar/admin-navbar.component';
+=======
+>>>>>>> 4dce99b (Small date formatting fix for flights)
 
 type NewFlight = Omit<Flight, 'id' | 'createdAt'>;
 
@@ -53,6 +56,16 @@ export class ManageFlightsComponent implements OnInit {
             flight.layovers = JSON.parse(flight.layovers);
           } catch {
             flight.layovers = [];
+          }
+        }
+        if(flight.createdAt) {
+          const convertedDepatureTime = this.toJsDate(flight.departureTime);
+          const convertedArrivalTime = this.toJsDate(flight.arrivalTime);
+          if (convertedDepatureTime) {
+            flight.departureTime = convertedDepatureTime;
+          }
+          if (convertedArrivalTime) {
+            flight.arrivalTime = convertedArrivalTime;
           }
         }
       });
@@ -291,6 +304,24 @@ export class ManageFlightsComponent implements OnInit {
 
     const pad = (n: number) => n.toString().padStart(2, '0');
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  toJsDate(value: any): Date | null {
+    if (!value) return null;
+
+    // Firestore Timestamp
+    if (typeof value.toDate === 'function') {
+      return value.toDate();
+    }
+
+    // Already a JS Date
+    if (value instanceof Date) {
+      return value;
+    }
+
+    // ISO string or number
+    const d = new Date(value);
+    return isNaN(d.getTime()) ? null : d;
   }
 
   updateDeparture(value: string) {
