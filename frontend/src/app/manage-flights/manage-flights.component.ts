@@ -65,7 +65,6 @@ export class ManageFlightsComponent implements OnInit {
           if (convertedArrivalTime) {
             flight.arrivalTime = convertedArrivalTime;
           }
-          console.log("Converted times for flight:", flight.id, flight.departureTime, flight.arrivalTime);
         }
       });
 
