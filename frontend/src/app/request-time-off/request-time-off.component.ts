@@ -6,9 +6,12 @@ import { StaffService } from '../services/staff.service';
 import { UserService } from '../services/user.service';
 import { Router } from '@angular/router';
 
+import { AdminNavbarComponent } from '../admin-navbar/admin-navbar.component';
+
 @Component({
   selector: 'app-request-time-off',
-  imports: [CommonModule, FormsModule],
+  standalone: true,
+  imports: [CommonModule, FormsModule, AdminNavbarComponent],
   templateUrl: './request-time-off.component.html',
   styleUrl: './request-time-off.component.css'
 })
@@ -54,13 +57,6 @@ export class RequestTimeOffComponent implements OnInit {
     });
   }
 
-  nav(page: string) {
-    this.router.navigate([`/${page}`]);
-  }
-
-  logout(): void {
-    this.router.navigate(['/']);
-  }
 
   async viewRequestDetails(request: any) {
     this.selectedRequest = request;

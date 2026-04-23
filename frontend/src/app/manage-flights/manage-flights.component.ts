@@ -8,12 +8,14 @@ import { UserService } from '../services/user.service';
 import { StaffService } from '../services/staff.service';
 import { VoucherService } from '../services/voucher.service';
 
+import { AdminNavbarComponent } from '../admin-navbar/admin-navbar.component';
+
 type NewFlight = Omit<Flight, 'id' | 'createdAt'>;
 
 @Component({
   selector: 'app-manage-flights',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, AdminNavbarComponent],
   templateUrl: './manage-flights.component.html',
   styleUrls: ['./manage-flights.component.css']
 })
@@ -271,13 +273,6 @@ export class ManageFlightsComponent implements OnInit {
     );
   }
 
-  nav(page: string) {
-    this.router.navigate([`/${page}`]);
-  }
-
-  logout() {
-    this.router.navigate(['/']);
-  }
 
   formatDate(value: any): string | null {
     if (!value) return null;
