@@ -8,7 +8,10 @@ import { UserService } from '../services/user.service';
 import { StaffService } from '../services/staff.service';
 import { VoucherService } from '../services/voucher.service';
 
+<<<<<<< HEAD
 import { AdminNavbarComponent } from '../admin-navbar/admin-navbar.component';
+=======
+>>>>>>> 4dce99b (Small date formatting fix for flights)
 
 type NewFlight = Omit<Flight, 'id' | 'createdAt'>;
 
