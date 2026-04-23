@@ -12,14 +12,14 @@ export const roleGuard: CanActivateFn = async (route, state) => {
   // 1. Check if user is authenticated via Firebase
   const authUser = await firstValueFrom(user(auth));
 
-  if (!authUser || !authUser.email) {
+  if (!authUser || !authUser.uid) {
     // Not logged in, redirect to login page
     return router.parseUrl('/');
   }
 
   // 2. Fetch the user configuration from Firestore to check roles
   try {
-    const dbUser = await userService.getUserByEmail(authUser.email);
+    const dbUser = await userService.getById(authUser.uid);
 
     if (dbUser && dbUser.role) {
       // 3. Check if the user's role is allowed for the requested route

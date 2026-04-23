@@ -107,10 +107,10 @@ export class LoginPageComponent {
 
       try {
         // Authenticate with Firebase Authentication
-        await signInWithEmailAndPassword(this.auth, email, password);
+        const authResult = await signInWithEmailAndPassword(this.auth, email, password);
 
         // Fetch user from Firestore to get their role
-        const user = await this.userService.getUserByEmail(email);
+        const user = await this.userService.getById(authResult.user.uid);
 
         if (user) {
           // Route based on role from the database
