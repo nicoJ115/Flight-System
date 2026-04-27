@@ -46,7 +46,8 @@ export class HomePageComponent implements OnInit {
     this.router.navigate(["/login"]);
   }
 
-  ngOnInit() {
+  async ngOnInit() {
+    await this.flightService.refreshCompletedStatuses();
     this.loadTopFlights();
   }
 
