@@ -223,12 +223,31 @@
             </fieldset>
 
             <fieldset>
-              <legend>Miles</legend>
+              <legend>Discounts</legend>
               <div class="row">
                 <label>
-                  Miles to Apply <small>(available: {{ currentUser?.milePoints | number }}) </small>
-                  <input type="number" min="0" step="100" [max]="currentUser?.milePoints"
-                    formControlName="milesApplied" />
+                  Miles to Apply
+                  <small>(available: {{ currentUser?.milePoints | number }})</small>
+                  <input
+                    type="number"
+                    min="0"
+                    step="100"
+                    [max]="currentUser?.milePoints"
+                    formControlName="milesApplied"
+                  />
+                </label>
+            
+                <label>
+                  Voucher
+                  <select formControlName="voucherId">
+                    <option value="">No voucher</option>
+                    <option
+                      *ngFor="let voucher of availableVouchers"
+                      [value]="voucher.id"
+                    >
+                      {{ voucher.code }} - ${{ voucher.amount }}
+                    </option>
+                  </select>
                 </label>
               </div>
             </fieldset>
@@ -295,7 +314,7 @@
             <p class="error" *ngIf="bookingError">{{ bookingError }}</p>
 
             <div class="actions">
-              <button type="submit" class="btn-primary" [disabled]="bookingLoading || bookingForm.invalid">
+              <button type="submit" class="btn btn-primary" [disabled]="bookingLoading || bookingForm.invalid">
                 {{ bookingLoading ? 'Confirming...' : 'Confirm Booking' }}
               </button>
             </div>

@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { Voucher } from '../models';
 import { VoucherService } from '../services/voucher.service';
 import { Auth } from '@angular/fire/auth';
+import { User } from '../models';
 
 @Component({
   selector: 'app-vouchers',
@@ -13,6 +14,7 @@ import { Auth } from '@angular/fire/auth';
   styleUrl: './vouchers.component.css'
 })
 export class VouchersComponent implements OnInit {
+  currentUser: User | null = null;
   private voucherService = inject(VoucherService);
   private auth = inject(Auth);
 
@@ -23,6 +25,7 @@ export class VouchersComponent implements OnInit {
   constructor(private router: Router) {}
 
   ngOnInit(): void {
+    this.currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
     const user = this.auth.currentUser;
 
     if (!user) {

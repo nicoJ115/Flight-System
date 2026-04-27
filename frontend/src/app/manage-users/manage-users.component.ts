@@ -5,12 +5,14 @@ import { FormsModule } from '@angular/forms';
 import { Router } from "@angular/router";
 import { User } from '../models';
 
+import { AdminNavbarComponent } from '../admin-navbar/admin-navbar.component';
+
 type NewUser = Omit<User, 'id' | 'createdAt'> & { password?: string };
 
 @Component({
   selector: 'app-manage-users',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, AdminNavbarComponent],
   templateUrl: './manage-users.component.html',
   styleUrl: './manage-users.component.css'
 })
@@ -162,13 +164,6 @@ export class ManageUsersComponent implements OnInit {
     this.newUser = this.getEmptyUser();
   }
 
-    logout() {
-    this.router.navigate(["/"]);
-  }
-
-    nav(page: string) {
-    this.router.navigate([`/${page}`]);
-  }
 
   formatRole(role: any): string {
     if (!role) return 'None';

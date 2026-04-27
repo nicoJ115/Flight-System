@@ -107,16 +107,27 @@ export class FlyerMilesComponent implements OnInit {
     return 'Member';
   }
 
+  logout(): void {
+    this.router.navigate(['/']);
+  }
+
   dashboard(): void {
     this.router.navigate(['/customer']);
   }
-  booking(): void {
+
+  corporateDashboard(): void {
+    this.router.navigate(['/customer/corporate-dashboard']);
+  }
+
+  booking():void{
     this.router.navigate(['/customer/bookings']);
   }
+
   flyerMiles(): void {
     this.router.navigate(['/customer/flyer-miles']);
   }
-  logout(): void {
-    this.router.navigate(['/']);
+
+  vouchers(): void {
+    this.router.navigate(['/customer/vouchers']);
   }
 }

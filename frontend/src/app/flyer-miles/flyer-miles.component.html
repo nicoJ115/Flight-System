@@ -1,13 +1,15 @@
 <nav class="top-navbar">
   <div class="nav-left">
-    <img src="/assets/Miner-Airlines.png" class="nav-logo" alt="MinerAirlines Logo" />
+    <img src="/assets/Miner-Airlines.png" class="nav-logo" alt="MinerAirlines Logo">
     <span class="nav-title">MinerAirlines</span>
   </div>
   <div class="flex-center gap-md">
     <button class="nav-link" (click)="dashboard()">Dashboard</button>
+    <button class="nav-link" (click)="vouchers()">Vouchers</button>
+    <button class="nav-link" (click)="corporateDashboard()">Corporate Travel</button>
     <button class="nav-link" (click)="booking()">Booking</button>
     <button class="nav-link" (click)="flyerMiles()">Flyer Miles</button>
-    <button class="btn btn-sm btn-danger" (click)="logout()">Logout</button>
+    <button class="btn btn-sm btn-danger" (click)="logout()">Log out</button>
   </div>
 </nav>
   
@@ -16,7 +18,7 @@
     <div class="container">
       
       <header class="card flex-between mb-lg flex-wrap gap-md">
-        <h2 class="text-secondary m-0">Flyer Miles</h2>
+        <h2 class="text-secondary m-0">{{ currentUser?.firstName || 'Customer' }}'s Flyer Miles</h2>
       </header>
 
       <!-- Loading -->

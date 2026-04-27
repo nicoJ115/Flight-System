@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FlightService } from '../services/flight.service';
 import { BookingService } from '../services/booking.service';
 import { UserService } from '../services/user.service';
+import { VoucherService } from '../services/voucher.service';
 import {
   FormArray,
   FormBuilder,
@@ -42,12 +43,16 @@ export class CustomerDashboardComponent implements OnInit {
   hasSearched = false;
   cheapestFlights: any[] = [];
 
+  availableVouchers: any[] = [];
+  selectedVoucher: any | null = null;
+
   constructor(
     private router: Router,
     private fb: FormBuilder,
     private flightService: FlightService,
     private bookingService: BookingService,   // <-- add this
-    private userService: UserService          // <-- add this
+    private userService: UserService,          // <-- add this
+    private voucherService: VoucherService
   ) {}
 
   ngOnInit(): void {
@@ -66,6 +71,7 @@ export class CustomerDashboardComponent implements OnInit {
     this.setTripType('oneway');
 
     this.currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+    this.loadVouchers();
     this.loadCheapestFlights();
   }
 
@@ -338,7 +344,7 @@ export class CustomerDashboardComponent implements OnInit {
   }
 
   get bookingTotal(): number {
-    return Math.max(0, this.selectedFlight!.price + this.baggageFees - this.milesDiscount);
+    return Math.max(0, this.selectedFlight!.price + this.baggageFees - this.milesDiscount - this.voucherDiscount);
   }
 
   get specialServiceControls() {
@@ -362,6 +368,7 @@ export class CustomerDashboardComponent implements OnInit {
     this.bookingForm = this.fb.group({
       seatNumber:   ['', Validators.required],
       milesApplied: [0],
+      voucherId: [''],
       useSavedCard: [true],
       baggageInfo: this.fb.group({
         checkedBags:  [0],
@@ -369,10 +376,16 @@ export class CustomerDashboardComponent implements OnInit {
       }),
       specialServices: this.fb.array([]),
     });
+
+    this.bookingForm.get('voucherId')?.valueChanges.subscribe((voucherId) => {
+      this.selectedVoucher =
+        this.availableVouchers.find(v => v.id === voucherId) || null;
+    });
   }
 
   cancelBooking(): void {
     this.selectedFlight = null;
+    this.selectedVoucher = null;
     this.bookingError = '';
   }
 
@@ -407,6 +420,11 @@ export class CustomerDashboardComponent implements OnInit {
       milesEarned:  milesEarned,
       totalPrice:   this.bookingTotal,
       status:       'confirmed',
+
+      voucherId: this.selectedVoucher?.id ?? null,
+      voucherCode: this.selectedVoucher?.code ?? null,
+      voucherAmountApplied: this.voucherDiscount,    
+      
       baggageInfo: {
         checkedBags:  raw.baggageInfo.checkedBags,
         fees:         this.baggageFees,
@@ -416,14 +434,28 @@ export class CustomerDashboardComponent implements OnInit {
       },
       specialServices: raw.specialServices,
       createdAt: new Date(),
-    };
+    }as any;
     console.log(payload)
 
     try {
-      await this.bookingService.create(payload);
-      this.flightService.update(this.selectedFlight.flightNumber, { availableSeats: this.selectedFlight.availableSeats - 1 });
+      const bookingId = await this.bookingService.create(payload);
+    
+      if (this.selectedVoucher?.id) {
+        await this.voucherService.redeemVoucher(
+          this.selectedVoucher.id,
+          bookingId
+        );
+      }
+    
+      await this.flightService.update(this.selectedFlight.flightNumber, {
+        availableSeats: this.selectedFlight.availableSeats - 1,
+      });
+    
       this.selectedFlight = null;
+      this.selectedVoucher = null;
       this.bookingLoading = false;
+    
+      this.loadVouchers(); // refresh list
     } catch (err: any) {
       this.bookingError = err.message ?? 'Booking failed. Please try again.';
       this.bookingLoading = false;
@@ -441,6 +473,40 @@ export class CustomerDashboardComponent implements OnInit {
     }
   
     return seats;
+  }
+
+  loadVouchers(): void {
+    if (!this.currentUser?.id) return;
+  
+    this.voucherService.getActiveByCustomer(this.currentUser.id).subscribe({
+      next: (vouchers: any[]) => {
+        const now = new Date();
+  
+        this.availableVouchers = vouchers.filter(v => {
+          if (v.status !== 'active') return false;
+          if (v.redeemedAt) return false;
+          if (!v.expiresAt) return true;
+  
+          const expiry = new Date(v.expiresAt);
+          return isNaN(expiry.getTime()) || expiry > now;
+        });
+      },
+      error: (err) => {
+        console.error('Failed to load vouchers', err);
+      }
+    });
+  }
+
+  get voucherDiscount(): number {
+    if (!this.selectedVoucher) return 0;
+  
+    const subtotal =
+      this.selectedFlight!.price + this.baggageFees - this.milesDiscount;
+  
+    return Math.min(
+      this.selectedVoucher.amount || 0,
+      Math.max(0, subtotal)
+    );
   }
 
 }

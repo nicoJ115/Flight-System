@@ -162,11 +162,15 @@ export class CorporateDashboardComponent implements OnInit {
     this.router.navigate(['/customer/corporate-dashboard']);
   }
 
-  booking(): void {
+  booking():void{
     this.router.navigate(['/customer/bookings']);
   }
 
   flyerMiles(): void {
     this.router.navigate(['/customer/flyer-miles']);
+  }
+
+  vouchers(): void {
+    this.router.navigate(['/customer/vouchers']);
   }
 }
