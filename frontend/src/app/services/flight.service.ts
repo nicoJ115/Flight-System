@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Firestore, collection, doc, addDoc, updateDoc, deleteDoc, collectionData, query, where, getDoc } from '@angular/fire/firestore';
 import { Flight } from '../models';
-import { from, Observable, switchMap } from 'rxjs';
+import { from, Observable, switchMap, firstValueFrom } from 'rxjs';
 
 
 @Injectable({ providedIn: 'root' })
@@ -48,6 +48,7 @@ export class FlightService {
   async delete(id: string): Promise<void> {
     await deleteDoc(doc(this.firestore, 'flights', id));
   }
+
   getLaterFlights(flightId: string): Observable<Flight[]> {
     return from(getDoc(doc(this.firestore, 'flights', flightId))).pipe(
       switchMap((snapshot) => {
@@ -64,6 +65,30 @@ export class FlightService {
         return collectionData(q, { idField: 'id' }) as Observable<Flight[]>;
       })
     );
+  }
+
+  async markCompletedIfArrived(flights: Flight[]): Promise<void> {
+    const now = new Date();
+
+    for (const flight of flights) {
+      const arrivalTime = new Date(flight.arrivalTime);
+
+      if (
+        (flight.status === 'scheduled' || flight.status === 'delayed') &&
+        arrivalTime < now &&
+        flight.id
+      ) {
+        await this.update(flight.id, { status: 'completed' });
+      }
+    }
+  }
+
+  async refreshCompletedStatuses(): Promise<void> {
+    const scheduledFlights = await firstValueFrom(this.getByStatus('scheduled'));
+    await this.markCompletedIfArrived(scheduledFlights);
+
+    const delayedFlights = await firstValueFrom(this.getByStatus('delayed'));
+    await this.markCompletedIfArrived(delayedFlights);
   }
 
 
