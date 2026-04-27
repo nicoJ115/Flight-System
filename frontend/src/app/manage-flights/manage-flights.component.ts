@@ -55,8 +55,7 @@ export class ManageFlightsComponent implements OnInit {
             flight.layovers = [];
           }
         }
-
-        if(flight.departureTime && flight.arrivalTime) {
+        if(flight.createdAt) {
           const convertedDepatureTime = this.toJsDate(flight.departureTime);
           const convertedArrivalTime = this.toJsDate(flight.arrivalTime);
           if (convertedDepatureTime) {
@@ -65,7 +64,6 @@ export class ManageFlightsComponent implements OnInit {
           if (convertedArrivalTime) {
             flight.arrivalTime = convertedArrivalTime;
           }
-          console.log("Converted times for flight:", flight.id, flight.departureTime, flight.arrivalTime);
         }
       });
 
