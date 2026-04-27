@@ -55,7 +55,8 @@ export class ManageFlightsComponent implements OnInit {
             flight.layovers = [];
           }
         }
-        if(flight.createdAt) {
+
+        if(flight.departureTime && flight.arrivalTime) {
           const convertedDepatureTime = this.toJsDate(flight.departureTime);
           const convertedArrivalTime = this.toJsDate(flight.arrivalTime);
           if (convertedDepatureTime) {
