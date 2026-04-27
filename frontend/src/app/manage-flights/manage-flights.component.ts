@@ -8,10 +8,7 @@ import { UserService } from '../services/user.service';
 import { StaffService } from '../services/staff.service';
 import { VoucherService } from '../services/voucher.service';
 
-<<<<<<< HEAD
 import { AdminNavbarComponent } from '../admin-navbar/admin-navbar.component';
-=======
->>>>>>> 4dce99b (Small date formatting fix for flights)
 
 type NewFlight = Omit<Flight, 'id' | 'createdAt'>;
 
@@ -58,8 +55,7 @@ export class ManageFlightsComponent implements OnInit {
             flight.layovers = [];
           }
         }
-
-        if(flight.departureTime && flight.arrivalTime) {
+        if(flight.createdAt) {
           const convertedDepatureTime = this.toJsDate(flight.departureTime);
           const convertedArrivalTime = this.toJsDate(flight.arrivalTime);
           if (convertedDepatureTime) {
@@ -68,7 +64,6 @@ export class ManageFlightsComponent implements OnInit {
           if (convertedArrivalTime) {
             flight.arrivalTime = convertedArrivalTime;
           }
-          console.log("Converted times for flight:", flight.id, flight.departureTime, flight.arrivalTime);
         }
       });
 
