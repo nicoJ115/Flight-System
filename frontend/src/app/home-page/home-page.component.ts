@@ -21,6 +21,7 @@ export class HomePageComponent implements OnInit {
   flights: Flight[] = [];
   topFlights: Flight[] = [];
   hasSearched: boolean = false;
+  allScheduledFlights: Flight[] = [];
 
   private router = inject(Router);
   private flightService = inject(FlightService);
@@ -47,16 +48,42 @@ export class HomePageComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.loadTopFlights();
+    this.flightService.getByStatus("scheduled").subscribe((res) => {
+      const now = new Date();
+      
+      this.allScheduledFlights = res.map((f) => {
+        // Convert Firebase Timestamp to JS Date for Angular DatePipe
+        if ((f.departureTime as any)?.toDate) {
+          f.departureTime = (f.departureTime as any).toDate();
+        } else if ((f.departureTime as any)?.seconds) {
+          f.departureTime = new Date((f.departureTime as any).seconds * 1000);
+        } else {
+          f.departureTime = new Date(f.departureTime);
+        }
+        return f;
+      }).filter((f) => {
+        return f.availableSeats > 0 && f.departureTime > now;
+      });
+      
+      this.loadTopFlights();
+      
+      // If the user already searched, re-apply the filter when data updates
+      if (this.hasSearched) {
+        if (this.searchForm.valid && (this.searchForm.value.origin || this.searchForm.value.destination)) {
+          this.applySearchFilter();
+        } else {
+          // They clicked "View All"
+          this.flights = this.allScheduledFlights;
+        }
+      }
+    });
   }
 
   loadTopFlights() {
-    this.flightService.getAll().subscribe((res) => {
-      this.topFlights = res
-        .filter((f) => f.status === "scheduled" && f.availableSeats > 0)
-        .sort((a, b) => a.price - b.price)
-        .slice(0, 3);
-    });
+    this.topFlights = this.allScheduledFlights
+      .filter((f) => f.availableSeats > 0)
+      .sort((a, b) => a.price - b.price)
+      .slice(0, 3);
   }
 
   clearSearch() {
@@ -73,29 +100,29 @@ export class HomePageComponent implements OnInit {
   onSearch() {
     if (this.searchForm.valid) {
       this.hasSearched = true;
-      const origin = (this.searchForm.value.origin || "").trim().toLowerCase();
-      const destination = (this.searchForm.value.destination || "")
-        .trim()
-        .toLowerCase();
-      this.flightService.getAll().subscribe((res) => {
-        this.flights = res.filter((f) => {
-          if (f.status !== "scheduled") return false;
-          const matchOrigin = origin
-            ? (f.origin || "").trim().toLowerCase().includes(origin)
-            : true;
-          const matchDest = destination
-            ? (f.destination || "").trim().toLowerCase().includes(destination)
-            : true;
-          return matchOrigin && matchDest;
-        });
-      });
+      this.applySearchFilter();
     }
+  }
+
+  applySearchFilter() {
+    const origin = (this.searchForm.value.origin || "").trim().toLowerCase();
+    const destination = (this.searchForm.value.destination || "")
+      .trim()
+      .toLowerCase();
+      
+    this.flights = this.allScheduledFlights.filter((f) => {
+      const matchOrigin = origin
+        ? (f.origin || "").trim().toLowerCase().includes(origin)
+        : true;
+      const matchDest = destination
+        ? (f.destination || "").trim().toLowerCase().includes(destination)
+        : true;
+      return matchOrigin && matchDest;
+    });
   }
 
   viewAllFlights() {
     this.hasSearched = true;
-    this.flightService.getAll().subscribe((res) => {
-      this.flights = res.filter((f) => f.status === "scheduled");
-    });
+    this.flights = this.allScheduledFlights;
   }
 }
