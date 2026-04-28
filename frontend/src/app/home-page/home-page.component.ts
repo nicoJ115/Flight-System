@@ -54,7 +54,8 @@ export class HomePageComponent implements OnInit {
   ngOnInit() {
     this.flightService.getByStatus("scheduled").subscribe((res) => {
       const now = new Date();
-      
+      this.flightService.refreshCompletedStatuses();
+
       this.allScheduledFlights = res.map((f) => {
         // Convert Firebase Timestamp to JS Date for Angular DatePipe
         if ((f.departureTime as any)?.toDate) {
@@ -82,6 +83,7 @@ export class HomePageComponent implements OnInit {
       }
     });
   }
+
 
   loadTopFlights() {
     this.topFlights = this.allScheduledFlights
