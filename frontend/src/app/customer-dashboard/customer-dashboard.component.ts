@@ -32,11 +32,14 @@ export class CustomerDashboardComponent implements OnInit {
   loading = false;
   error: string | null = null;
   results: any[] = [];
+  currentPage = 1;
+  pageSize = 5;
   seatOptions: string[] = [];
   selectedFlight: any | null = null;
   bookingForm!: FormGroup;
   bookingLoading = false;
   bookingError = '';
+  showSeatMap = false;
 
   form!: FormGroup;
   currentUser: any;
@@ -396,6 +399,22 @@ export class CustomerDashboardComponent implements OnInit {
 
   removeSpecialService(i: number): void {
     (this.bookingForm.get('specialServices') as FormArray).removeAt(i);
+  }
+
+  selectSeat(seat: string): void {
+    this.bookingForm.patchValue({
+      seatNumber: seat
+    });
+  
+    this.bookingForm.get('seatNumber')?.markAsTouched();
+  }
+
+  openSeatMap(): void {
+    this.showSeatMap = true;
+  }
+  
+  closeSeatMap(): void {
+    this.showSeatMap = false;
   }
 
   async submitBooking(): Promise<void> {

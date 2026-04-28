@@ -196,16 +196,36 @@
 
           <form [formGroup]="bookingForm" (ngSubmit)="submitBooking()">
 
-            <div class="row">
-              <label>
-                Seat Number
-                <select formControlName="seatNumber">
-                  <option value="">Select a seat</option>
-                  <option *ngFor="let seat of seatOptions" [value]="seat">
+            <div class="seat-map-section">
+              <label>Seat Number   </label>
+            
+              <button type="button" class="btn btn-outline" (click)="openSeatMap()">
+                {{ bookingForm.value.seatNumber ? 'Change Seat' : 'Choose Seat' }}
+              </button>
+            
+              <p class="hint" *ngIf="bookingForm.value.seatNumber">
+                Selected seat: {{ bookingForm.value.seatNumber }}
+              </p>
+            </div>
+            
+            <div class="modal-backdrop" *ngIf="showSeatMap" (click)="closeSeatMap()">
+              <div class="modal-content seat-map-modal" (click)="$event.stopPropagation()">
+                <div class="flex-between mb-md">
+                  <h3 class="text-secondary m-0"> Choose Your Seat</h3>
+                  <button type="button" class="btn btn-sm btn-danger" (click)="closeSeatMap()">Close</button>
+                </div>
+            
+                <div class="seat-map">
+                  <button
+                    type="button"
+                    class="seat"
+                    *ngFor="let seat of seatOptions"
+                    [class.selected]="bookingForm.value.seatNumber === seat"
+                    (click)="selectSeat(seat)">
                     {{ seat }}
-                  </option>
-                </select>
-              </label>
+                  </button>
+                </div>
+              </div>
             </div>
 
             <fieldset>
