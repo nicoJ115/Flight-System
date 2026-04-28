@@ -235,6 +235,8 @@ export class ManageFlightsComponent implements OnInit {
     }
 
     this.closeModal();
+    confirm('Flight ' + flightId + ' saved successfully.' );
+
   }
 
   editFlight(flight: any) {
@@ -262,6 +264,7 @@ export class ManageFlightsComponent implements OnInit {
       layovers: flight.layovers ? [...flight.layovers] : [],
       crew: flight.crew ? [...flight.crew] : []
     };
+
 
     this.showModal = true;
   }
