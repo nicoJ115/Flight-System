@@ -35,9 +35,8 @@
             <span class="date-number">{{ day?.date }}</span>
             <div class="assignment-chip" *ngFor="let a of day?.assignments">
               <span class="flight-num">{{ a.flightNumber }}</span>
-              <span class="role-badge {{ a.role }}">{{
-                a.role | titlecase
-                }}</span>
+              <span class="role-badge {{ a.role }}">{{ a.role | titlecase }}</span>
+              <span class="flight-time">Depart {{ a.departureTime | date: 'h:mm a' }} - Arrival {{ a.arrivalTime | date: 'h:mm a' }}</span>
             </div>
           </div>
         </div>
