@@ -447,7 +447,7 @@ export class CustomerDashboardComponent implements OnInit {
         );
       }
     
-      await this.flightService.update(this.selectedFlight.flightNumber, {
+      await this.flightService.update(this.selectedFlight.id, {
         availableSeats: this.selectedFlight.availableSeats - 1,
       });
     
