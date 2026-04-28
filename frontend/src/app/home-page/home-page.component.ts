@@ -48,6 +48,7 @@ export class HomePageComponent implements OnInit {
   }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
   ngOnInit() {
     this.flightService.getByStatus("scheduled").subscribe((res) => {
       const now = new Date();
@@ -80,6 +81,8 @@ export class HomePageComponent implements OnInit {
       }
     });
 =======
+=======
+>>>>>>> bc77e3d3f345ba5ad4f413edea780b4a360a6f41
   async ngOnInit() {
     await this.flightService.refreshCompletedStatuses();
     this.loadTopFlights();
