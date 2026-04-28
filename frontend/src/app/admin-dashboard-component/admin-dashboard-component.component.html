@@ -117,7 +117,7 @@
           <div class="chart">
             <div *ngFor="let flight of revenueKeys" class="bar-container">
               <div class="bar" [style.height]="(revenueData[flight] / displayMaxRevenue * 100) + '%'">
-                <span class="value">{{ revenueData[flight] | currency }}</span>
+                <span class="bar-value">{{ revenueData[flight] | currency }}</span>
               </div>
               <span class="label">{{ flight }}</span>
             </div>
@@ -127,6 +127,60 @@
 
       <div class="card" *ngIf="revenueKeys.length === 0">
         <p class="text-muted text-center m-0">No revenue data found.</p>
+
+
+
+                <div class="flex-between flex-wrap gap-md mb-md">
+          <h2 class="text-secondary m-0">
+            Revenue by Flight —
+            {{ viewMode === 'monthly'
+            ? monthNames[selectedMonth - 1] + ' ' + selectedYear
+            : 'Year ' + selectedYear }}
+          </h2>
+
+          <!-- Controls Row -->
+          <div class="flex-center gap-sm flex-wrap">
+            <div class="btn-group">
+              <button class="btn" [class.btn-primary]="viewMode === 'monthly'"
+                [class.btn-outline]="viewMode !== 'monthly'"
+                (click)="viewMode = 'monthly'; calculateRevenue()">Monthly</button>
+              <button class="btn" [class.btn-primary]="viewMode === 'yearly'"
+                [class.btn-outline]="viewMode !== 'yearly'"
+                (click)="viewMode = 'yearly'; calculateRevenue()">Yearly</button>
+            </div>
+
+            <div class="flex-center gap-sm">
+              <select class="form-control" style="width: auto" [(ngModel)]="selectedYear" (change)="calculateRevenue()">
+                <option *ngFor="let y of [2024, 2025, 2026]" [value]="y">{{ y }}</option>
+              </select>
+
+              <select class="form-control" style="width: auto" *ngIf="viewMode === 'monthly'"
+                [(ngModel)]="selectedMonth" (change)="calculateRevenue()">
+                <option *ngFor="let m of monthNames; let i = index" [value]="i + 1">{{ m }}</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-container">
+          <!-- Y Axis -->
+          <div class="y-axis">
+            <div *ngFor="let tick of yAxisTicks" class="y-tick">
+              {{ tick | currency:'USD':'symbol':'1.0-0' }}
+            </div>
+          </div>
+
+          <!-- Chart Bars -->
+          <div class="chart">
+            <div *ngFor="let flight of revenueKeys" class="bar-container">
+              <div class="bar" [style.height]="(revenueData[flight] / displayMaxRevenue * 100) + '%'">
+                <span class="bar-value">{{ revenueData[flight] | currency }}</span>
+              </div>
+              <span class="label">{{ flight }}</span>
+            </div>
+          </div>
+        </div>
+
       </div>
     </div>
   </main>
