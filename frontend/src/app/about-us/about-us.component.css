@@ -1,0 +1,172 @@
+.about-container {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: #333;
+  line-height: 1.6;
+}
+
+/* Hero styling with a placeholder for a great background image */
+.hero-section {
+  background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), 
+              url('/assets/airplane-wing.jpg') no-repeat center/cover;
+  height: 400px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: white;
+}
+
+.hero-content h1 {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+/* Grid layout for the info cards */
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 2rem;
+  padding: 4rem 10%;
+  background-color: #f9f9f9;
+}
+
+.info-card {
+  background: white;
+  padding: 2rem;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  transition: transform 0.3s ease;
+}
+
+.info-card:hover {
+  transform: translateY(-5px);
+}
+
+.info-card h3 {
+  color: #002D62; /* Example: Deep Blue */
+  margin-bottom: 1rem;
+}
+
+.cta-section {
+  text-align: center;
+  padding: 4rem 0;
+}
+
+/* Matching your existing button style if needed */
+.btn-primary {
+  padding: 12px 24px;
+  background-color: #FF8200; /* Example: Miner Orange */
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.team-section {
+  padding: 4rem 10%;
+  text-align: center;
+  background-color: #ffffff;
+}
+
+.section-title {
+  font-size: 2.5rem;
+  margin-bottom: 3rem;
+  color: #002D62;
+}
+
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 2.5rem;
+}
+
+.team-card {
+  text-align: center;
+}
+
+.member-image img {
+  width: 180px;
+  height: 180px;
+  border-radius: 50%; /* Makes the photos circular */
+  object-fit: cover;
+  margin-bottom: 1.5rem;
+  border: 4px solid #f0f0f0;
+}
+
+.member-info h4 {
+  margin: 0.5rem 0;
+  font-size: 1.25rem;
+}
+
+.role {
+  color: #FF8200; /* Matching the MinerAirlines orange */
+  font-weight: bold;
+  text-transform: uppercase;
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.bio {
+  font-size: 0.95rem;
+  color: #666;
+}
+
+.group-photo-section {
+  padding: 4rem 10% 2rem 10%;
+  background-color: #ffffff;
+}
+
+.group-container {
+  max-width: 1000px;
+  max-height: fit-content;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.group-image-wrapper {
+  max-width: 600px; 
+  max-height: 600px;
+  margin: 0 auto;  
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  margin-bottom: 2rem;
+}
+
+.group-image-wrapper img {
+  width: 100%;
+  display: block;
+  transition: transform 0.5s ease;
+}
+
+.group-image-wrapper:hover img {
+  transform: scale(1.02); /* Subtle zoom effect */
+}
+
+.group-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(transparent, rgba(0, 45, 98, 0.8));
+  padding: 40px 20px 20px;
+  color: white;
+  text-align: left;
+}
+
+.group-overlay h3 {
+  margin: 0;
+  font-size: 1.8rem;
+}
+
+.group-description {
+  font-size: 1.2rem;
+  font-style: italic;
+  color: #555;
+  max-width: 800px;
+  margin: 0 auto;
+}

@@ -14,10 +14,12 @@ import { BookingsComponent } from './bookings/bookings.component';
 import { FlyerMilesComponent } from './flyer-miles/flyer-miles.component';
 import { CorporateDashboardComponent } from './corporate-dashboard/corporate-dashboard.component';
 import { VouchersComponent } from './vouchers/vouchers.component';
+import { AboutUsComponent } from './about-us/about-us.component';
 
 export const routes: Routes = [
     { path: '', component: HomePageComponent },
     { path: 'login', component: LoginPageComponent },
+    { path: 'about-us',component: AboutUsComponent},
     { 
       path: 'customer', 
       component: CustomerDashboardComponent,

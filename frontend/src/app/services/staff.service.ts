@@ -6,7 +6,7 @@ import { Observable } from 'rxjs';
 @Injectable({ providedIn: 'root' })
 export class StaffService {
   private firestore = inject(Firestore);
-  private assignmentsCol = collection(this.firestore, 'staffAssignments');
+  private assignmentsCol = collection(this.firestore, 'StaffAssignment');
   private timeOffCol = collection(this.firestore, 'TimeOffRequest');
 
   getTimeOff(): Observable<TimeOffRequest[]> {
@@ -19,6 +19,7 @@ export class StaffService {
   }
 
   getAssignmentsByStaff(staffId: string): Observable<StaffAssignment[]> {
+    // console.log(this.assignmentsCol)
     const q = query(this.assignmentsCol, where('staffId', '==', staffId));
     return collectionData(q, { idField: 'id' }) as Observable<StaffAssignment[]>;
   }
@@ -74,5 +75,7 @@ export class StaffService {
       createdAt: new Date().toISOString()
     });
   }
+
+
 
 }

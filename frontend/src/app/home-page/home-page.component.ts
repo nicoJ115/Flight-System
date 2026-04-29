@@ -47,6 +47,10 @@ export class HomePageComponent implements OnInit {
     this.router.navigate(["/login"]);
   }
 
+  navToAboutMe() {
+    this.router.navigate(["/about-us"]);
+  }
+
   ngOnInit() {
     this.flightService.getByStatus("scheduled").subscribe((res) => {
       const now = new Date();
