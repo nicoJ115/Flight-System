@@ -47,7 +47,6 @@ export class HomePageComponent implements OnInit {
     this.router.navigate(["/login"]);
   }
 
-<<<<<<< HEAD
   ngOnInit() {
     this.flightService.getByStatus("scheduled").subscribe((res) => {
       const now = new Date();
@@ -79,11 +78,6 @@ export class HomePageComponent implements OnInit {
         }
       }
     });
-=======
-  async ngOnInit() {
-    await this.flightService.refreshCompletedStatuses();
-    this.loadTopFlights();
->>>>>>> 039d9d9 (Fixed admin update issues and added auto-refresh for completed flight statuses on the home page.)
   }
 
 
