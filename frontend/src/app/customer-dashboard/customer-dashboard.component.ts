@@ -32,11 +32,14 @@ export class CustomerDashboardComponent implements OnInit {
   loading = false;
   error: string | null = null;
   results: any[] = [];
+  currentPage = 1;
+  pageSize = 10;
   seatOptions: string[] = [];
   selectedFlight: any | null = null;
   bookingForm!: FormGroup;
   bookingLoading = false;
   bookingError = '';
+  showSeatMap = false;
 
   form!: FormGroup;
   currentUser: any;
@@ -303,6 +306,7 @@ export class CustomerDashboardComponent implements OnInit {
             }));
         }
   
+        this.currentPage = 1;
         this.loading = false;
   
         if (!this.results.length) {
@@ -398,6 +402,22 @@ export class CustomerDashboardComponent implements OnInit {
     (this.bookingForm.get('specialServices') as FormArray).removeAt(i);
   }
 
+  selectSeat(seat: string): void {
+    this.bookingForm.patchValue({
+      seatNumber: seat
+    });
+  
+    this.bookingForm.get('seatNumber')?.markAsTouched();
+  }
+
+  openSeatMap(): void {
+    this.showSeatMap = true;
+  }
+  
+  closeSeatMap(): void {
+    this.showSeatMap = false;
+  }
+
   async submitBooking(): Promise<void> {
     console.log('selectedFlight:', this.selectedFlight);  
     if (!this.selectedFlight) return;
@@ -447,7 +467,7 @@ export class CustomerDashboardComponent implements OnInit {
         );
       }
     
-      await this.flightService.update(this.selectedFlight.flightNumber, {
+      await this.flightService.update(this.selectedFlight.id, {
         availableSeats: this.selectedFlight.availableSeats - 1,
       });
     
@@ -507,6 +527,28 @@ export class CustomerDashboardComponent implements OnInit {
       this.selectedVoucher.amount || 0,
       Math.max(0, subtotal)
     );
+  }
+
+  get paginatedResults(): any[] {
+    const start = (this.currentPage - 1) * this.pageSize;
+    return this.results.slice(start, start + this.pageSize);
+  }
+  
+  get totalPages(): number {
+    return Math.ceil(this.results.length / this.pageSize);
+  }
+  
+  goToPage(page: number): void {
+    if (page < 1 || page > this.totalPages) return;
+    this.currentPage = page;
+  }
+  
+  nextPage(): void {
+    this.goToPage(this.currentPage + 1);
+  }
+  
+  previousPage(): void {
+    this.goToPage(this.currentPage - 1);
   }
 
 }

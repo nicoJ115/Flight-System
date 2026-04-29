@@ -58,7 +58,7 @@ export class VoucherService {
         customerId: booking.customerId,
         flightId: booking.flightId,
         code: this.generateVoucherCode(flightId, booking.customerId),
-        amount: booking.totalPrice,
+        amount: booking.totalPrice / 2,
         status: 'active',
         reason: 'flight_cancelled',
         issuedAt: new Date(),
