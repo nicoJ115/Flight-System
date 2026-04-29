@@ -1,0 +1,93 @@
+<nav class="top-navbar">
+  <a class="nav-left" href="/" style="text-decoration: none; cursor: pointer">
+    <img
+      src="/assets/Miner-Airlines.png"
+      class="nav-logo"
+      alt="MinerAirlines Logo"
+    />
+    <span class="nav-title">MinerAirlines</span>
+  </a>
+
+  <div class="nav-right flex-center gap-sm">
+    <button class="btn btn-secondary" (click)="navToLogin()">
+      Login / Sign Up
+    </button>
+    <button class="btn btn-secondary" (click)="navToHomePage()">
+      Home Page
+    </button>
+  </div>
+</nav>
+
+
+<div class="about-container">
+
+ <section class="team-section">
+    <br>
+
+    <section class="group-photo-section">
+            <div class="group-container">
+                <div class="group-image-wrapper">
+                <img [src]="groupPhoto" alt="MinerAirlines Team Group Photo">
+                <div class="group-overlay">
+                    <h3>The Faces Behind MinerAirlines</h3>
+                </div>
+                </div>
+                <p class="group-description">
+                Beyond the cockpits and terminals, we are a family dedicated to redefining the travel experience. 
+                Four perspectives, one shared mission: to keep you moving.
+                </p>
+            </div>
+    </section>
+  </section>
+
+    <section class="team-section">
+    <h2 class="section-title">Meet Our Team</h2>
+    <div class="team-grid">
+        <div class="team-card" *ngFor="let member of teamMembers">
+        <div class="member-image">
+            <img [src]="member.image" [alt]="member.name">
+        </div>
+        <div class="member-info">
+            <h4>{{ member.name }}</h4>
+            <p class="role">{{ member.role }}</p>
+            <p class="bio">{{ member.bio }}</p>
+        </div>
+        </div>
+    </div>
+    </section>
+
+  
+  <section class="hero-section">
+    <div class="hero-content">
+      <h1>Elevating Your Journey</h1>
+      <p>From the heart of the desert from the greatest university in the city of El Paso. Come a new and amazing airlight system to help
+        you plan the vacations of your dreams. MinerAirlines is committed to getting you there with  any accomidations you will need. 
+        We want to make sure you you wont ever want to plan with anyone else again.</p>
+    </div>
+  </section>
+
+  <section class="info-grid">
+    <div class="info-card">
+      <h3>Our Story</h3>
+      <p>Founded with a pickaxe and a dream, The ideas for this great site was given to us by our professor who inspired us to build a site to help out our fellow El Pasoians.
+         MinerAirlines started as a small regional carrier. Today, we bridge the gap between hard work and high altitudes.</p>
+    </div>
+
+    <div class="info-card">
+      <h3>The Fleet</h3>
+      <p>Our planes aren't just machines; they're modern marvels that we ensure each fligt feel like a vacations in it self.
+         We maintain a state-of-the-art fleet engineered for safety, speed, and comfort. With a system to keep each of our crew and passager safe and happy</p>
+    </div>
+
+    <div class="info-card">
+      <h3>Community First</h3>
+      <p>We're more than an airline. We’re a neighbor, friends, and family . MinerAirlines proudly supports local initiatives and sustainable aviation fuel research.</p>
+    </div>
+  </section>
+
+  <div class="cta-section">
+    <h2>Ready to take flight?</h2>
+    <button class="btn btn-primary" (click)="navToHomePage()">Book Your Adventure</button>
+  </div>
+</div>
+
