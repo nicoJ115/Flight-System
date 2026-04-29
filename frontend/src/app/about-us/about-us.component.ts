@@ -15,7 +15,7 @@ import {
   styleUrl: './about-us.component.css'
 })
 export class AboutUsComponent {
-  groupPhoto = 'assets/scream.jpg';
+  groupPhoto = 'assets/AgileTeam3.jpeg';
 
   teamMembers = [
     {
@@ -38,9 +38,9 @@ export class AboutUsComponent {
     },
     {
       name: 'Cruz, Julian I',
-      role: 'Fleet Manager',
-      bio: 'Keeping our modern aircraft in peak performance daily.',
-      image: 'assets/snorlax.jpg'
+      role: 'Customer Lead',
+      bio: "I am a senior earning his Bachelor's Degree in Computer Science. My hobbies include keeping up with current movie releases, video games, and puzzles. ",
+      image: 'assets/Julian.jpeg'
     }
   ];
 
