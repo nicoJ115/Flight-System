@@ -92,6 +92,7 @@ export class RequestTimeOffComponent implements OnInit {
   }
 
   async rejectRequest() {
+    console.log("Rejecting request:", this.selectedRequest);
     if (!this.selectedRequest) return;
 
     await this.staffService.reviewTimeOff(

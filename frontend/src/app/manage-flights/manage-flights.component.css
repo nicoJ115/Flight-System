@@ -19,3 +19,49 @@
 .text-center { text-align: center !important; }
 .w-100 { width: 100% !important; }
 .size-sm { font-size: 0.85rem !important; }
+
+.table {
+  width: 100%;
+  table-layout: fixed;
+  font-size: 0.9rem;
+}
+
+.table th,
+.table td {
+  padding: var(--spacing-sm) 10px;
+  white-space: normal;
+  vertical-align: middle;
+}
+
+.table th {
+  font-size: 0.9rem;
+}
+
+.table td {
+  font-size: 0.95rem;
+}
+
+.table .btn {
+  padding: 5px 8px;
+  font-size: 0.8rem;
+}
+
+.container-lg {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--spacing-md);
+}
+
+.link-button {
+  background: none;
+  border: none;
+  color: var(--primary);
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+}
+
+.link-button:hover {
+  color: var(--primary-hover);
+}

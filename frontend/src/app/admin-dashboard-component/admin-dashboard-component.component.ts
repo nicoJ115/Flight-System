@@ -53,6 +53,9 @@ export class AdminDashboardComponentComponent implements OnInit {
   uniqueRoutes: number = 0;
   flights: Flight[] = [];
   currentUser: User | null = null;
+  topLimit: number = 10;
+  topLimitOptions: number[] = [10, 25, 50, 0]; // 0 = All
+  displayedRevenueKeys: string[] = [];
 
 
   constructor(private router: Router, private bookingService: BookingService, private staffService: StaffService, private userService: UserService, private flightService: FlightService) { }
@@ -137,6 +140,16 @@ export class AdminDashboardComponentComponent implements OnInit {
     this.yAxisTicks = this.yAxisTicks.map(v => Math.round(v));
     this.revenueKeys = Object.keys(this.revenueData).sort((a, b) => this.revenueData[b] - this.revenueData[a]);
 
+    this.updateDisplayedRevenueKeys();
+
+  }
+
+  updateDisplayedRevenueKeys() {
+    if (this.topLimit === 0) {
+      this.displayedRevenueKeys = this.revenueKeys;
+    } else {
+      this.displayedRevenueKeys = this.revenueKeys.slice(0, this.topLimit);
+    }
   }
 
 
@@ -287,6 +300,20 @@ export class AdminDashboardComponentComponent implements OnInit {
       this.bookings.map(b => `${b.origin}-${b.destination}`)
     );
     this.uniqueRoutes = routeSet.size;
+  }
+
+  formatCurrency(value: number): string {
+    if (!value) return '$0';
+
+    if (value >= 1_000_000) {
+      return '$' + (value / 1_000_000).toFixed(1) + 'M';
+    }
+
+    if (value >= 1_000) {
+      return '$' + (value / 1_000).toFixed(1) + 'k';
+    }
+
+    return '$' + value.toFixed(0);
   }
 
 }
