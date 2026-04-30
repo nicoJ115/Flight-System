@@ -50,6 +50,23 @@ export class CustomerDashboardComponent implements OnInit {
   availableVouchers: any[] = [];
   selectedVoucher: any | null = null;
 
+  months = [
+    { value: 1, label: '01' },
+    { value: 2, label: '02' },
+    { value: 3, label: '03' },
+    { value: 4, label: '04' },
+    { value: 5, label: '05' },
+    { value: 6, label: '06' },
+    { value: 7, label: '07' },
+    { value: 8, label: '08' },
+    { value: 9, label: '09' },
+    { value: 10, label: '10' },
+    { value: 11, label: '11' },
+    { value: 12, label: '12' },
+  ];
+  
+  years = Array.from({ length: 10 }, (_, i) => new Date().getFullYear() + i);
+
   constructor(
     private router: Router,
     private fb: FormBuilder,
@@ -362,21 +379,45 @@ export class CustomerDashboardComponent implements OnInit {
 
   private buildBookingForm(): void {
     this.bookingForm = this.fb.group({
-      seatNumber:   ['', Validators.required],
+      seatNumber: ['', Validators.required],
       milesApplied: [0],
       voucherId: [''],
-      useSavedCard: [true],
+  
+      paymentInfo: this.fb.group({
+        cardNumber: ['', [Validators.required, Validators.pattern(/^\d{16}$/)]],
+        cardName: ['', Validators.required],
+        expMonth: ['', Validators.required],
+        expYear: ['', Validators.required],
+        cvv: ['', [Validators.required, Validators.pattern(/^\d{3,4}$/)]],
+      }, { validators: this.expirationValidator }),
+  
       baggageInfo: this.fb.group({
-        checkedBags:  [0],
+        checkedBags: [0],
         specialItems: [''],
       }),
       specialServices: this.fb.array([]),
     });
-
+  
     this.bookingForm.get('voucherId')?.valueChanges.subscribe((voucherId) => {
       this.selectedVoucher =
         this.availableVouchers.find(v => v.id === voucherId) || null;
     });
+  }
+
+  expirationValidator(group: any) {
+    const month = Number(group.get('expMonth')?.value);
+    const year = Number(group.get('expYear')?.value);
+  
+    if (!month || !year) return null;
+  
+    const now = new Date();
+    const currentMonth = now.getMonth() + 1;
+    const currentYear = now.getFullYear();
+  
+    if (year < currentYear) return { expired: true };
+    if (year === currentYear && month < currentMonth) return { expired: true };
+  
+    return null;
   }
 
   cancelBooking(): void {

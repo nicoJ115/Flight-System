@@ -318,18 +318,84 @@
               </div>
             </fieldset>
 
-            <fieldset *ngIf="currentUser?.savedPaymentInfo">
+            <fieldset>
               <legend>Payment</legend>
-              <div class="radio-group">
-                <label class="radio-label">
-                  <input type="radio" formControlName="useSavedCard" [value]="true" />
-                  Use saved {{ currentUser.savedPaymentInfo!.cardBrand }} ending in {{
-                  currentUser.savedPaymentInfo!.cardLast4 }}
-                </label>
-                <label class="radio-label">
-                  <input type="radio" formControlName="useSavedCard" [value]="false" />
-                  Enter new card
-                </label>
+            
+              <div class="payment-card-fields" formGroupName="paymentInfo">
+                <div class="row">
+                  <label>
+                    Name on Card
+                    <input type="text" formControlName="cardName" placeholder="John Doe" />
+                  </label>
+            
+                  <label>
+                    Card Number
+                    <input
+                      type="text"
+                      formControlName="cardNumber"
+                      placeholder="16 digit card number"
+                      maxlength="16"
+                      inputmode="numeric"
+                    />
+                    <small
+                      class="payment-error"
+                      *ngIf="
+                        bookingForm.get('paymentInfo.cardNumber')?.touched &&
+                        bookingForm.get('paymentInfo.cardNumber')?.invalid
+                      "
+                    >
+                      Card number must be exactly 16 digits.
+                    </small>
+                  </label>
+                </div>
+            
+                <div class="row">
+                  <label>
+                    
+                    <div class="row">
+                      <label>
+                        Expiration Month
+                        <select formControlName="expMonth">
+                          <option value="">MM</option>
+                          <option *ngFor="let m of months" [value]="m.value">
+                            {{ m.label }}
+                          </option>
+                        </select>
+                      </label>
+                    
+                      <label>
+                        Expiration Year
+                        <select formControlName="expYear">
+                          <option value="">YYYY</option>
+                          <option *ngFor="let y of years" [value]="y">
+                            {{ y }}
+                          </option>
+                        </select>
+                      </label>
+                    </div>
+                    
+                    <small
+                      class="payment-error"
+                      *ngIf="
+                        bookingForm.get('paymentInfo')?.errors?.['expired'] &&
+                        bookingForm.get('paymentInfo')?.touched
+                      "
+                    >
+                      Card expiration date cannot be in the past.
+                    </small>
+                  </label>
+            
+                  <label>
+                    CVV
+                    <input
+                      type="text"
+                      formControlName="cvv"
+                      placeholder="123"
+                      maxlength="4"
+                      inputmode="numeric"
+                    />
+                  </label>
+                </div>
               </div>
             </fieldset>
 
