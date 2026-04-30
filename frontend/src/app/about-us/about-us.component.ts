@@ -33,8 +33,8 @@ export class AboutUsComponent {
     {
       name: 'Johnson, Isaiah D',
       role: 'Head Backend Expert',
-      bio: 'Dedicated to making your journey as comfortable as possible.',
-      image: 'assets/hawlawcha.jpg'
+      bio: 'I’m Isaiah Johnson, a senior Computer Science student at UTEP with a passion for building practical and user-friendly applications. I enjoy working across the full stack, from designing clean interfaces to handling backend logic. I’m always looking to learn something new and improve my development skills.',
+      image: 'assets/isaiah.jpg'
     },
     {
       name: 'Cruz, Julian I',
