@@ -422,7 +422,7 @@ export class CustomerDashboardComponent implements OnInit {
     console.log("user info: ",user);
     this.currentUser = user
     console.log(this.currentUser);
-    var milesEarned = this.selectedFlight.price * .01;
+    var milesEarned = this.selectedFlight.price * .7;
 
     const payload: Omit<Booking, 'id'> = {
       flightId:     this.selectedFlight.id,
@@ -451,6 +451,16 @@ export class CustomerDashboardComponent implements OnInit {
 
     try {
       const bookingId = await this.bookingService.create(payload);
+
+      const currentMiles = Number(this.currentUser.milePoints) || 0;
+      const updatedMiles = currentMiles + milesEarned;
+
+      await this.userService.update(this.currentUser.id, {
+        milePoints: updatedMiles,
+      });
+
+      this.currentUser.milePoints = updatedMiles;
+      localStorage.setItem('currentUser', JSON.stringify(this.currentUser));
     
       if (this.selectedVoucher?.id) {
         await this.voucherService.redeemVoucher(
