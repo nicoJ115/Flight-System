@@ -128,7 +128,7 @@
                 {{ formatCurrency(revenueData[flight]) }}
               </div>
               <div class="bar" [style.height]="(revenueData[flight] / displayMaxRevenue * 100) + '%'"></div>
-              <span class="label">{{ flight }}</span>
+              <span class="label">{{ getFlightNumber(flight) }}</span>
             </div>
           </div>
         </div>
@@ -185,12 +185,16 @@
               <div class="bar" [style.height]="(revenueData[flight] / displayMaxRevenue * 100) + '%'">
                 <span class="bar-value">{{ revenueData[flight] | currency }}</span>
               </div>
-              <span class="label">{{ flight }}</span>
+              <span class="label">{{ getFlightNumber(flight) }}</span>
             </div>
           </div>
         </div>
 
       </div>
     </div>
+    <button class="btn btn-warning"
+        (click)="createBulkBookingsForUser('GC10rhUQPpTeMTdhzTb1HsRRv212', 20)">
+      Generate Test Bookings
+    </button>
   </main>
 </div>
