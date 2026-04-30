@@ -22,7 +22,7 @@ export class AboutUsComponent {
       name: 'Alvarez, Albert',
       role: 'Chief Operations',
       bio: 'Leading our ground crew with 10 years of logistics experience.',
-      image: 'assets/high tigh.jpg'
+      image: 'assets/image.png'
     },
     {
       name: 'Nicholas Jara',
