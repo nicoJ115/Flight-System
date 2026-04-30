@@ -49,7 +49,7 @@ export class StaffService {
   }
 
   async reviewTimeOff(id: string, status: 'approved' | 'denied', reviewedBy: string): Promise<void> {
-    await updateDoc(doc(this.firestore, 'timeOffRequests', id), { status, reviewedBy });
+    await updateDoc(doc(this.firestore, 'TimeOffRequest', id), { status, reviewedBy });
   }
 
   // Remove all assignments for a flight
