@@ -514,3 +514,17 @@ small {
   gap: var(--spacing-md);
   margin-top: var(--spacing-md);
 }
+
+.payment-card-fields {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md);
+}
+
+.payment-error {
+  color: var(--status-danger);
+  display: block;
+  margin-top: 4px;
+  font-weight: 500;
+}

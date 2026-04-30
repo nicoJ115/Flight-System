@@ -45,9 +45,27 @@ export class CustomerDashboardComponent implements OnInit {
   currentUser: any;
   hasSearched = false;
   cheapestFlights: any[] = [];
+  allSearchableFlights: any[] = [];
 
   availableVouchers: any[] = [];
   selectedVoucher: any | null = null;
+
+  months = [
+    { value: 1, label: '01' },
+    { value: 2, label: '02' },
+    { value: 3, label: '03' },
+    { value: 4, label: '04' },
+    { value: 5, label: '05' },
+    { value: 6, label: '06' },
+    { value: 7, label: '07' },
+    { value: 8, label: '08' },
+    { value: 9, label: '09' },
+    { value: 10, label: '10' },
+    { value: 11, label: '11' },
+    { value: 12, label: '12' },
+  ];
+  
+  years = Array.from({ length: 10 }, (_, i) => new Date().getFullYear() + i);
 
   constructor(
     private router: Router,
@@ -79,17 +97,52 @@ export class CustomerDashboardComponent implements OnInit {
   }
 
   loadCheapestFlights(): void {
-    this.flightService.getAll().subscribe({
+    this.flightService.getByStatus('scheduled').subscribe({
       next: (flights: any[]) => {
-        const sorted = flights.sort((a, b) => a.price - b.price);
-        this.cheapestFlights = sorted.slice(0, 3).map((flight: any) => ({
-          ...flight,
-          departTime: this.formatDateTime(flight.departureTime),
-          arriveTime: this.formatDateTime(flight.arrivalTime),
-        }));
+        const now = new Date();
+  
+        this.allSearchableFlights = flights
+          .map((flight: any) => {
+            const departureTime = this.toDate(flight.departureTime);
+            const arrivalTime = this.toDate(flight.arrivalTime);
+  
+            return {
+              ...flight,
+              departureTime,
+              arrivalTime,
+              departTime: this.formatDateTime(departureTime),
+              arriveTime: this.formatDateTime(arrivalTime),
+            };
+          })
+          .filter((flight: any) => {
+            return (
+              flight.id &&
+              flight.flightNumber &&
+              flight.origin?.trim() &&
+              flight.destination?.trim() &&
+              flight.departureTime instanceof Date &&
+              flight.arrivalTime instanceof Date &&
+              !isNaN(flight.departureTime.getTime()) &&
+              !isNaN(flight.arrivalTime.getTime()) &&
+              flight.departureTime > now &&
+              flight.availableSeats > 0 &&
+              flight.price !== null &&
+              flight.price !== undefined
+            );
+          });
+  
+        this.cheapestFlights = [...this.allSearchableFlights]
+          .sort((a, b) => a.price - b.price)
+          .slice(0, 3);
       },
-      error: (err) => console.error('Failed to load cheapest flights', err)
+      error: (err) => console.error('Failed to load cheapest flights', err),
     });
+  }
+
+  toDate(value: any): Date {
+    if (value?.toDate) return value.toDate();
+    if (value?.seconds) return new Date(value.seconds * 1000);
+    return new Date(value);
   }
 
   logout(): void {
@@ -224,101 +277,57 @@ export class CustomerDashboardComponent implements OnInit {
     }
   
     const passengers = this.form.value.passengers || 1;
+    const flights = this.allSearchableFlights.filter(
+      (flight: any) => flight.availableSeats >= passengers
+    );
   
-    this.flightService.getAll().subscribe({
-      next: (flights: any[]) => {
-        if (this.tripType === 'multicity') {
-          const legs = this.legs.value;
+    if (this.tripType === 'multicity') {
+      this.results = this.legs.value.flatMap((leg: any, index: number) => {
+        const origin = leg.origin?.trim().toLowerCase() || '';
+        const destination = leg.destination?.trim().toLowerCase() || '';
+        const departDate = leg.departDate || '';
   
-          const multiCityResults = legs.flatMap((leg: any, index: number) => {
-            const origin = leg.origin?.trim().toLowerCase() || '';
-            const destination = leg.destination?.trim().toLowerCase() || '';
-            const departDate = leg.departDate || '';
+        return flights
+          .filter((flight: any) => {
+            const flightOrigin = flight.origin?.trim().toLowerCase() || '';
+            const flightDestination = flight.destination?.trim().toLowerCase() || '';
+            const flightDate = this.formatFlightDate(flight.departureTime);
   
-            return flights
-              .filter((flight: any) => {
-                const flightOrigin = flight.origin?.trim().toLowerCase() || '';
-                const flightDestination = flight.destination?.trim().toLowerCase() || '';
-                const flightDate = this.formatFlightDate(flight.departureTime);
+            return (
+              (!origin || flightOrigin.includes(origin)) &&
+              (!destination || flightDestination.includes(destination)) &&
+              (!departDate || flightDate === departDate)
+            );
+          })
+          .map((flight: any) => ({
+            ...flight,
+            legNumber: index + 1,
+          }));
+      });
+    } else {
+      const origin = this.form.value.origin?.trim().toLowerCase() || '';
+      const destination = this.form.value.destination?.trim().toLowerCase() || '';
+      const departDate = this.form.value.departDate || '';
   
-                const matchesOrigin = !origin || flightOrigin.includes(origin);
-                const matchesDestination = !destination || flightDestination.includes(destination);
-                const matchesDate = !departDate || flightDate === departDate;
-                const matchesPassengers = flight.availableSeats >= passengers;
+      this.results = flights.filter((flight: any) => {
+        const flightOrigin = flight.origin?.trim().toLowerCase() || '';
+        const flightDestination = flight.destination?.trim().toLowerCase() || '';
+        const flightDate = this.formatFlightDate(flight.departureTime);
   
-                return (
-                  matchesOrigin &&
-                  matchesDestination &&
-                  matchesDate &&
-                  matchesPassengers
-                );
-              })
-              .map((flight: any) => ({
-                id: flight.id,
-                legNumber: index + 1,
-                flightNumber: flight.flightNumber,
-                origin: flight.origin,
-                destination: flight.destination,
-                departTime: this.formatDateTime(flight.departureTime),
-                arriveTime: this.formatDateTime(flight.arrivalTime),
-                status: flight.status,
-                aircraftType: flight.aircraftType,
-                availableSeats: flight.availableSeats,
-                price: flight.price
-              }));
-          });
+        return (
+          (!origin || flightOrigin.includes(origin)) &&
+          (!destination || flightDestination.includes(destination)) &&
+          (!departDate || flightDate === departDate)
+        );
+      });
+    }
   
-          this.results = multiCityResults;
-        } else {
-          const origin = this.form.value.origin?.trim().toLowerCase() || '';
-          const destination = this.form.value.destination?.trim().toLowerCase() || '';
-          const departDate = this.form.value.departDate || '';
+    this.currentPage = 1;
+    this.loading = false;
   
-          this.results = flights
-            .filter((flight: any) => {
-              const flightOrigin = flight.origin?.trim().toLowerCase() || '';
-              const flightDestination = flight.destination?.trim().toLowerCase() || '';
-              const flightDate = this.formatFlightDate(flight.departureTime);
-  
-              const matchesOrigin = !origin || flightOrigin.includes(origin);
-              const matchesDestination = !destination || flightDestination.includes(destination);
-              const matchesDate = !departDate || flightDate === departDate;
-              const matchesPassengers = flight.availableSeats >= passengers;
-  
-              return (
-                matchesOrigin &&
-                matchesDestination &&
-                matchesDate &&
-                matchesPassengers
-              );
-            })
-            .map((flight: any) => ({
-              id: flight.id,
-              flightNumber: flight.flightNumber,
-              origin: flight.origin,
-              destination: flight.destination,
-              departTime: this.formatDateTime(flight.departureTime),
-              arriveTime: this.formatDateTime(flight.arrivalTime),
-              status: flight.status,
-              aircraftType: flight.aircraftType,
-              availableSeats: flight.availableSeats,
-              price: flight.price
-            }));
-        }
-  
-        this.currentPage = 1;
-        this.loading = false;
-  
-        if (!this.results.length) {
-          this.error = 'No matching flights found.';
-        }
-      },
-      error: (err) => {
-        console.error(err);
-        this.error = 'Failed to load flights.';
-        this.loading = false;
-      }
-    });
+    if (!this.results.length) {
+      this.error = 'No matching flights found.';
+    }
   }
 
   formatFlightDate(value: any): string {
@@ -370,21 +379,45 @@ export class CustomerDashboardComponent implements OnInit {
 
   private buildBookingForm(): void {
     this.bookingForm = this.fb.group({
-      seatNumber:   ['', Validators.required],
+      seatNumber: ['', Validators.required],
       milesApplied: [0],
       voucherId: [''],
-      useSavedCard: [true],
+  
+      paymentInfo: this.fb.group({
+        cardNumber: ['', [Validators.required, Validators.pattern(/^\d{16}$/)]],
+        cardName: ['', Validators.required],
+        expMonth: ['', Validators.required],
+        expYear: ['', Validators.required],
+        cvv: ['', [Validators.required, Validators.pattern(/^\d{3,4}$/)]],
+      }, { validators: this.expirationValidator }),
+  
       baggageInfo: this.fb.group({
-        checkedBags:  [0],
+        checkedBags: [0],
         specialItems: [''],
       }),
       specialServices: this.fb.array([]),
     });
-
+  
     this.bookingForm.get('voucherId')?.valueChanges.subscribe((voucherId) => {
       this.selectedVoucher =
         this.availableVouchers.find(v => v.id === voucherId) || null;
     });
+  }
+
+  expirationValidator(group: any) {
+    const month = Number(group.get('expMonth')?.value);
+    const year = Number(group.get('expYear')?.value);
+  
+    if (!month || !year) return null;
+  
+    const now = new Date();
+    const currentMonth = now.getMonth() + 1;
+    const currentYear = now.getFullYear();
+  
+    if (year < currentYear) return { expired: true };
+    if (year === currentYear && month < currentMonth) return { expired: true };
+  
+    return null;
   }
 
   cancelBooking(): void {
@@ -430,7 +463,7 @@ export class CustomerDashboardComponent implements OnInit {
     console.log("user info: ",user);
     this.currentUser = user
     console.log(this.currentUser);
-    var milesEarned = this.selectedFlight.price * .01;
+    var milesEarned = this.selectedFlight.price * .7;
 
     const payload: Omit<Booking, 'id'> = {
       flightId:     this.selectedFlight.id,
@@ -459,6 +492,16 @@ export class CustomerDashboardComponent implements OnInit {
 
     try {
       const bookingId = await this.bookingService.create(payload);
+
+      const currentMiles = Number(this.currentUser.milePoints) || 0;
+      const updatedMiles = currentMiles + milesEarned;
+
+      await this.userService.update(this.currentUser.id, {
+        milePoints: updatedMiles,
+      });
+
+      this.currentUser.milePoints = updatedMiles;
+      localStorage.setItem('currentUser', JSON.stringify(this.currentUser));
     
       if (this.selectedVoucher?.id) {
         await this.voucherService.redeemVoucher(
