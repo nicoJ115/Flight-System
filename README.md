@@ -2,6 +2,21 @@
 
 An Airline Booking System . This system is designed to supports customers, staff, management and  admin
 
+## Screenshots
+
+### Login / Role Selection
+![Home Page](frontend/public/assets/homepage.png)
+![Sign In Selection](frontend\public\assets/log-in.png)
+
+### Customer Dashboard
+![Customer Dashboard](frontend/public/assets/customer.png)
+
+### Admin Dashboard
+![Admin Dashboard](frontend/public/assets/admin.png)
+
+### Crew Dashboard
+![Crw Dashboard](frontend/public/assets/crew.png)
+
 ## Technologies Used
 
 - Angular 
