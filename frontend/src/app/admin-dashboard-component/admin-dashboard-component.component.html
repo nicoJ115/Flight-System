@@ -125,7 +125,7 @@
           <div class="chart">
             <div *ngFor="let flight of displayedRevenueKeys" class="bar-container">
               <div class="bar-value-top">
-                {{ revenueData[flight] | currency }}
+                {{ formatCurrency(revenueData[flight]) }}
               </div>
               <div class="bar" [style.height]="(revenueData[flight] / displayMaxRevenue * 100) + '%'"></div>
               <span class="label">{{ flight }}</span>

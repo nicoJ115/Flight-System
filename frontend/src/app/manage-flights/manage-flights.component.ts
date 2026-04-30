@@ -9,6 +9,7 @@ import { StaffService } from '../services/staff.service';
 import { VoucherService } from '../services/voucher.service';
 
 import { AdminNavbarComponent } from '../admin-navbar/admin-navbar.component';
+import { firstValueFrom } from 'rxjs/internal/firstValueFrom';
 
 type NewFlight = Omit<Flight, 'id' | 'createdAt'>;
 
@@ -31,8 +32,8 @@ export class ManageFlightsComponent implements OnInit {
   showModal = false;
   editingFlightId: string | null = null;
   originalStatus: Flight['status'] | null = null;
-
   newFlight: NewFlight = this.getEmptyFlight();
+  matchingConnectionFlights: Flight[] = [];
 
   constructor(private flightService: FlightService, private router: Router, private userService: UserService, private staffService: StaffService, private voucherService: VoucherService) {}
 
@@ -107,11 +108,21 @@ export class ManageFlightsComponent implements OnInit {
     const layover: Layover = {
       location: '',
       duration: 0,
-      hotel: null
+      hotel: null,
+      connectedFlightId: null,
+      connectionChecked: false,
+      connectedFlightNumber: null
     };
+
     this.newFlight.layovers.push(layover);
   }
 
+  getConnectedFlightNumber(connectedFlightId: string | null | undefined): string | null {
+    if (!connectedFlightId) return null;
+
+    const connectedFlight = this.flights.find(f => f.id === connectedFlightId);
+    return connectedFlight?.flightNumber || null;
+  }
 
   editLayover(flight: any, index: number) {
     this.selectedFlight = flight;
@@ -140,6 +151,7 @@ export class ManageFlightsComponent implements OnInit {
     this.closeLayoverModal();
   }
 
+  
   removeLayoverFromFlight(flight: any, index: number) {
     // Remove from local array
     flight.layovers.splice(index, 1);
@@ -152,6 +164,149 @@ export class ManageFlightsComponent implements OnInit {
 
   removeLayover(index: number) {
     this.newFlight.layovers.splice(index, 1);
+  }
+
+  private addHours(date: Date, hours: number): Date {
+    const updated = new Date(date);
+    updated.setTime(updated.getTime() + hours * 60 * 60 * 1000);
+    return updated;
+  }
+
+  private async handleLayoverConnections(): Promise<void> {
+    if (!this.newFlight.layovers || this.newFlight.layovers.length === 0) return;
+
+    for (const layover of this.newFlight.layovers) {
+      const connectingFlights = await firstValueFrom(
+        this.flightService.getByOriginDestination(
+          layover.location,
+          this.newFlight.destination
+        )
+      );
+
+      if (connectingFlights.length > 0) {
+        console.log(
+          `Connecting flight found from ${layover.location} to ${this.newFlight.destination}:`,
+          connectingFlights[0]
+        );
+
+        // Update main flight arrival to the connecting flight arrival
+        this.newFlight.arrivalTime = this.toJsDate(connectingFlights[0].arrivalTime) || this.newFlight.arrivalTime;
+      } else {
+        const createConnection = confirm(
+          `No connecting flight found from ${layover.location} to ${this.newFlight.destination}. Create one automatically?`
+        );
+
+        if (!createConnection) continue;
+
+        const connectingDeparture = this.addHours(
+          this.toJsDate(this.newFlight.arrivalTime) || new Date(this.newFlight.arrivalTime),
+          Number(layover.duration)
+        );
+
+        // Simple estimate: use 2 hours if you do not calculate route time yet
+        const connectingArrival = this.addHours(connectingDeparture, 2);
+
+        const connectedFlightId = await this.flightService.create({
+          flightNumber: `${this.newFlight.flightNumber}-C`,
+          origin: layover.location,
+          destination: this.newFlight.destination,
+          departureTime: connectingDeparture,
+          arrivalTime: connectingArrival,
+          status: 'scheduled',
+          aircraftType: this.newFlight.aircraftType,
+          miles: 0,
+          totalSeats: this.newFlight.totalSeats,
+          availableSeats: this.newFlight.totalSeats,
+          price: this.newFlight.price,
+          layovers: [],
+          crew: [],
+          createdAt: new Date()
+        });
+
+        console.log('Created connecting flight:', connectedFlightId);
+
+        this.newFlight.arrivalTime = connectingArrival;
+      }
+    }
+  }
+
+  async checkLayoverConnection(layover: any) {
+    if (!layover.location || !this.newFlight.destination) {
+      alert('Please enter a layover location and flight destination first.');
+      return;
+    }
+
+    const matches = await firstValueFrom(
+      this.flightService.getByOriginDestination(
+        layover.location.trim(),
+        this.newFlight.destination.trim()
+      )
+    );
+
+    layover.connectionChecked = true;
+
+    const mainArrival = this.toJsDate(this.newFlight.arrivalTime) || new Date();
+    const layoverEnd = this.addHours(mainArrival, Number(layover.duration) || 0);
+
+    const validFlights = matches.filter(f => {
+      const departure = this.toJsDate(f.departureTime);
+      return departure && departure >= layoverEnd;
+    });
+
+    validFlights.sort((a, b) =>
+      this.toJsDate(a.departureTime)!.getTime() -
+      this.toJsDate(b.departureTime)!.getTime()
+    );
+
+    if (validFlights.length > 0) {
+      const best = validFlights[0];
+
+      layover.connectedFlightId = best.id;
+      layover.connectedFlightNumber = best.flightNumber;
+
+      alert(`Connected flight found: ${best.flightNumber}`);
+    } else {
+      layover.connectedFlightId = null;
+      layover.connectedFlightNumber = null;
+    }
+  }
+
+  async createConnectingFlightForLayover(layover: any) {
+    if (!layover.location || !this.newFlight.destination) {
+      alert('Missing layover location or destination.');
+      return;
+    }
+
+    const mainArrival = this.toJsDate(this.newFlight.arrivalTime) || new Date();
+    const layoverHours = Number(layover.duration) || 0;
+
+    const connectingDeparture = this.addHours(mainArrival, layoverHours);
+    const connectingArrival = this.addHours(connectingDeparture, 2);
+
+    const newId = await this.flightService.create({
+      flightNumber: `${this.newFlight.flightNumber}-C`,
+      origin: layover.location.trim(),
+      destination: this.newFlight.destination.trim(),
+      departureTime: connectingDeparture,
+      arrivalTime: connectingArrival,
+      status: 'scheduled',
+      aircraftType: this.newFlight.aircraftType,
+      miles: 0,
+      totalSeats: this.newFlight.totalSeats,
+      availableSeats: this.newFlight.totalSeats,
+      price: this.newFlight.price,
+      layovers: [],
+      crew: [],
+      createdAt: new Date()
+    });
+
+    layover.connectedFlightId = newId;
+    layover.connectedFlightNumber = `${this.newFlight.flightNumber}-C`;
+    layover.connectionChecked = true;
+
+    this.newFlight.arrivalTime = connectingArrival;
+
+    alert('Connecting flight ' + layover.connectedFlightNumber + ' created successfully.');
   }
 
   closeLayoverModal() {
@@ -178,9 +333,10 @@ export class ManageFlightsComponent implements OnInit {
       .map(l => ({
         location: l.location ? l.location.trim() : '',
         duration: Number(l.duration) || 0,
-        hotel: l.hotel ? l.hotel.trim() : null
+        hotel: l.hotel ? l.hotel.trim() : null,
+        connectedFlightId: l.connectedFlightId ?? null
       }))
-      .filter(l => l.location !== '' && l.duration > 0 && l.hotel);
+      .filter(l => l.location !== '' && l.duration > 0);
 
     let flightId = this.editingFlightId;
 
@@ -232,7 +388,7 @@ export class ManageFlightsComponent implements OnInit {
     }
 
     this.closeModal();
-    confirm('Flight ' + flightId + ' saved successfully.' );
+    alert('Flight ' + this.newFlight.flightNumber + ' saved successfully.' );
 
   }
 
@@ -264,6 +420,19 @@ export class ManageFlightsComponent implements OnInit {
 
 
     this.showModal = true;
+  }
+
+  editConnectedFlight(connectedFlightId: string | null | undefined) {
+    if (!connectedFlightId) return;
+
+    const connectedFlight = this.flights.find(f => f.id === connectedFlightId);
+
+    if (!connectedFlight) {
+      alert('Connected flight could not be found.');
+      return;
+    }
+
+    this.editFlight(connectedFlight);
   }
 
   async deleteFlight(id: string) {

@@ -20,6 +20,9 @@ export interface Layover {
   location: string;
   duration: number;
   hotel: string | null;
+  connectedFlightId: string | null;
+  connectionChecked?: boolean;
+  connectedFlightNumber?: string | null;
 }
 
 export interface Flight {
