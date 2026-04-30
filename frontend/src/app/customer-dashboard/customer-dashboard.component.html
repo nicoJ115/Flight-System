@@ -346,6 +346,10 @@
                 <span>Miles discount</span>
                 <span>-${{ milesDiscount }}</span>
               </div>
+              <div class="price-row discount" *ngIf="voucherDiscount > 0">
+                <span>Voucher discount</span>
+                <span>-${{ voucherDiscount }}</span>
+              </div>
               <div class="price-row total">
                 <span>Total</span>
                 <span>${{ bookingTotal }}</span>
