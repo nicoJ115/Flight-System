@@ -101,6 +101,14 @@
                 [(ngModel)]="selectedMonth" (change)="calculateRevenue()">
                 <option *ngFor="let m of monthNames; let i = index" [value]="i + 1">{{ m }}</option>
               </select>
+
+              <select class="form-control" style="width: auto"
+                [(ngModel)]="topLimit" (change)="updateDisplayedRevenueKeys()">
+                <option [ngValue]="10">Top 10</option>
+                <option [ngValue]="25">Top 25</option>
+                <option [ngValue]="50">Top 50</option>
+                <option [ngValue]="0">All</option>
+              </select>
             </div>
           </div>
         </div>
@@ -115,22 +123,23 @@
 
           <!-- Chart Bars -->
           <div class="chart">
-            <div *ngFor="let flight of revenueKeys" class="bar-container">
-              <div class="bar" [style.height]="(revenueData[flight] / displayMaxRevenue * 100) + '%'">
-                <span class="bar-value">{{ revenueData[flight] | currency }}</span>
+            <div *ngFor="let flight of displayedRevenueKeys" class="bar-container">
+              <div class="bar-value-top">
+                {{ revenueData[flight] | currency }}
               </div>
+              <div class="bar" [style.height]="(revenueData[flight] / displayMaxRevenue * 100) + '%'"></div>
               <span class="label">{{ flight }}</span>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="card" *ngIf="revenueKeys.length === 0">
+      <div class="card" *ngIf="displayedRevenueKeys.length <= 0">
         <p class="text-muted text-center m-0">No revenue data found.</p>
 
 
 
-                <div class="flex-between flex-wrap gap-md mb-md">
+        <div class="flex-between flex-wrap gap-md mb-md">
           <h2 class="text-secondary m-0">
             Revenue by Flight —
             {{ viewMode === 'monthly'
